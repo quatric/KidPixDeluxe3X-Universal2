@@ -536,6 +536,9 @@ static uint32_t RestFrame(uint32_t count) { return count >= 4 ? count - 1 : coun
     BOOL have = NO;
     for (uint32_t i = 0; i < ns && i < 256; i++) {
         if ([used containsObject:@(scr[i])] || [otherStates containsIndex:scr[i]]) continue;
+        // The login's rows (7644 to 7651 the mint bars, 7652 to 7659 the bright green ones) are the list's selection states, not its picture: an empty list is the
+        // bare dark well, and the app draws the chosen name's bar itself
+        if (chosen == 777 && [name isEqualToString:@"RDlgLogin"] && scr[i] >= 7644 && scr[i] <= 7659) continue;
         NSRect sr;
         CGImageRef probe = FrameImage(v->_archive, scr[i], &sr, NULL);
         if (!probe) continue;

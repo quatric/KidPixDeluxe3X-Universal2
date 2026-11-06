@@ -138,11 +138,31 @@ static void KPVoiceWanted(BOOL wanted)
 }
 
 // The names of the Kid Pix user list (the login dialog's table), kept in the "KidPixUsers" user default.
-@interface KPUserListSource : NSObject <NSTableViewDataSource, NSTextFieldDelegate>
+@interface KPUserListSource : NSObject <NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate>
 @property (nonatomic, retain) NSMutableArray *names;
 @property (nonatomic, copy) void (^returnHandler)(void);     // Return in the name box
 @end
+// The login's list: the well is bare and only the chosen name has its mint bar (the art's 25-point rows, the dark gap between), as the original's
+// list draws it; the names are the labels' green, dark on the bar.
+@interface KPLoginTable : NSTableView
+@end
+@implementation KPLoginTable
+- (void)highlightSelectionInClipRect:(NSRect)clip
+{
+    NSInteger r = self.selectedRow;
+    if (r < 0) return;
+    [[NSColor colorWithSRGBRed:102 / 255.0 green:1.0 blue:204 / 255.0 alpha:1] setFill];
+    NSRectFill(NSIntersectionRect([self rectOfRow:r], clip));
+}
+@end
 @implementation KPUserListSource
+- (void)tableView:(NSTableView *)t willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)c row:(NSInteger)r
+{
+    if (![cell isKindOfClass:[NSTextFieldCell class]]) return;
+    BOOL on = r == t.selectedRow;
+    [(NSTextFieldCell *)cell setTextColor:on ? [NSColor colorWithSRGBRed:0.05 green:0 blue:0.4 alpha:1] : [NSColor colorWithSRGBRed:51 / 255.0 green:1.0 blue:102 / 255.0 alpha:1]];
+    [(NSTextFieldCell *)cell setFont:[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold]];
+}
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return (NSInteger)self.names.count; }
 - (id)tableView:(NSTableView *)t objectValueForTableColumn:(NSTableColumn *)c row:(NSInteger)r { return self.names[r]; }
 - (BOOL)control:(NSControl *)control textView:(NSTextView *)textView doCommandBySelector:(SEL)command
@@ -5583,7 +5603,9 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
     KPUserListSource *source = [[[KPUserListSource alloc] init] autorelease];
     source.names = [[[[NSUserDefaults standardUserDefaults] arrayForKey:@"KidPixUsers"] mutableCopy] autorelease] ?: [NSMutableArray array];
     NSScrollView *scroll = [[[NSScrollView alloc] initWithFrame:NSMakeRect(69, 144, 198, 200)] autorelease];      // over 3X's eight green rows (25 apart from 144), left of its scroll bar
-    NSTableView *table = [[[NSTableView alloc] initWithFrame:scroll.bounds] autorelease];
+    NSTableView *table = [[[KPLoginTable alloc] initWithFrame:scroll.bounds] autorelease];
+    table.selectionHighlightStyle = NSTableViewSelectionHighlightStyleNone;      // KPLoginTable draws the chosen row's bar
+    table.delegate = source;
     table.rowHeight = 23;
     table.intercellSpacing = NSMakeSize(0, 2);
     NSTableColumn *column = [[[NSTableColumn alloc] initWithIdentifier:@"name"] autorelease];
