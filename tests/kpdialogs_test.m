@@ -48,7 +48,7 @@ int main(void)
             {"RPickBgColorDlg", {{65, 27, 39, 31}, {64, 65, 306, 73}}, 2},
             {"RPronounceDlg", {{70, 66, 207, 24}, {70, 129, 207, 24}}, 2},
             {"RDlgLogin", {{70, 77, 207, 24}, {69, 144, 198, 200}}, 2},
-            {"SlideShow", {{228, 204, 22, 22}, {398, 204, 22, 22}}, 2},
+            {"SlideShow", {{89, 96, 22, 22}, {239, 96, 22, 22}}, 2},
             {"StampEd", {{108, 45, 254, 254}, {423, 38, 30, 30}, {398, 98, 55, 9}, {384, 111, 84, 186}}, 4}};      // Kid Pix Deluxe 3X's boxes
         for (size_t k = 0; k < sizeof overlays / sizeof overlays[0]; k++) {
             KPEaselView *d = [KPEaselView dialogViewWithResourcesPath:root name:[NSString stringWithUTF8String:overlays[k].name]];

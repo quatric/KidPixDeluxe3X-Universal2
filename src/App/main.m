@@ -5657,6 +5657,10 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
     w.releasedWhenClosed = NO;
     NSTextField *ticks[2];
     NSRect spots[2] = {NSMakeRect(228, 204, 22, 22), NSMakeRect(398, 204, 22, 22)};
+    for (int k = 0; k < 2; k++) {       // 3X: each box is the left end of its button (PLAY SOUND 1415, PLAY TEXT 1416)
+        NSRect b = [view rectForMessage:k ? 1416 : 1415];
+        if (!NSIsEmptyRect(b)) spots[k] = NSMakeRect(b.origin.x + 1, b.origin.y + 1, 22, 22);
+    }
     int tags[2] = {KPPrefSlideShowSounds, KPPrefSlideShowReadAloud};
     BOOL init[2];
     NSInteger own = slide >= 0 ? [self.slideShow audioAtIndex:(NSUInteger)slide] : KPSlideShowsAudio;
