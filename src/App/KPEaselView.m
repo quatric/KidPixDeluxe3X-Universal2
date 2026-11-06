@@ -1381,11 +1381,13 @@ static NSTimeInterval FrameSeconds(MHKArchive *a, uint16_t script)
     MHKPlayer *p = a ? MHKPlayerCreate(a, 3900) : NULL;
     NSTimeInterval delay = p ? MHKPlayerFrameDelay(p, 0) / 1000.0 : 0.1;
     if (!p || !page.superview) { if (p) MHKPlayerFree(p); if (a) MHKArchiveClose(a); if (done) done(); return; }
+    MHKPlayerFree(p);
+    // the jet's frames are each a different size (the first is only the hose, the rest the whole sweep): drawn where the script puts them on the console
+    // (its rectangle's origin plus each cel's offset), all into one stage-sized box, they line up with the console's canister and fly across the page
+    NSRect stage = StageBounds(a, 3900);
     CGImageRef *frames = NULL;
     uint32_t count = 0;
-    RenderAll(p, 0, &frames, &count);
-    CGPoint origin = MHKPlayerOrigin(p);
-    MHKPlayerFree(p);
+    LoadFramesInStage(a, 3900, stage, &frames, &count);
     MHKArchiveClose(a);
     if (_sound && !getenv("KP3D_NOSOUND")) {      // the bubbling
         static MHKArchive *sounds;
@@ -1399,8 +1401,7 @@ static NSTimeInterval FrameSeconds(MHKArchive *a, uint16_t script)
         if (sounds) [self playVoice:bubbling archive:sounds];
     }
     KPSprayView *spray = [[[KPSprayView alloc] initWithFrame:self.frame] autorelease];
-    NSRect hose = [self rectForMessage:266];      // the script's rectangle (-100, 500) is the firehose's top left: there its canister sits on the console's
-    spray.at = NSIsEmptyRect(hose) ? NSMakePoint(origin.x, origin.y) : hose.origin;
+    spray.at = stage.origin;
     [page.superview addSubview:spray positioned:NSWindowAbove relativeTo:page];
     __block uint32_t i = 0;
     __block BOOL washed = NO;

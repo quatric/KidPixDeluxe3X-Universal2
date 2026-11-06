@@ -1403,7 +1403,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
         });
     }
     if (getenv("KP3D_CONSOLESHOT") && self.easel) {      // KP3D_CONSOLESHOT=file.png (KP3D_CONSOLEPRESS=m,m,...; tm a tray button, g the undo guy's move, dn the pointer over dome figure n, S the stamp tool with the first stamp, k a click in the middle of the page, M the Madonna dragged through a still event, Kn a drag across the page n percent of the way up, Gn the option row's picture n dragged onto the page, Ln a one-second drag across the page n percent up, Crrggbb the drawing colour, on the option row's picture n, c the colour splat, s plays the slide show, ln chooses slide holder n, xm presses slide show console button m, wk gives the chosen slide transition k, p paints a few coloured bands on the page): presses those console buttons, saves the console as a PNG a moment later and quits
-        void (^run)(void) = ^{      // KP3D_CONSOLEDELAY=seconds first lets the window settle (full screen)
+        void (^run)(void) = ^{      // KP3D_CONSOLEDELAY=seconds first lets the window settle (full screen); KP3D_SHOTWAIT=seconds after the presses before the shot (1.5)
             // the presses run one after another; a timed one (L, Q) and a tray or tool change (t, N, o) let the run go on only once they are done
             NSArray *presses = [[[NSString stringWithUTF8String:getenv("KP3D_CONSOLEPRESS") ?: ""] componentsSeparatedByString:@","] retain];      // kept for the run
             __block void (^next)(NSUInteger) = nil;
@@ -1529,7 +1529,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                 else if ([m intValue]) [self.easel pressMessage:[m intValue]];
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ next(at + 1); });
             } copy];
-            shoot = [^{ dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            shoot = [^{ dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((getenv("KP3D_SHOTWAIT") ? atof(getenv("KP3D_SHOTWAIT")) : 1.5) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                 NSView *whole = [self.window contentView];      // the console and the page over it
                 NSBitmapImageRep *rep = [whole bitmapImageRepForCachingDisplayInRect:whole.bounds];
                 [whole cacheDisplayInRect:whole.bounds toBitmapImageRep:rep];
