@@ -3300,6 +3300,13 @@ static void KPPopUpFieldMenu(NSMenu *menu, KPEaselView *easel, int message, NSIn
     }
     while ([stampTitles count] > MAX([stampSetPaths count], 2))
         [stampTitles removeLastObject];
+    NSCountedSet *cuts = [[[NSCountedSet alloc] initWithArray:stampTitles] autorelease];
+    for (NSUInteger t = 0; t < [stampSetPaths count] && t < [stampTitles count]; t++) {      // two sets cut to the same title ("Write Away",
+        NSString *setName = [[stampSetPaths[t] lastPathComponent] stringByDeletingPathExtension];      // "Write Stuff"): the second word's initial
+        NSArray *words = [setName componentsSeparatedByString:@" "];
+        if ([words count] < 2 || [[words lastObject] length] == 0 || [setName length] < 2) continue;
+        if ([cuts countForObject:stampTitles[t]] > 1) stampTitles[t] = [NSString stringWithFormat:@"%@%@", [setName substringToIndex:2], [[words lastObject] substringToIndex:1]];
+    }
     NSMutableArray *frameTitles = [NSMutableArray array];   // "Adv", "Eve", "Fan" (2.2.4); "Ave", "Dia", "Fan" (Spanish Edition)
     for (NSString *c in KPFrameCategoryNames()) {
         NSString *plain = [c stringByFoldingWithOptions:NSDiacriticInsensitiveSearch locale:nil];

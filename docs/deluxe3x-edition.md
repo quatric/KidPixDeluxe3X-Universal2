@@ -75,7 +75,7 @@ archives differ in their art (the dialogs, the easel, the pickers). What the por
 - **Alerts (`KPAlert`).** 3X's frame tiles are TIFF, of other sizes (corner 209, top 103, bottom 123), and there is no `Buttons`
   folder: the buttons are drawn as rounded pills in the frame's colours.
 - **The stamp panel.** It has a tab for each of 3X's 20 stamp sets (`RLIB_MAX_TABS` is 24, it was 16), in two rows once there are
-  more than 12 (`RLibraryPanelTabRect`). A set name ending in a digit keeps it in the tab ("To1", "To2").
+  more than 12 (`RLibraryPanelTabRect`). A set name ending in a digit keeps it in the tab ("To1", "To2"), and sets cut to the same title take the second word's initial ("WrA", "WrS").
 - **`hasThreeDToons`** (main.m) is whether `Toons/3D*.klb` exists. Without 3D toons:
   - The Animations tray is the regular toons' list alone.
   - The toon list has no tabs, and the toon panel has one tab and no handles.
