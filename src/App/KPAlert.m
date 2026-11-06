@@ -56,7 +56,9 @@ static CGFloat kCorner = 242, kTop = 140, kBottom = 131;
     shade.shadowColor = [NSColor colorWithWhite:0 alpha:0.5];
     shade.shadowOffset = NSMakeSize(0, -1);
     // the original's save questions are three short lines with no second paragraph
-    [self.message drawInRect:NSMakeRect(60, 58, W - 120, self.information ? 56 : 104) withAttributes:@{NSFontAttributeName: [NSFont boldSystemFontOfSize:19], NSForegroundColorAttributeName: NSColor.whiteColor,
+    BOOL dialogLook = !self.art[@"btn_mid_bg"];      // 3X: lettered as its dialogs are (the labels' rounded geometric capitals and green), 3D: the system's bold white
+    NSFont *messageFont = dialogLook ? ([NSFont fontWithName:@"Futura-Bold" size:21] ?: [NSFont boldSystemFontOfSize:19]) : [NSFont boldSystemFontOfSize:19];
+    [self.message drawInRect:NSMakeRect(60, 58, W - 120, self.information ? 56 : 104) withAttributes:@{NSFontAttributeName: messageFont, NSForegroundColorAttributeName: dialogLook ? [NSColor colorWithDeviceRed:0.2 green:1 blue:0.4 alpha:1] : NSColor.whiteColor,
                                                                               NSParagraphStyleAttributeName: centre, NSShadowAttributeName: shade}];
     [self.information drawInRect:NSMakeRect(60, 118, W - 120, 44) withAttributes:@{NSFontAttributeName: [NSFont systemFontOfSize:14], NSForegroundColorAttributeName: self.art[@"btn_mid_bg"] ? [NSColor colorWithDeviceRed:0.08 green:0.12 blue:0.35 alpha:1] : [NSColor colorWithDeviceRed:0.75 green:0.8 blue:1 alpha:1],
                                                                                   NSParagraphStyleAttributeName: centre}];
@@ -71,17 +73,18 @@ static CGFloat kCorner = 242, kTop = 140, kBottom = 131;
             [self draw:[@"btn_mid_bg" stringByAppendingString:hl] in:NSMakeRect(r.origin.x + kCap, r.origin.y, r.size.width - 2 * kCap, kButtonH)];
             [self draw:[@"btn_right_bg" stringByAppendingString:hl] in:NSMakeRect(NSMaxX(r) - kCap, r.origin.y, kCap, kButtonH)];
             ink = cancel ? [NSColor colorWithDeviceRed:1 green:0.32 blue:0.36 alpha:1] : i == 0 ? NSColor.whiteColor : [NSColor colorWithDeviceRed:0.3 green:0.66 blue:1 alpha:1];
-        } else {      // 3X: the dialogs' pill, its outline and capitals in the button's colour (Cancel pink, the default green, the others blue), lit while held
-            ink = cancel ? [NSColor colorWithDeviceRed:1 green:0.1 blue:0.45 alpha:1] : i == 0 ? [NSColor colorWithDeviceRed:0.19 green:1 blue:0.25 alpha:1] : [NSColor colorWithDeviceRed:0.45 green:0.42 blue:1 alpha:1];
+        } else {      // 3X: the dialogs' pill as GO and QUIT of the login are drawn (navy, a lilac outline, lilac-purple capitals), lit while held
+            ink = [NSColor colorWithDeviceRed:180 / 255.0 green:90 / 255.0 blue:1 alpha:1];
             NSBezierPath *pill = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(r, 14, 6) xRadius:4 yRadius:4];
-            [(i == self.pressed ? [ink blendedColorWithFraction:0.7 ofColor:NSColor.blackColor] : [NSColor colorWithDeviceRed:0.05 green:0 blue:0.37 alpha:1]) setFill];
+            [(i == self.pressed ? [NSColor colorWithDeviceRed:40 / 255.0 green:20 / 255.0 blue:170 / 255.0 alpha:1] : [NSColor colorWithDeviceRed:0 green:0 blue:115 / 255.0 alpha:1]) setFill];
             [pill fill];
             pill.lineWidth = 2;
-            [ink setStroke];
+            [[NSColor colorWithDeviceRed:98 / 255.0 green:98 / 255.0 blue:1 alpha:1] setStroke];
             [pill stroke];
             title = [title uppercaseString];
         }
-        NSDictionary *a = @{NSFontAttributeName: [NSFont boldSystemFontOfSize:15], NSForegroundColorAttributeName: ink, NSParagraphStyleAttributeName: centre};
+        NSFont *buttonFont = dialogLook ? ([NSFont fontWithName:@"Futura-Bold" size:16] ?: [NSFont boldSystemFontOfSize:15]) : [NSFont boldSystemFontOfSize:15];
+        NSDictionary *a = @{NSFontAttributeName: buttonFont, NSForegroundColorAttributeName: ink, NSParagraphStyleAttributeName: centre};
         NSSize s = [title sizeWithAttributes:a];
         [title drawInRect:NSMakeRect(r.origin.x, NSMidY(r) - s.height / 2 - 1, r.size.width, s.height) withAttributes:a];
     }
@@ -144,6 +147,12 @@ static CGFloat kCorner = 242, kTop = 140, kBottom = 131;
     view.titles = titles;
     view.pressed = -1;
     view.click = [[[NSSound alloc] initWithContentsOfFile:[dir stringByAppendingPathComponent:@"ButtonSound.aiff"] byReference:YES] autorelease];
+    if (getenv("KP3D_ALERTSHOT")) {      // KP3D_ALERTSHOT=file.png: the alert as a picture, answered Cancel
+        NSBitmapImageRep *rep = [view bitmapImageRepForCachingDisplayInRect:view.bounds];
+        [view cacheDisplayInRect:view.bounds toBitmapImageRep:rep];
+        [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:[NSString stringWithUTF8String:getenv("KP3D_ALERTSHOT")] atomically:YES];
+        return (NSInteger)[titles count] - 1;
+    }
     NSView *stage = window.contentView;
     if (window.isVisible && [stage respondsToSelector:@selector(showDialog:)] && [stage respondsToSelector:@selector(dismissDialog:)]) {
         // the app's console stage: the alert comes up inside its window, over the console, rather than in a window of its own

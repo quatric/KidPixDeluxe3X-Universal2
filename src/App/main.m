@@ -1397,6 +1397,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
         };    // then the login box, unless the Loginless preference is on
         [splash show];
     } else [self.easel replayTrayTurn];      // no opening: the console is up now
+    if (getenv("KP3D_ALERTSHOT")) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self askToSave:KPLocalized(@"FileStrings.SaveChangesPrompt", @"Do you want to save\nyour picture\nbefore closing it?")]; [NSApp terminate:nil]; });      // debug: the save-before-closing alert, saved as a PNG
     if (getenv("KP3D_LOGINSHOT")) {      // KP3D_LOGINSHOT=file.png: opens the login screen, saves the window as a PNG a moment later and quits
         [self showLoginDialog:nil];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
