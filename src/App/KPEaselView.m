@@ -1374,6 +1374,26 @@ static NSTimeInterval FrameSeconds(MHKArchive *a, uint16_t script)
     if (!busy) { [_animTimer invalidate]; [_animTimer release]; _animTimer = nil; }
 }
 
+// The middle of an image's red pixels (the firehose's canister), measured from its top left; false if it has none.
+static BOOL RedCentroid(CGImageRef img, CGPoint *out)
+{
+    if (!img) return NO;
+    size_t W = CGImageGetWidth(img), H = CGImageGetHeight(img);
+    uint8_t *px = calloc(W * H, 4);
+    CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+    CGContextRef c = CGBitmapContextCreate(px, W, H, 8, W * 4, cs, kCGImageAlphaPremultipliedLast);
+    CGContextDrawImage(c, CGRectMake(0, 0, W, H), img);
+    double sx = 0, sy = 0, n = 0;
+    for (size_t y = 0; y < H; y++) for (size_t x = 0; x < W; x++) {
+        const uint8_t *q = px + (y * W + x) * 4;
+        if (q[3] > 200 && q[0] > 170 && q[1] < 70 && q[2] < 70) { sx += x; sy += y; n++; }
+    }
+    CGContextRelease(c); CGColorSpaceRelease(cs); free(px);
+    if (!n) return NO;
+    *out = CGPointMake(sx / n, sy / n);
+    return YES;
+}
+
 - (void)playFirehoseOver:(NSView *)page wash:(void (^)(void))wash
 {
     void (^done)(void) = [[wash copy] autorelease];
@@ -1401,7 +1421,19 @@ static NSTimeInterval FrameSeconds(MHKArchive *a, uint16_t script)
         if (sounds) [self playVoice:bubbling archive:sounds];
     }
     KPSprayView *spray = [[[KPSprayView alloc] initWithFrame:self.frame] autorelease];
-    spray.at = stage.origin;
+    // The script's own coordinates put the jet's canister up and left of the console's; the water is to come from the console's canister, so every frame
+    // is moved by how far the canister of the second frame (the held hose) lies from the console's. The first frame (the hose at rest) is placed
+    // by its own canister.
+    NSPoint at = stage.origin, at0 = stage.origin;
+    CGPoint cb = CGPointZero, c0 = CGPointZero, c1 = CGPointZero;
+    EaselButton *hb = NULL;
+    for (NSUInteger k = 0; k < _count; k++) if (_buttons[k].message == 266) hb = &_buttons[k];
+    if (hb && RedCentroid(hb->normal, &cb) && count > 1 && RedCentroid(frames[0], &c0) && RedCentroid(frames[1], &c1)) {
+        CGPoint target = CGPointMake(hb->rect.origin.x + cb.x, hb->rect.origin.y + cb.y);
+        at = NSMakePoint(target.x - c1.x, target.y - c1.y);
+        at0 = NSMakePoint(target.x - c0.x, target.y - c0.y);
+    }
+    spray.at = at0;
     [page.superview addSubview:spray positioned:NSWindowAbove relativeTo:page];
     __block uint32_t i = 0;
     __block BOOL washed = NO;
@@ -1413,6 +1445,7 @@ static NSTimeInterval FrameSeconds(MHKArchive *a, uint16_t script)
             if (!washed && done) done();
             return;
         }
+        spray.at = i == 0 ? at0 : at;
         spray.image = frames[i];
         [spray setNeedsDisplay:YES];
         if (i == count / 2 && done) { washed = YES; done(); }      // the jet is over the middle of the page
