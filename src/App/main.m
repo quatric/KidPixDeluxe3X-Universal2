@@ -142,17 +142,22 @@ static void KPVoiceWanted(BOOL wanted)
 @property (nonatomic, retain) NSMutableArray *names;
 @property (nonatomic, copy) void (^returnHandler)(void);     // Return in the name box
 @end
+// The login's type: Lucida Grande bold 13 (the original's list is a system control, whose font is Lucida Grande), in the labels' green.
+static NSFont *KPLoginFont(void) { return [NSFont fontWithName:@"LucidaGrande-Bold" size:13] ?: [NSFont boldSystemFontOfSize:13]; }
+static NSColor *KPLoginGreen(void) { return [NSColor colorWithSRGBRed:51 / 255.0 green:1.0 blue:102 / 255.0 alpha:1]; }
+
 // The login's list: the well is bare and only the chosen name has its mint bar (the art's 25-point rows, the dark gap between), as the original's
 // list draws it; the names are the labels' green, dark on the bar.
 @interface KPLoginTable : NSTableView
 @end
 @implementation KPLoginTable
-- (void)highlightSelectionInClipRect:(NSRect)clip
+- (void)drawRow:(NSInteger)row clipRect:(NSRect)clip
 {
-    NSInteger r = self.selectedRow;
-    if (r < 0) return;
-    [[NSColor colorWithSRGBRed:102 / 255.0 green:1.0 blue:204 / 255.0 alpha:1] setFill];
-    NSRectFill(NSIntersectionRect([self rectOfRow:r], clip));
+    if (row == self.selectedRow) {
+        [[NSColor colorWithSRGBRed:102 / 255.0 green:1.0 blue:204 / 255.0 alpha:1] setFill];
+        NSRectFill(NSIntersectionRect([self rectOfRow:row], clip));
+    }
+    [super drawRow:row clipRect:clip];
 }
 @end
 @implementation KPUserListSource
@@ -160,8 +165,8 @@ static void KPVoiceWanted(BOOL wanted)
 {
     if (![cell isKindOfClass:[NSTextFieldCell class]]) return;
     BOOL on = r == t.selectedRow;
-    [(NSTextFieldCell *)cell setTextColor:on ? [NSColor colorWithSRGBRed:0.05 green:0 blue:0.4 alpha:1] : [NSColor colorWithSRGBRed:51 / 255.0 green:1.0 blue:102 / 255.0 alpha:1]];
-    [(NSTextFieldCell *)cell setFont:[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold]];
+    [(NSTextFieldCell *)cell setTextColor:on ? [NSColor colorWithSRGBRed:0.05 green:0 blue:0.4 alpha:1] : KPLoginGreen()];
+    [(NSTextFieldCell *)cell setFont:KPLoginFont()];
 }
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return (NSInteger)self.names.count; }
 - (id)tableView:(NSTableView *)t objectValueForTableColumn:(NSTableColumn *)c row:(NSInteger)r { return self.names[r]; }
@@ -3699,6 +3704,8 @@ static NSString *KPSayItThisWay(NSString *text)
     field.bordered = NO;
     field.drawsBackground = NO;
     field.focusRingType = NSFocusRingTypeNone;
+    field.font = KPLoginFont();
+    field.textColor = KPLoginGreen();
     [view addSubview:field];
     __block KPAppDelegate *me = self;
     __block NSWindow *win = w;
@@ -5657,9 +5664,17 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
     __block KPEaselView *login = view;      // not retained: the source belongs to the view
     source.returnHandler = ^{ if (login.messageHandler) login.messageHandler(1500); };     // Return is Go
     if (getenv("KP3D_AUTOLOGIN")) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ if (login.messageHandler) login.messageHandler(1500); });     // KP3D_AUTOLOGIN: Go a second after it opens (for tests)
+    if (getenv("KP3D_LOGINFIELD")) field.stringValue = [NSString stringWithUTF8String:getenv("KP3D_LOGINFIELD")];      // debug: a typed name, and KP3D_LOGINSEL the chosen row (for KP3D_LOGINSHOT)
+    if (getenv("KP3D_LOGINSEL")) { [table reloadData]; [table selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)atoi(getenv("KP3D_LOGINSEL"))] byExtendingSelection:NO]; }
     if (stage) {
         [stage showOverlay:view];
         [self.window makeFirstResponder:field];
+        NSTextView *editor = (NSTextView *)[field currentEditor];      // green caret on the dark box; the typed name is not shown selected (no grey block)
+        editor.insertionPointColor = KPLoginGreen();
+        editor.font = KPLoginFont();
+        editor.textColor = KPLoginGreen();
+        editor.selectedTextAttributes = @{NSBackgroundColorAttributeName: [NSColor colorWithSRGBRed:0.35 green:0.35 blue:1 alpha:1], NSForegroundColorAttributeName: KPLoginGreen()};
+        editor.selectedRange = NSMakeRange(editor.string.length, 0);
         return;
     }
     w.contentView = view;
