@@ -230,7 +230,7 @@ int main(void)
             v.optionHandler = ^(NSInteger i) { picked = i; };
             [v setOptions:images firstSlot:2 chosen:7];
             CHECK(v.optionCount == 12 && v.optionChosen == 7 && v.optionRow == 1, "five a row from slot 2: the chosen seventh is on the second row");
-            CHECK(NSEqualRects([v rectForOption:7], NSMakeRect(434 + 63 * 4, 660, 56, 56)) && NSIsEmptyRect([v rectForOption:0]), "only the shown row's cells have a place");
+            CHECK(NSEqualRects([v rectForOption:7], NSMakeRect(434 + 63 * 4, 668, 56, 56)) && NSIsEmptyRect([v rectForOption:0]), "only the shown row's cells have a place, on 3X's red frames (y 668)");
             v.optionRow = 5;
             CHECK(v.optionRow == 2, "the row stops at the last");
             NSBitmapImageRep *rep = [v bitmapImageRepForCachingDisplayInRect:v.bounds];

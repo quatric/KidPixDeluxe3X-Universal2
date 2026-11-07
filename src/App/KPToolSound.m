@@ -264,6 +264,15 @@
     if (sound > 0) _play((uint16_t)sound, NO);
 }
 
+- (void)loopStartOf:(NSString *)section
+{
+    if (!_config || !section || !_play || !KPConfigHasSection(_config, [section UTF8String])) return;
+    int sound = KPConfigGetInt(_config, [section UTF8String], "startSoundID", 0);
+    if (sound > 0) _play((uint16_t)sound, YES);
+}
+
+- (void)stopStartLoop { if (!_active && _stopLoop) _stopLoop(); }      // (a stroke's own loop, while one is under way, is left to end)
+
 - (void)playSpecialFx:(BOOL)onlyIfIdle
 {
     if (!_active || _fx <= 0 || !_play) return;

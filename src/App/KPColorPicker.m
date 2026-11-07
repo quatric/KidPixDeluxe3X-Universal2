@@ -21,6 +21,7 @@ static const int kCell = 11;
     NSTimer *_openTimer;
     KPSoundPlayer *_player;
 }
+@synthesize scriptOrigin = _scriptOrigin;
 
 static NSColor *WheelColor(double x, double y, double cx, double cy, double radius)
 {
@@ -109,6 +110,7 @@ static NSColor *WheelColor(double x, double y, double cx, double cy, double radi
     v->_picture = CGImageCreate(v->_w, v->_h, 8, 32, v->_w * 4, space, kCGImageAlphaPremultipliedLast, prov, NULL, false, kCGRenderingIntentDefault);
     CGDataProviderRelease(prov);
     CGColorSpaceRelease(space);
+    v->_scriptOrigin = MHKPlayerOrigin(player);
     MHKPlayerFree(player);
     v->_archive = a;
     return v;

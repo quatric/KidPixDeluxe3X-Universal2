@@ -144,6 +144,9 @@ static void KPVoiceWanted(BOOL wanted)
 @end
 // The login's type: Lucida Grande bold 13 (the original's list is a system control, whose font is Lucida Grande), in the labels' green.
 static NSFont *KPLoginFont(void) { return [NSFont fontWithName:@"LucidaGrande-Bold" size:13] ?: [NSFont boldSystemFontOfSize:13]; }
+// The original's menus and pop-ups are the system's of its day, Lucida Grande 13; today's system font (San Francisco) is not what 3X showed.
+static NSFont *KPMenuFont(void) { return [NSFont fontWithName:@"LucidaGrande" size:13] ?: [NSFont systemFontOfSize:13]; }
+static void KPUseMenuFont(NSPopUpButton *popup) { popup.font = KPMenuFont(); popup.menu.font = KPMenuFont(); }
 static NSColor *KPLoginGreen(void) { return [NSColor colorWithSRGBRed:51 / 255.0 green:1.0 blue:102 / 255.0 alpha:1]; }
 
 // The login's list: the well is bare and only the chosen name has its mint bar (the art's 25-point rows, the dark gap between), as the original's
@@ -480,11 +483,12 @@ static NSArray *KPTextFonts(void)
 @interface KPDialogShade : NSView
 @property(nonatomic, retain) NSView *dialog;
 @property(nonatomic) NSSize native;                 // the dialog's own size, drawn at the console's scale
-@property(nonatomic) NSPoint anchor, at;            // the dialog's point `anchor` (its own coordinates) sits on the console's point `at`; at.x < 0 centres it
+@property(nonatomic) NSPoint anchor, at;            // the dialog's point `anchor` (its own coordinates) sits on the console's point `at`; at (-1, -1) centres it
 @property(nonatomic, copy) void (^outside)(void);
+@property(nonatomic) BOOL overhang;                 // an anchored dialog that may hang past the window's edges (the colour splat, whose sprite rectangle runs below the console)
 @end
 @implementation KPDialogShade
-@synthesize dialog, native, anchor, at, outside;
+@synthesize dialog, native, anchor, at, outside, overhang;
 - (void)dealloc { [dialog release]; [outside release]; [super dealloc]; }
 - (NSView *)hitTest:(NSPoint)p { NSView *v = [super hitTest:p]; return v ?: (NSPointInRect([self convertPoint:p fromView:self.superview], self.bounds) ? self : nil); }
 - (void)mouseDown:(NSEvent *)e { if (outside) outside(); }
@@ -503,6 +507,7 @@ static NSArray *KPTextFonts(void)
 - (void)showDialog:(NSView *)view anchor:(NSPoint)anchor at:(NSPoint)at outside:(void (^)(void))outside;
 - (void)dismissDialog:(NSView *)view;
 - (BOOL)showsDialog:(NSView *)view;
+- (void)letDialogOverhang:(NSView *)view;      // an anchored dialog keeps its place even where it runs past the window's edges
 @end
 @implementation KPStageView {
     CGImageRef _sky;
@@ -529,6 +534,7 @@ static NSArray *KPTextFonts(void)
     return nil;
 }
 - (BOOL)showsDialog:(NSView *)view { return view && [self shadeOf:view] != nil; }
+- (void)letDialogOverhang:(NSView *)view { [self shadeOf:view].overhang = YES; [self layoutDialogs]; }
 - (void)showDialog:(NSView *)view { [self showDialog:view anchor:NSZeroPoint at:NSMakePoint(-1, -1) outside:nil]; }
 - (void)showDialog:(NSView *)view anchor:(NSPoint)anchor at:(NSPoint)at outside:(void (^)(void))outside
 {
@@ -573,11 +579,13 @@ static NSArray *KPTextFonts(void)
         NSSize n = s.native;
         CGFloat w = floor(n.width * k), h = floor(n.height * k);
         NSPoint o = NSMakePoint(floor((self.bounds.size.width - w) / 2), floor((self.bounds.size.height - h) / 2));
-        if (s.at.x >= 0 && console) {      // anchored to a point of the console, kept inside the window
+        if (!(s.at.x == -1 && s.at.y == -1) && console) {      // anchored to a point of the console (which may be left of it), kept inside the window
             NSPoint p = [console convertPoint:s.at toView:self];
             o = NSMakePoint(floor(p.x - s.anchor.x * k), floor(p.y - s.anchor.y * k));
-            o.x = MAX(0, MIN(o.x, self.bounds.size.width - w));
-            o.y = MAX(0, MIN(o.y, self.bounds.size.height - h));
+            if (!s.overhang) {
+                o.x = MAX(0, MIN(o.x, self.bounds.size.width - w));
+                o.y = MAX(0, MIN(o.y, self.bounds.size.height - h));
+            }
         }
         [s.dialog setFrame:NSMakeRect(o.x, o.y, w, h)];
         [s.dialog setBounds:NSMakeRect(0, 0, n.width, n.height)];
@@ -1287,6 +1295,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                     item.state = [ps isEqualToString:me.canvas.textFontName] ? NSControlStateValueOn : NSControlStateValueOff;
                     [menu addItem:item];
                 }
+                menu.font = KPMenuFont();      // a font without its own face still shows in the menus' font
                 NSEvent *e = [NSApp currentEvent];
                 [menu popUpMenuPositioningItem:nil atLocation:e ? [me.easel convertPoint:e.locationInWindow fromView:nil] : NSZeroPoint inView:me.easel];
             }
@@ -3550,13 +3559,13 @@ static AVSpeechSynthesisVoice *KPDefaultReadAloudVoice(void);
     NSMutableDictionary *attrs = [[dark mutableCopy] autorelease];
     attrs[NSFontAttributeName] = face;
     [self.easel setLabel:[[[NSAttributedString alloc] initWithString:face.displayName ?: ps attributes:attrs] autorelease] inRect:NSMakeRect(171, 659, 100, 30) forMessage:210];
-    attrs[NSFontAttributeName] = [NSFont boldSystemFontOfSize:13];
+    attrs[NSFontAttributeName] = KPLoginFont();      // Lucida Grande bold, as the original's fields
     NSString *size = [NSString stringWithFormat:@"%.0f", self.canvas.textSize / [self.canvas pageScale]];      // in the original's points
     [self.easel setLabel:[[[NSAttributedString alloc] initWithString:size attributes:attrs] autorelease] inRect:NSMakeRect(322, 659, 26, 30) forMessage:211];
     NSString *voiceID = KPReadVoiceID();
     AVSpeechSynthesisVoice *voice = voiceID ? [AVSpeechSynthesisVoice voiceWithIdentifier:voiceID] : nil;
     NSString *name = voice.name ?: KPDefaultReadAloudVoice().name ?: @"";
-    attrs[NSFontAttributeName] = [NSFont systemFontOfSize:14];
+    attrs[NSFontAttributeName] = KPMenuFont();       // the voice's name in the original's Lucida Grande, not today's system font
     [self.easel setLabel:[[[NSAttributedString alloc] initWithString:name attributes:attrs] autorelease] inRect:NSMakeRect(654, 675, 98, 30) forMessage:231];
 }
 
@@ -3589,6 +3598,7 @@ static AVSpeechSynthesisVoice *KPDefaultReadAloudVoice(void);
         item.state = (NSInteger)round(self.canvas.textSize / [self.canvas pageScale]) == [n integerValue] ? NSControlStateValueOn : NSControlStateValueOff;
         [menu addItem:item];
     }
+    menu.font = KPMenuFont();
     NSEvent *e = [NSApp currentEvent];
     [menu popUpMenuPositioningItem:nil atLocation:e ? [self.easel convertPoint:e.locationInWindow fromView:nil] : NSZeroPoint inView:self.easel];
 }
@@ -3639,18 +3649,23 @@ static NSString *KPSayItThisWay(NSString *text)
     return text;
 }
 
-- (void)readTextAloud
+- (void)readTextAloud { if (![self speakPageText]) NSBeep(); }
+
+// The page's words said in the chosen voice with the Say It This Way spellings put in; NO when the page has none.
+- (BOOL)speakPageText
 {
     NSString *text = [self.canvas textToReadAloud];
-    if (!text.length) { NSBeep(); return; }
+    if (!text.length) return NO;
     text = KPSayItThisWay(text);
-    if (getenv("KP3D_NOSOUND")) return;
+    if (getenv("KP3D_SOUNDLOG")) NSLog(@"read aloud: %@", text);
+    if (getenv("KP3D_NOSOUND")) return YES;
     if (!KPReadAloudSynth) KPReadAloudSynth = [[AVSpeechSynthesizer alloc] init];
     [KPReadAloudSynth stopSpeakingAtBoundary:AVSpeechBoundaryImmediate];
     AVSpeechUtterance *u = [AVSpeechUtterance speechUtteranceWithString:text];
     NSString *voice = KPReadVoiceID();
     if (voice) u.voice = [AVSpeechSynthesisVoice voiceWithIdentifier:voice];
     [KPReadAloudSynth speakUtterance:u];
+    return YES;
 }
 
 - (void)showReadVoiceMenu
@@ -3666,6 +3681,7 @@ static NSString *KPSayItThisWay(NSString *text)
         item.state = [v.identifier isEqualToString:current] ? NSControlStateValueOn : NSControlStateValueOff;
         [menu addItem:item];
     }
+    menu.font = KPMenuFont();
     NSEvent *e = [NSApp currentEvent];
     [menu popUpMenuPositioningItem:nil atLocation:e ? [self.easel convertPoint:e.locationInWindow fromView:nil] : NSZeroPoint inView:self.easel];
 }
@@ -3978,6 +3994,7 @@ static NSString *KPSayItThisWay(NSString *text)
                     for (int k = 0; k < 30; k++) { [popup addItemWithTitle:[NSString stringWithFormat:@"Sound %d", k + 1]]; [[popup lastItem] setTag:k]; }
                 }
                 [popup selectItemWithTag:[value integerValue]];
+                KPUseMenuFont(popup);
                 control = popup;
             } else if (tag == KPPrefBackgroundColor) {
                 NSColorWell *well = [[[NSColorWell alloc] initWithFrame:NSMakeRect(230, y - 4, 44, 24)] autorelease];
@@ -4391,6 +4408,9 @@ static NSString *KPSayItThisWay(NSString *text)
     }
     if (!self.pagePlayer) self.pagePlayer = [[[KPSoundPlayer alloc] init] autorelease];
     NSTimeInterval length = mix && !getenv("KP3D_NOSOUND") ? [self.pagePlayer playSamples:[mix bytes] count:[mix length] / sizeof(int16_t) rate:44100] : 0;
+    // Play reads the page's words too, with the Say It This Way pronunciations, while the Read Aloud Text preference is on (3X's default)
+    BOOL reads = !self.pagePlayView && [KPPreferences boolForTag:KPPrefReadAloud] && [self speakPageText];
+    if (reads && length <= 0) length = 1;      // a page of words alone still plays
     KPStageView *stage = [[self.window contentView] isKindOfClass:[KPStageView class]] ? (KPStageView *)[self.window contentView] : nil;
     if (stage) {
         if (self.pagePlayView) return;
@@ -4419,6 +4439,7 @@ static NSString *KPSayItThisWay(NSString *text)
     self.canvas.playStart = nil;
     self.pagePlayRun++;
     [self.pagePlayer stop];
+    [KPReadAloudSynth stopSpeakingAtBoundary:AVSpeechBoundaryImmediate];
     [self.easel setMessage:244 hidden:YES];
     [self.easel setMessage:243 hidden:NO];
     if (!self.pagePlayView) return;
@@ -5360,6 +5381,8 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
     for (int k = 0; k < 3; k++) { [snd addItemWithTitle:sounds[k]]; snd.lastItem.tag = soundTags[k]; }
     if (slide >= 0) { [snd insertItemWithTitle:@"Slide Show's Sound" atIndex:0]; [snd itemAtIndex:0].tag = KPSlideShowsTransitionSound; }
     [snd selectItemWithTag:slide >= 0 ? [self.slideShow transitionSoundAtIndex:(NSUInteger)slide] : self.slideTransitionSound];
+    KPUseMenuFont(trans);
+    KPUseMenuFont(snd);
     [view addSubview:trans];
     [view addSubview:snd];
     __block KPAppDelegate *me = self;
@@ -5558,7 +5581,7 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
         fields[k].bordered = NO;
         fields[k].drawsBackground = NO;
         fields[k].focusRingType = NSFocusRingTypeNone;
-        fields[k].font = [NSFont systemFontOfSize:16];
+        fields[k].font = [NSFont fontWithName:@"LucidaGrande" size:16] ?: [NSFont systemFontOfSize:16];
         [view addSubview:fields[k]];
     }
     NSTextField *original = fields[0], *phonetic = fields[1];
@@ -5568,7 +5591,13 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
     view.messageHandler = ^(int message) {
         if (message == 1802 || message == 1803) {
             NSString *text = message == 1802 ? original.stringValue : phonetic.stringValue;
-            if (text.length && !getenv("KP3D_NOSOUND")) [voice speakUtterance:[AVSpeechUtterance speechUtteranceWithString:text]];
+            if (text.length && !getenv("KP3D_NOSOUND")) {      // in the read-aloud voice, as the page's words are said
+                [voice stopSpeakingAtBoundary:AVSpeechBoundaryImmediate];
+                AVSpeechUtterance *u = [AVSpeechUtterance speechUtteranceWithString:text];
+                NSString *vid = KPReadVoiceID();
+                if (vid) u.voice = [AVSpeechSynthesisVoice voiceWithIdentifier:vid];
+                [voice speakUtterance:u];
+            }
         } else if (message == 1801) {
             NSString *word = [original.stringValue lowercaseString];
             if (!word.length || !phonetic.stringValue.length) { NSBeep(); return; }
@@ -5762,7 +5791,11 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
         splat.dropperHandler = ^{ away(); [me armEyeDropper:nil]; };
         self.colorPickerView = splat;
         NSSize size = splat.frame.size;
-        [stage showDialog:splat anchor:NSMakePoint(size.width * 0.3, size.height * 0.45) at:NSMakePoint(36 + 114 / 2.0, 768 - (640 + 122 / 2.0)) outside:away];     // the wheel's centre (36, 640, 114 x 122 from the console's top left), in the console's own bottom left origin coordinates
+        // the sprite's own rectangle (tSCR 1502's origin, -14, 399 from the console's top left in 3X), as the original draws it: its top left on that
+        // point, in the console's bottom left origin coordinates. Its lower edge runs past the console's, so it is not pushed back inside the window.
+        CGPoint so = splat.scriptOrigin;
+        [stage showDialog:splat anchor:NSMakePoint(0, size.height) at:NSMakePoint(so.x, 768 - so.y) outside:away];
+        [stage letDialogOverhang:splat];
         [splat playOpening];
         return;
     }
@@ -5772,11 +5805,11 @@ static NSMutableDictionary *KPOptionRows;      // each kind's pictures, made onc
     if (stageInner && stageInner.bounds.size.width > 0) k = stageInner.frame.size.width / stageInner.bounds.size.width;
     KPColorPicker *picker = [KPColorPicker splatPickerWithResourcesPath:[NSString stringWithUTF8String:res] scale:k];
     if (!picker) { [[NSColorPanel sharedColorPanel] orderFront:nil]; return; }
-    NSRect wheel = NSMakeRect(36, 640, 114, 122);                                 // the wheel, in the console's own (top left origin) coordinates
-    NSPoint wheelCentre = [self.easel convertPoint:NSMakePoint(NSMidX(wheel), NSMidY(wheel)) toView:nil];
-    NSPoint onScreen = [self.window convertPointToScreen:wheelCentre];
+    CGPoint so = picker.scriptOrigin;                                              // the sprite's top left, in the console's own (top left origin) coordinates
+    NSPoint topLeft = [self.easel convertPoint:NSMakePoint(so.x, so.y) toView:nil];
+    NSPoint onScreen = [self.window convertPointToScreen:topLeft];
     NSSize size = picker.frame.size;
-    NSRect frame = NSMakeRect(onScreen.x - size.width * 0.3, onScreen.y - size.height * 0.45, size.width, size.height);
+    NSRect frame = NSMakeRect(onScreen.x, onScreen.y - size.height, size.width, size.height);
     NSRect visible = [[self.window screen] ?: [NSScreen mainScreen] frame];
     frame.origin.x = MAX(NSMinX(visible), MIN(frame.origin.x, NSMaxX(visible) - size.width));
     frame.origin.y = MAX(NSMinY(visible), MIN(frame.origin.y, NSMaxY(visible) - size.height));

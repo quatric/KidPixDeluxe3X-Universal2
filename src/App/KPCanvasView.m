@@ -997,6 +997,7 @@ static CGImageRef KPToonFrameImage(MHK3DA *toon, size_t frame, BOOL glasses)
     CGImageRelease(_cutImage);
     _cutImage = NULL;
     _cutRect = CGRectZero;
+    if (_cutMoving) [[self toolSound] stopStartLoop];
     _cutMoving = NO;
     _cutSticker = NO;
     [self setNeedsDisplay:YES];
@@ -5109,7 +5110,7 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         if (CGRectContainsPoint(_cutRect, b)) {      // moving it is part of the cut's undo step: an undo puts the picture back as before the cut
             _cutMoving = YES;
             _cutGrab = CGPointMake(b.x - _cutRect.origin.x, b.y - _cutRect.origin.y);
-            [[self toolSound] playStartOf:@"CutShapeDragSnd"];
+            [[self toolSound] loopStartOf:@"CutShapeDragSnd"];      // over and over while the piece is carried, as 3X's scissors and glove do
             return;
         }
         BOOL sticker = _cutSticker;
@@ -5118,6 +5119,7 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
             [self liftStickerObject:hit];
             _cutMoving = YES;
             _cutGrab = CGPointMake(b.x - _cutRect.origin.x, b.y - _cutRect.origin.y);
+            [[self toolSound] loopStartOf:@"CutShapeDragSnd"];
             return;
         }
         [self dropCutPiece];
@@ -5130,7 +5132,7 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
             [self liftStickerObject:hit];
             _cutMoving = YES;
             _cutGrab = CGPointMake(b.x - _cutRect.origin.x, b.y - _cutRect.origin.y);
-            [[self toolSound] playStartOf:@"CutShapeDragSnd"];
+            [[self toolSound] loopStartOf:@"CutShapeDragSnd"];      // over and over while the piece is carried, as 3X's scissors and glove do
             return;
         }
         if (cutTool && [_stickerObjects count]) { [self beginUndoStep]; [self bakeStickerObjects]; }
@@ -5313,12 +5315,13 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
     if (_movieToolIndex) return;
     if (_cutMoving && _pathRecording) {      // the path is drawn: the sticker goes back to where it rests, Play takes it along the path
         _cutMoving = NO; _pathRecording = NO; _pathMode = NO;
+        [[self toolSound] stopStartLoop];
         if ([_pathDraft length] >= 2 * sizeof(KPPathPoint)) { [_cutPath release]; _cutPath = [_pathDraft copy]; }
         _cutRect.origin = _pathOrigin;
         [self setNeedsDisplay:YES];
         return;
     }
-    if (_cutMoving) { _cutMoving = NO; return; }      // the piece stays where it was dragged, still floating
+    if (_cutMoving) { _cutMoving = NO; [[self toolSound] stopStartLoop]; return; }      // the piece stays where it was dragged, still floating
     if (_cutHandle) { _cutHandle = 0; return; }       // the sticker keeps its new size, still floating
     [self postQDEvent:event];
     if (_toonDragging) {

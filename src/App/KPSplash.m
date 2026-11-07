@@ -242,14 +242,18 @@
     _phase = 2;
     if (_sound) [_sound stop];       // the card's sound
     [_timer invalidate]; [_timer release]; _timer = nil;
+    NSTimeInterval soundLength = 0;
     if (!getenv("KP3D_NOSOUND")) {
         if (!_sound) _sound = [[KPSoundPlayer alloc] init];
-        [_sound playSound:11000 fromArchive:_movieArchive];
+        soundLength = [_sound playSound:11000 fromArchive:_movieArchive];
     }
     _tick = 0;
     _movieRunning = YES;
     double fps = 1000.0 / MHKPlayerFrameDelay(_master, 0);      // every script of the movie asks for 100 ms a frame
     if (getenv("KP3D_STARTUP_FPS") && atof(getenv("KP3D_STARTUP_FPS")) > 0) fps = atof(getenv("KP3D_STARTUP_FPS"));
+    // 3X: the title movie lasts as long as its soundtrack (tWAV 11000, 30.7 s), not the 26.7 s of script 11000; the children keep waving
+    // and the last patches stay until the music ends.
+    if (_title && soundLength > 0) _movieTicks = MAX(_movieTicks, (NSUInteger)ceil(soundLength * fps));
     NSSize stage = NSMakeSize(1024, 768);
     if (!_fullScreen) { NSRect f = [_window frameRectForContentRect:NSMakeRect(0, 0, stage.width, stage.height)]; f.origin = _window.frame.origin; [_window setFrame:f display:YES]; [_view setFrame:NSMakeRect(0, 0, stage.width, stage.height)]; }
     _view.letterbox = YES;

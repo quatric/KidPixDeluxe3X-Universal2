@@ -12,6 +12,8 @@
 // and the dropper's spot were measured from the picture, not read from the archive. nil when BigPicker.MHK is missing.
 + (instancetype)splatPickerWithResourcesPath:(NSString *)resources scale:(CGFloat)scale;
 @property(copy) void (^dropperHandler)(void);
+// The splat's sprite rectangle's top left on the console (tSCR 1502's origin, top left origin coordinates), where the original draws it.
+@property(readonly) CGPoint scriptOrigin;
 // The splat growing out of the colour wheel (tSCR 1500, seven frames at tempo 30) with its sound, then the picker at rest.
 - (void)playOpening;
 // The swatch colour at a point of the view (bottom-left origin), nil between swatches.

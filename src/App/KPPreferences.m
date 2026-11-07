@@ -38,6 +38,7 @@
     case KPPrefDefaultFontSize: return @24;
     case KPPrefToolSounds: case KPPrefPlayAddedSounds: case KPPrefSlideShowSounds: case KPPrefCoachingHints:
     case KPPrefAutoHelpHints: return @YES;
+    case KPPrefReadAloud: case KPPrefSlideShowReadAloud: return @YES;      // 3X's Resources/UserDefaults.plist: Read Aloud Text Feature and Read Aloud Text During Slide Show, both 1
     case KPPrefTransition: return @0;                       // Fade: the Slide Show Transition menu's tag for it (KPTransitionFade)
     case KPPrefTransitionSound: return @-1;                 // the transition's own
     case KPPrefSlideInterval: return @3.0;

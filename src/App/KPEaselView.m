@@ -1000,9 +1000,17 @@ static const NSRect KPWheelRect = {{36, 640}, {114, 122}};      // the colour wh
     }
 }
 
-static NSRect KPOptionCell(int slot) { return NSMakeRect(434 + 63 * slot, 660, 56, 56); }
 static const NSRect KPOptionPanel = {{430, 625}, {495, 145}};      // the cells, the arrows, the row number and the name field, for redrawing
 enum { KPOptionRows = 0, KPOptionRed = 4, KPOptionUp = 11, KPOptionUpHeld, KPOptionDown, KPOptionDownHeld, KPOptionUpDim, KPOptionDownDim, KPOptionBox, KPOptionName };
+
+// Cell slot of the option row: where that slot's red frame (Tp.MHK tSCR 18008 + slot) sits, 56 points square. The edition's art says where:
+// Kid Pix 3D's row is at y 660 and Deluxe 3X's at 668, so a fixed rectangle put 3X's pictures 8 points above their frames.
+- (NSRect)optionCell:(int)slot
+{
+    int k = KPOptionRed + MAX(0, MIN(slot, 6));
+    if (_optionArt[k]) return NSMakeRect(_optionArtRect[k].origin.x, _optionArtRect[k].origin.y, 56, 56);
+    return NSMakeRect(434 + 63 * slot, 660, 56, 56);
+}
 
 - (NSUInteger)optionCount { return [_options count]; }
 - (NSInteger)optionChosen { return _optionChosen; }
@@ -1116,13 +1124,13 @@ static NSRect DarkInside(CGImageRef art, NSRect at)
     NSRect strip = _optionArtRect[KPOptionRows + _optionSlot];
     CGContextRef gc = [[NSGraphicsContext currentContext] CGContext];
     CGContextSaveGState(gc);
-    if (shown < per) CGContextClipToRect(gc, NSMakeRect(NSMinX(strip), NSMinY(strip) - 8, MAX(0, NSMinX(KPOptionCell(_optionSlot + (int)shown)) - 3 - NSMinX(strip)), strip.size.height + 16));
+    if (shown < per) CGContextClipToRect(gc, NSMakeRect(NSMinX(strip), NSMinY(strip) - 8, MAX(0, NSMinX([self optionCell:_optionSlot + (int)shown]) - 3 - NSMinX(strip)), strip.size.height + 16));
     DrawImage(_optionArt[KPOptionRows + _optionSlot], strip);
     CGContextRestoreGState(gc);
     for (NSInteger k = 0; k < per; k++) {
         NSInteger i = _optionRow * per + k;
         if (i >= (NSInteger)[_options count]) break;
-        NSRect cell = KPOptionCell(_optionSlot + (int)k);
+        NSRect cell = [self optionCell:_optionSlot + (int)k];
         DrawImageIn((CGImageRef)_options[(NSUInteger)i], NSInsetRect(cell, 4, 4));
         if (i == _optionChosen) DrawImage(_optionArt[KPOptionRed + _optionSlot + k], _optionArtRect[KPOptionRed + _optionSlot + k]);
     }
@@ -1166,7 +1174,7 @@ static NSRect DarkInside(CGImageRef art, NSRect at)
 {
     NSInteger per = [self optionsPerRow];
     if (!_options || index < 0 || index >= (NSInteger)[_options count] || index / per != _optionRow) return NSZeroRect;
-    return KPOptionCell(_optionSlot + (int)(index % per));
+    return [self optionCell:_optionSlot + (int)(index % per)];
 }
 
 - (void)pressOption:(NSInteger)index
@@ -1374,23 +1382,54 @@ static NSTimeInterval FrameSeconds(MHKArchive *a, uint16_t script)
     if (!busy) { [_animTimer invalidate]; [_animTimer release]; _animTimer = nil; }
 }
 
-// The middle of an image's red pixels (the firehose's canister), measured from its top left; false if it has none.
-static BOOL RedCentroid(CGImageRef img, CGPoint *out)
+// The firehose's canister: an image's strongly red pixels (the canister's body and its valve wheel), as a bitmap of the image's size, top row first.
+static uint8_t *RedMask(CGImageRef img, size_t *w, size_t *h, CGPoint *centroid)
 {
-    if (!img) return NO;
+    if (!img) return NULL;
     size_t W = CGImageGetWidth(img), H = CGImageGetHeight(img);
-    uint8_t *px = calloc(W * H, 4);
+    uint8_t *px = calloc(W * H, 4), *mask = calloc(W * H, 1);
     CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
     CGContextRef c = CGBitmapContextCreate(px, W, H, 8, W * 4, cs, kCGImageAlphaPremultipliedLast);
     CGContextDrawImage(c, CGRectMake(0, 0, W, H), img);
     double sx = 0, sy = 0, n = 0;
     for (size_t y = 0; y < H; y++) for (size_t x = 0; x < W; x++) {
         const uint8_t *q = px + (y * W + x) * 4;
-        if (q[3] > 200 && q[0] > 170 && q[1] < 70 && q[2] < 70) { sx += x; sy += y; n++; }
+        if (q[3] > 200 && q[0] > 170 && q[1] < 70 && q[2] < 70) { mask[y * W + x] = 1; sx += x; sy += y; n++; }
     }
     CGContextRelease(c); CGColorSpaceRelease(cs); free(px);
-    if (!n) return NO;
-    *out = CGPointMake(sx / n, sy / n);
+    if (!n) { free(mask); return NULL; }
+    *w = W; *h = H; *centroid = CGPointMake(sx / n, sy / n);
+    return mask;
+}
+
+// Where an image goes (its top left, in the console's coordinates) for its canister to lie on the console's canister (`base`, drawn at `baseAt`):
+// the offset, near the one the red centroids give, at which the most red pixels of the two coincide. The hose crosses the canister differently in
+// each frame, which pulls a centroid a few points off; the overlap is not. NO if either has no red.
+static BOOL CanisterPlace(CGImageRef base, NSPoint baseAt, CGImageRef img, NSPoint *out)
+{
+    size_t bw = 0, bh = 0, fw = 0, fh = 0;
+    CGPoint bc, fc;
+    uint8_t *bm = RedMask(base, &bw, &bh, &bc);
+    uint8_t *fm = bm ? RedMask(img, &fw, &fh, &fc) : NULL;
+    if (!bm || !fm) { free(bm); return NO; }
+    long gx = lround(baseAt.x + bc.x - fc.x), gy = lround(baseAt.y + bc.y - fc.y);      // the centroids' guess: the image's top left
+    long bestX = gx, bestY = gy, best = -1;
+    for (long dy = -24; dy <= 24; dy++) for (long dx = -24; dx <= 24; dx++) {
+        long ox = gx + dx - (long)baseAt.x, oy = gy + dy - (long)baseAt.y;      // the image's top left in the base's pixels
+        long hits = 0;
+        for (size_t y = 0; y < bh; y++) {
+            long fy = (long)y - oy;
+            if (fy < 0 || fy >= (long)fh) continue;
+            const uint8_t *br = bm + y * bw, *fr = fm + (size_t)fy * fw;
+            for (size_t x = 0; x < bw; x++) {
+                long fx = (long)x - ox;
+                if (br[x] && fx >= 0 && fx < (long)fw && fr[fx]) hits++;
+            }
+        }
+        if (hits > best || (hits == best && labs(dx) + labs(dy) < labs(bestX - gx) + labs(bestY - gy))) { best = hits; bestX = gx + dx; bestY = gy + dy; }
+    }
+    free(bm); free(fm);
+    *out = NSMakePoint(bestX, bestY);
     return YES;
 }
 
@@ -1421,19 +1460,19 @@ static BOOL RedCentroid(CGImageRef img, CGPoint *out)
         if (sounds) [self playVoice:bubbling archive:sounds];
     }
     KPSprayView *spray = [[[KPSprayView alloc] initWithFrame:self.frame] autorelease];
-    // The script's own coordinates put the jet's canister up and left of the console's; the water is to come from the console's canister, so every frame
-    // is moved by how far the canister of the second frame (the held hose) lies from the console's. The first frame (the hose at rest) is placed
-    // by its own canister.
-    NSPoint at = stage.origin, at0 = stage.origin;
-    CGPoint cb = CGPointZero, c0 = CGPointZero, c1 = CGPointZero;
+    // The jet's frames hold the whole extinguisher, the hose lifted and sweeping, but not where the console's stands: the script's own coordinates
+    // put it up and left of it, and in 3X its first frame (the hose at rest, cel 1) lies the set's hot spot (296, -326) away from the others. So
+    // each frame is laid where its canister covers the console's, and the console's own extinguisher is taken away while the jet plays: drawn
+    // under it, it showed a second hose, and frames placed by their red centroids rode a few points above it.
     EaselButton *hb = NULL;
     for (NSUInteger k = 0; k < _count; k++) if (_buttons[k].message == 266) hb = &_buttons[k];
-    if (hb && RedCentroid(hb->normal, &cb) && count > 1 && RedCentroid(frames[0], &c0) && RedCentroid(frames[1], &c1)) {
-        CGPoint target = CGPointMake(hb->rect.origin.x + cb.x, hb->rect.origin.y + cb.y);
-        at = NSMakePoint(target.x - c1.x, target.y - c1.y);
-        at0 = NSMakePoint(target.x - c0.x, target.y - c0.y);
+    NSPoint *places = calloc(count + 1, sizeof(NSPoint));
+    for (uint32_t k = 0; k < count; k++) {
+        places[k] = stage.origin;
+        if (hb && !CanisterPlace(hb->normal, hb->rect.origin, frames[k], &places[k])) places[k] = k ? places[k - 1] : stage.origin;
     }
-    spray.at = at0;
+    if (hb) [self setMessage:266 hidden:YES];
+    spray.at = count ? places[0] : stage.origin;
     [page.superview addSubview:spray positioned:NSWindowAbove relativeTo:page];
     __block uint32_t i = 0;
     __block BOOL washed = NO;
@@ -1441,11 +1480,13 @@ static BOOL RedCentroid(CGImageRef img, CGPoint *out)
         if (i >= count) {
             [t invalidate];
             [spray removeFromSuperview];
+            [self setMessage:266 hidden:NO];      // the console's extinguisher back where the jet's ended
             FreeFrames(frames, count);
+            free(places);
             if (!washed && done) done();
             return;
         }
-        spray.at = i == 0 ? at0 : at;
+        spray.at = places[i];
         spray.image = frames[i];
         [spray setNeedsDisplay:YES];
         if (i == count / 2 && done) { washed = YES; done(); }      // the jet is over the middle of the page

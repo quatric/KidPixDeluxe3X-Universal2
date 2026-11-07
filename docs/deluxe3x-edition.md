@@ -81,6 +81,16 @@ archives differ in their art (the dialogs, the easel, the pickers). What the por
   - The toon list has no tabs, and the toon panel has one tab and no handles.
   - File has no Export As Anaglyph or 3D Glasses.
 - **Hidden without their data:** File > Choose Frame needs costume frames, and the debug layout's Movie button needs a Movies library.
+- **The start-up movie's length.** 3X's soundtrack (tWAV 11000) runs 30.7 s, past script 11000's 26.7 s: the movie stays up until it ends.
+- **The colour splat** is laid at its sprite's rectangle (BigPicker `tSCR 1502`, top left -14, 399), which runs past the console's foot, so
+  the stage leaves it overhanging instead of pushing it back inside. The stage's "centre it" mark is (-1, -1), not any negative x.
+- **The option row** takes its cells from its red frames' art (`tSCR 18008` on): 3X's row is at y 668, 2.2.4's at 660.
+- **The firehose.** The jet (`Eraser.MHK` 3900) holds the whole extinguisher. Each frame is laid where its canister's red covers the
+  console's (by overlap, not centroid), and the console's extinguisher (266) is hidden while it plays, so only one hose shows.
+- **Read aloud.** Play reads the page's words with the Say It This Way spellings while Read Aloud Text is on, as UserDefaults.plist has it
+  (Read Aloud Text Feature and Read Aloud Text During Slide Show, both 1). Say It This Way speaks in the chosen voice.
+- **Fonts.** The menus, the dialogs' pop-ups and the Text tray's voice name are in Lucida Grande, as the system of 3X's day, not today's San Francisco.
+- **Carrying a cut piece** (scissors or glove) repeats CutShapeDragSnd until it is let go.
 - **The app's name** in the window and the application menu comes from the bundle (`Kid Pix Deluxe 3X`).
 - **The click test** checks the 3D toons, movies and frames only where the edition has them. It checks that 3X's Animations tray has no
   3D tab.
