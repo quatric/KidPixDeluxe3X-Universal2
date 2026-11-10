@@ -1417,7 +1417,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
             [NSApp terminate:nil];
         });
     }
-    if (getenv("KP3D_CONSOLESHOT") && self.easel) {      // KP3D_CONSOLESHOT=file.png (KP3D_CONSOLEPRESS=m,m,...; tm a tray button, g the undo guy's move, dn the pointer over dome figure n, S the stamp tool with the first stamp, k a click in the middle of the page, M the Madonna dragged through a still event, Kn a drag across the page n percent of the way up, Gn the option row's picture n dragged onto the page, Ln a one-second drag across the page n percent up, Crrggbb the drawing colour, on the option row's picture n, c the colour splat, s plays the slide show, ln chooses slide holder n, xm presses slide show console button m, wk gives the chosen slide transition k, p paints a few coloured bands on the page): presses those console buttons, saves the console as a PNG a moment later and quits
+    if (getenv("KP3D_CONSOLESHOT") && self.easel) {      // KP3D_CONSOLESHOT=file.png (KP3D_CONSOLEPRESS=m,m,...; tm a tray button, g the undo guy's move, dn the pointer over dome figure n, S the stamp tool with the first stamp, k a click in the middle of the page, M the Madonna dragged through a still event, Kn a drag across the page n percent of the way up, Gn the option row's picture n dragged onto the page, Ln a one-second drag across the page n percent up, Crrggbb the drawing colour, on the option row's picture n, c the colour splat, s plays the slide show, ln chooses slide holder n, xm presses slide show console button m, wk gives the chosen slide transition k, p paints a few coloured bands on the page, O the page name dialog's OK): presses those console buttons, saves the console as a PNG a moment later and quits
         void (^run)(void) = ^{      // KP3D_CONSOLEDELAY=seconds first lets the window settle (full screen); KP3D_SHOTWAIT=seconds after the presses before the shot (1.5)
             // the presses run one after another; a timed one (L, Q) and a tray or tool change (t, N, o) let the run go on only once they are done
             NSArray *presses = [[[NSString stringWithUTF8String:getenv("KP3D_CONSOLEPRESS") ?: ""] componentsSeparatedByString:@","] retain];      // kept for the run
@@ -1441,6 +1441,18 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                     }
                     self.canvas.color = ink;
                     self.canvas.tool = was;
+                }
+                else if ([m isEqualToString:@"O"]) {      // O: the page name dialog's OK; tells which panel comes up after it, and cancels it
+                    KPEaselView *dv = [self.nameDialog isKindOfClass:[KPDialogPanel class]] ? (KPEaselView *)[(KPDialogPanel *)self.nameDialog dialogView] : nil;
+                    NSTimer *probe = [NSTimer timerWithTimeInterval:1.0 repeats:NO block:^(NSTimer *t) {
+                        NSWindow *modal = [NSApp modalWindow];
+                        fprintf(stderr, "after OK: modal %s \"%s\" visible %d sheet of %s, main window sheet %s\n", modal ? object_getClassName(modal) : "none", [[modal title] UTF8String] ?: "",
+                                modal.isVisible, modal.sheetParent ? object_getClassName(modal.sheetParent) : "none", self.window.attachedSheet ? object_getClassName(self.window.attachedSheet) : "none");
+                        if ([modal isKindOfClass:[NSSavePanel class]]) [(NSSavePanel *)modal cancel:nil];
+                    }];
+                    [[NSRunLoop currentRunLoop] addTimer:probe forMode:NSRunLoopCommonModes];
+                    fprintf(stderr, "name dialog %s\n", dv ? "open" : "not open");
+                    if (dv.messageHandler) dv.messageHandler(KPDialogOK);
                 }
                 else if ([m hasPrefix:@"C"] && [m length] == 7) {      // Crrggbb: the drawing colour, as the picker sets it
                     unsigned rgb = 0;
@@ -3732,7 +3744,8 @@ static NSString *KPSayItThisWay(NSString *text)
         NSString *name = message == KPDialogOK ? [field.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] : nil;
         [win close];
         me.nameDialog = nil;
-        finish(name.length ? name : nil);
+        // after the button's press is over and the dialog is down: the save panel's modal run started inside the press left it unseen
+        dispatch_async(dispatch_get_main_queue(), ^{ finish(name.length ? name : nil); });
     };
     w.contentView = view;
     self.nameDialog = w;

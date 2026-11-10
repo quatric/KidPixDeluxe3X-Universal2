@@ -5,6 +5,8 @@
 static inline NSWindow *KPSheetParent(NSWindow *sheet)
 {
     NSWindow *p = [NSApp mainWindow] ?: [NSApp keyWindow];
+    if (!p)      // no main window at the moment (the app not frontmost, or a dialog just taken down): the app's own front window, so the panel still comes down
+        for (NSWindow *w in [NSApp orderedWindows]) if (w != sheet && w.isVisible && ![w isKindOfClass:[NSPanel class]] && w.canBecomeMainWindow) { p = w; break; }
     while (p.sheetParent) p = p.sheetParent;
     return p && p != sheet && p.isVisible && !p.attachedSheet ? p : nil;
 }
