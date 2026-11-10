@@ -1,6 +1,7 @@
 #include "../src/Effects/KPConfig.h"
 #include "../src/MHK/MHKScript.h"
 #include "../src/MHK/MHK.h"
+#include "../src/MHK/MHK3DA.h"
 #include "../src/QuickDraw/QDMovie.h"
 #import "../src/App/KPPaths.h"
 #import <AVFoundation/AVFoundation.h>
@@ -574,20 +575,33 @@ int main(void)
             for (int x = 40; x <= 160; x += 5) gaps += [[v paintColorAtPoint:NSMakePoint(x, 50)] alphaComponent] < 0.5;
             CHECK(gaps == 0 && [[v paintColorAtPoint:NSMakePoint(100, 80)] alphaComponent] == 0);
         }
-        // Poly driven by real events: press, two drags and a release fill the triangle between them, with or without the engine path.
+        // Poly driven by real events: the press is the first corner, a move puts down another once a second has gone by since the last, and
+        // every move draws the shape from the corners to the pointer; with or without the engine path.
         {
             [v clear];
             v.color = [NSColor blueColor]; v.tool = KPToolPoly;
+            v.polyVertexInterval = -1;      // every move a corner
             NSPoint pts[4] = {{40, 40}, {120, 40}, {80, 120}, {80, 120}};
             NSEvent *ev[4];
             NSEventType types[4] = {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseDragged, NSEventTypeLeftMouseDragged, NSEventTypeLeftMouseUp};
             for (int i = 0; i < 4; i++)
                 ev[i] = [NSEvent mouseEventWithType:types[i] location:[v convertPoint:pts[i] toView:nil] modifierFlags:0 timestamp:0 windowNumber:0 context:nil eventNumber:10 + i clickCount:1 pressure:i < 3];
-            [v mouseDown:ev[0]]; [v mouseDragged:ev[1]]; [v mouseDragged:ev[2]];
-            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] alphaComponent] == 0);   // nothing until the release
+            [v mouseDown:ev[0]]; [v mouseDragged:ev[1]];
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] alphaComponent] == 0);   // two corners and the pointer on the second: no area yet
+            [v mouseDragged:ev[2]];
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] blueComponent] > 0.95);  // the triangle shows while the button is down
             [v mouseUp:ev[3]];
-            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] blueComponent] > 0.95);
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] blueComponent] > 0.95);  // and stays
             CHECK([[v paintColorAtPoint:NSMakePoint(30, 100)] alphaComponent] == 0);
+            // within the second no corner goes down: the shape is the line from the press to the pointer, the earlier one taken off again
+            [v clear];
+            v.polyVertexInterval = 1;
+            [v mouseDown:ev[0]]; [v mouseDragged:ev[1]];
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 40)] blueComponent] > 0.5);
+            [v mouseDragged:ev[2]]; [v mouseUp:ev[3]];
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 40)] alphaComponent] == 0);
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] alphaComponent] == 0);
+            CHECK([[v paintColorAtPoint:NSMakePoint(60, 80)] blueComponent] > 0.5);    // on the line from (40, 40) to (80, 120)
         }
         // The modifier polygons (ROPoly / RFilledPoly): each press adds a vertex, a press near the first one closes and draws it.
         for (int filled = 0; filled < 2; filled++) {
@@ -666,18 +680,25 @@ int main(void)
             for (int x = 140 * 2; x < 160 * 2; x++) for (int y = 90 * 2; y < 110 * 2; y++) ink += [[v paintColorAtPoint:NSMakePoint(x / 2.0, y / 2.0)] alphaComponent] > 0.2;   // half-point steps: the spiral is small at first and 1 pixel wide
             CHECK(ink > 10);
         }
-        // Leaky pen: each stamp grows the blot by half a pixel (an ellipse 0.8 as tall as wide), so it is wider the farther the stroke runs.
+        // Leaky pen: a timed pen. The press lays nothing; each timed stamp grows the blot at the pointer by half a pixel (an ellipse 0.8 as
+        // tall as wide), so it swells while the pen rests, and a move takes the radius back to the pen size.
         {
             [v clear];
             v.color = [NSColor redColor]; v.tool = KPToolLeakyPen; v.brushSize = 8;
-            [v strokeFrom:NSMakePoint(20, 150) to:NSMakePoint(20, 150)];
-            double early = 0, late = 0;
-            for (int y = 100; y < 200; y++) early += [[v paintColorAtPoint:NSMakePoint(20, y)] alphaComponent] > 0.5;
-            [v clear];
-            [v strokeFrom:NSMakePoint(20, 150) to:NSMakePoint(20, 150)];
-            for (int i = 0; i < 40; i++) [v strokeFrom:NSMakePoint(20 + i * 2, 150) to:NSMakePoint(22 + i * 2, 150)];
-            for (int y = 100; y < 200; y++) late += [[v paintColorAtPoint:NSMakePoint(80, y)] alphaComponent] > 0.5;
-            CHECK(early > 0 && late > early);
+            [v strokeFrom:NSMakePoint(60, 150) to:NSMakePoint(60, 150)];
+            CHECK([[v paintColorAtPoint:NSMakePoint(60, 150)] alphaComponent] == 0);
+            double early = 0, late = 0, moved = 0;
+            [v timedToolTick]; [v timedToolTick];
+            for (int y = 100; y < 200; y++) early += [[v paintColorAtPoint:NSMakePoint(60, y)] alphaComponent] > 0.5;
+            for (int i = 0; i < 40; i++) [v timedToolTick];
+            for (int y = 100; y < 200; y++) late += [[v paintColorAtPoint:NSMakePoint(60, y)] alphaComponent] > 0.5;
+            CHECK(early > 0 && late > early + 10);      // 20 pixels of radius more, on a page twice as fine as the view
+            [v strokeFrom:NSMakePoint(60, 150) to:NSMakePoint(160, 150)];
+            CHECK([[v paintColorAtPoint:NSMakePoint(160, 150)] alphaComponent] == 0);      // the move itself lays nothing
+            [v timedToolTick];
+            for (int y = 100; y < 200; y++) moved += [[v paintColorAtPoint:NSMakePoint(160, y)] alphaComponent] > 0.5;
+            CHECK(moved > 0 && moved <= early);
+            CHECK([[v paintColorAtPoint:NSMakePoint(110, 150)] alphaComponent] == 0);      // nothing between the two stamps
         }
         // Looping line: loops reach both above and below the path.
         {
@@ -978,15 +999,18 @@ int main(void)
             CHECK([[v paintColorAtPoint:NSMakePoint(70, 70)] alphaComponent] == 0);
             CHECK([[v paintColorAtPoint:NSMakePoint(41, 70)] alphaComponent] > 0.9);
         }
-        // Poly: the path is closed and filled when finished.
+        // Poly: the corners and the pointer close a shape filled at every move; finishing leaves it as it is.
         {
             [v clear];
             v.color = [NSColor blueColor];
             v.tool = KPToolPoly;
+            v.polyVertexInterval = -1;      // every move a corner
             [v strokeFrom:NSMakePoint(40, 40) to:NSMakePoint(120, 40)];
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] alphaComponent] == 0);
             [v strokeFrom:NSMakePoint(120, 40) to:NSMakePoint(80, 120)];
-            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] alphaComponent] == 0);   // nothing until finished
+            CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] blueComponent] > 0.95);
             [v finishPoly];
+            v.polyVertexInterval = 1;
             CHECK([[v paintColorAtPoint:NSMakePoint(80, 60)] blueComponent] > 0.95);
             CHECK([[v paintColorAtPoint:NSMakePoint(30, 100)] alphaComponent] == 0);
         }
@@ -1004,14 +1028,15 @@ int main(void)
             CHECK(above > 40);                                                                // the limbs
             CHECK([[v paintColorAtPoint:NSMakePoint(150, 20)] alphaComponent] == 0);          // nothing below the click
         }
-        // DotToDot: a dot at each point, a number beside it.
+        // DotToDot: a dot at the press and at the pointer when the timed stamp finds it moved, a number beside each.
         {
             [v clear];
             v.color = [NSColor blueColor];
             v.tool = KPToolDotToDot;
             [v strokeFrom:NSMakePoint(60, 100) to:NSMakePoint(60, 100)];
-            [v strokeFrom:NSMakePoint(60, 100) to:NSMakePoint(63, 100)];   // too close for a second dot
-            [v strokeFrom:NSMakePoint(63, 100) to:NSMakePoint(120, 100)];
+            [v timedToolTick];                                             // the pointer has not moved: no second dot
+            CHECK([[v paintColorAtPoint:NSMakePoint(66, 85)] alphaComponent] < 0.05 || [[v paintColorAtPoint:NSMakePoint(120, 100)] alphaComponent] == 0);
+            [v strokeFrom:NSMakePoint(60, 100) to:NSMakePoint(120, 100)];  // with no button held the stamp comes with the move
             CHECK([[v paintColorAtPoint:NSMakePoint(60, 100)] blueComponent] > 0.95);
             CHECK([[v paintColorAtPoint:NSMakePoint(120, 100)] blueComponent] > 0.95);
             CHECK([[v paintColorAtPoint:NSMakePoint(90, 100)] alphaComponent] == 0);
@@ -1151,6 +1176,9 @@ int main(void)
                 if ([[v paintColorAtPoint:NSMakePoint(x, y)] alphaComponent] > 0.5) dots++;
             CHECK(dots > 30);
             CHECK([[v paintColorAtPoint:NSMakePoint(5, 5)] alphaComponent] == 0);
+            // the release ends the fountain: the particles still in flight (drawn over the view until then) land, and it is over
+            [v mouseUp:[NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:[v convertPoint:NSMakePoint(150, 100) toView:nil] modifierFlags:0 timestamp:0 windowNumber:0 context:nil eventNumber:62 clickCount:1 pressure:0]];
+            for (int i = 0; i < 200; i++) [v particleStep];
         }
         // Freehand cut: a triangle is lifted out, dragged and put down elsewhere.
         {
@@ -1313,6 +1341,23 @@ int main(void)
             uint8_t lenBytes[4] = {(uint8_t)(len >> 24), (uint8_t)(len >> 16), (uint8_t)(len >> 8), (uint8_t)len};
             [toon appendBytes:lenBytes length:4];
             [toon appendData:png];
+            {   // a frame's image owns its PNG: it decodes when first drawn, by which time the toon and its data may be gone (the tray's drag picture)
+                size_t n = [toon length];
+                uint8_t *copy = malloc(n);
+                memcpy(copy, [toon bytes], n);
+                MHK3DA *t = MHK3DACreate(copy, n);
+                CGImageRef frame = t ? MHK3DACreateImage(t, 0, 0) : NULL;
+                MHK3DAFree(t);
+                memset(copy, 0, n);
+                free(copy);
+                uint8_t px[4 * 4 * 4] = {0};
+                CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+                CGContextRef cx = CGBitmapContextCreate(px, 4, 4, 8, 16, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+                if (frame) CGContextDrawImage(cx, CGRectMake(0, 0, 4, 4), frame);
+                CGContextRelease(cx); CGColorSpaceRelease(space);
+                CHECK(frame && px[1] > 200 && px[3] > 200);      // the green picture, drawn after its source was wiped and freed
+                CGImageRelease(frame);
+            }
             CHECK(v.threeDObjectCount == 0 && ![v addThreeDObject:nil atPoint:NSZeroPoint] && ![v addThreeDObject:[NSData dataWithBytes:"junk" length:4] atPoint:NSZeroPoint]);
             CHECK([v addThreeDObject:toon atPoint:NSMakePoint(120, -7)] && v.threeDObjectCount == 1 && [v threeDObjectFrameCountAtIndex:0] == 1);
             CHECK([v undo] && v.threeDObjectCount == 0 && [v redo] && v.threeDObjectCount == 1);
@@ -1919,8 +1964,11 @@ int main(void)
             [v mouseDown:down]; [v mouseDragged:drag]; [v mouseUp:up];
             CHECK(([log isEqualToArray:@[S(7273, NO), S(7274, YES), S(7277, NO)]]));       // the start sound, the loop sound once the pointer moves, then east
             [log removeAllObjects];
-            v.tool = KPToolDotToDot;                                                       // the effect sound after each dot (the press and the 70 pixel drag)
-            [v mouseDown:down]; [v mouseDragged:drag]; [v mouseUp:up];
+            v.tool = KPToolDotToDot;                                                       // the effect sound after each dot (the press, and the timed stamp after the drag: one, as the pointer then rests)
+            [v mouseDown:down]; [v mouseDragged:drag];
+            CHECK(([log filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF == %@", S(7384, NO)]].count) == 1);
+            [v timedToolTick]; [v timedToolTick];
+            [v mouseUp:up];
             CHECK(([log filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF == %@", S(7384, NO)]].count) == 2);
             [log removeAllObjects];
             v.tool = KPToolLine;                                                           // a shape tool: the Modifier section's loop for the stroke, its stop sound at the release

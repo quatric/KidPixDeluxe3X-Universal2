@@ -88,7 +88,9 @@ CGImageRef MHK3DACreateImage(const MHK3DA *toon, size_t frame, size_t picture)
     if (frame >= toon->frames || picture >= toon->pictures)
         return NULL;
     size_t slot = frame * 2 + picture;
-    CFDataRef data = CFDataCreateWithBytesNoCopy(NULL, toon->png[slot], toon->pngLength[slot], kCFAllocatorNull);
+    // The image decodes its PNG lazily, when it is first drawn or a layer shows it, so it must own the bytes: a copy, not the toon's
+    // own buffer, which goes with the toon (the canvas frees each toon as soon as it has made the frame's image).
+    CFDataRef data = CFDataCreate(NULL, toon->png[slot], (CFIndex)toon->pngLength[slot]);
     CGImageSourceRef source = CGImageSourceCreateWithData(data, NULL);
     CGImageRef image = source ? CGImageSourceCreateImageAtIndex(source, 0, NULL) : NULL;
     if (source)

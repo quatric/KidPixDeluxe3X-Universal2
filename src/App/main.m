@@ -1025,12 +1025,13 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                 else if (m > 0 && me.easel.messageHandler) me.easel.messageHandler(m);
             });
     }
-    if (getenv("KP3D_FRAMES")) {      // KP3D_FRAMES=dir (KP3D_FRAMES_SECS, 60): the app's visible windows as PNGs every half second (dir/0012_w1.png), then quit; for comparing animations with a recording
+    if (getenv("KP3D_FRAMES")) {      // KP3D_FRAMES=dir (KP3D_FRAMES_SECS, 60; KP3D_FRAMES_EVERY, 0.5): the app's visible windows as PNGs every half second (dir/0012_w1.png), then quit; for comparing animations with a recording
         NSString *dir = [NSString stringWithUTF8String:getenv("KP3D_FRAMES")];
         double secs = getenv("KP3D_FRAMES_SECS") ? atof(getenv("KP3D_FRAMES_SECS")) : 60;
         __block int tick = 0;
         [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:NULL];
-        NSTimer *t = [NSTimer timerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *timer) {
+        double every = getenv("KP3D_FRAMES_EVERY") ? MAX(0.02, atof(getenv("KP3D_FRAMES_EVERY"))) : 0.5;
+        NSTimer *t = [NSTimer timerWithTimeInterval:every repeats:YES block:^(NSTimer *timer) {
             int w = 0;
             for (NSWindow *win in [NSApp orderedWindows]) {
                 if (!win.isVisible || !win.contentView) continue;
@@ -1040,7 +1041,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                 [cv cacheDisplayInRect:cv.bounds toBitmapImageRep:rep];
                 [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:[dir stringByAppendingPathComponent:[NSString stringWithFormat:@"%04d_w%d.png", tick, w++]] atomically:NO];
             }
-            if (++tick > secs * 2) [NSApp terminate:nil];
+            if (++tick > secs / every) [NSApp terminate:nil];
         }];
         [[NSRunLoop currentRunLoop] addTimer:t forMode:NSRunLoopCommonModes];
     }

@@ -422,3 +422,40 @@ The engine steps a `tSCR` in `FUN_00161d4b`; what it does there now drives `MHKP
   theatre before the scene went; it is now 11011, then 11008 + 11009, then 11012, the shrunken scene gone when the fireworks start.
 - `KP3D_FRAMES=dir` (`KP3D_FRAMES_SECS`, 60): the app's visible windows saved every half second, then quit, for comparing animations with a
   recording (only the app's own windows).
+
+## The wacky pens as the engine times them, shapes that show while dragged, the firehose, a dragged 3D toon
+Twelve Wacky Paint tools drew wrongly or showed nothing until the release. Read again from the vtables (slot 9 the moved point, slot 12 the
+point handler, slot 19 the stamp):
+- **Loops, Loops 2** (`RLoopingLine`): slot 9 is the base's (`FUN_0013b0f8`), one stamp for each moved point, at the pointer. The shell
+  stamped once a pixel of travel, so the angle went round every 16 pixels and the loops came out as a fine scribble; now one stamp a
+  move, the loops as wide as the pointer is fast. The press lays nothing.
+- **Leaky pen** (`RLeakyPen`): a timed pen (slot 12 `FUN_0013aefe`: the stamp every `this + 0xf0` ms while the button is down, 40 here).
+  The press and every moved point (slot 9, `FUN_001322a2`) put the radius back to the pen size (2, 5, 10: slot 0 `FUN_00131e68` halves the
+  table), the stamp grows it by 0.5 and fills the blot. A moving pen leaves a row of dots, a resting one a blot that swells. The shell
+  grew the radius with the distance to a cap of 40 (the 40 is the interval), a bar of one width.
+- **Dot to dot** (`RDotToDot`): timed too, 400 ms (`FUN_0011ff8e`). A moved point raises the ready flag (`FUN_0012040c`), the stamp lays a
+  dot only when it is up. The shell laid one every 10 pixels. The line through the dots (`FUN_00141d58`) shows while the button is down
+  and goes at the release (`FUN_0012004a` puts the picture back); the shell draws it over the view. The shell's first dot is at the
+  press (the engine's 400 ms into it), so a click leaves a dot.
+- **Poly** (`RPoly`): the press is the first corner; a moved point (slot 9, `FUN_00136412`) puts down another when more than 1000 ms have
+  gone by since the last; slot 19 (`FUN_001366ee`) puts the picture back as the press found it and draws the corners and the pointer:
+  filled even-odd, or a 1 pixel line under three points or with Shift. The release keeps what the last move drew. The shell had recorded
+  the whole path and filled it at the release. `polyVertexInterval` is the second (the tests make it negative: every move a corner).
+- **Particle** (`RParticle`): the frame (`FUN_00135458`) steps every particle and draws the live ones as GL points in their colour of
+  the moment (`FUN_0013518e`); only a landing particle is set into the picture (`FUN_00134ef0`). The shell showed nothing of the flight,
+  so the dots came a second after the press; the live particles are now drawn over the view. The emitter runs in the engine's pixels
+  and a landed particle is a block of the page's (it had been half a point wide).
+- **Window, Door, Door 2, Roof, Rainbow, Color tile**: slot 19 draws the whole shape from the press to the pointer at every moved point,
+  over the picture as the press found it (`FUN_00120452` copies it at the press, `FUN_00120482` puts the rectangle back). The shell showed
+  an outline (nothing for the Rainbow and the tile) and drew at the release. `takeDragBase` / `restoreDragBase` keep the picture's bytes:
+  an image of the context would share the memory the Rainbow and the tile write.
+- The pens' sizes are the engine's pixels: the Leaky pen's radius and growth, the loops' radius and 2 pixel line, the dot and its number
+  are scaled to the page (`enginePixel`), where they had come out half size.
+- `timedToolTick` is the timed stamp (the tests call it); `KP3D_FRAMES_EVERY` sets the seconds between the frames `KP3D_FRAMES` saves.
+
+The firehose: 3X already lays each frame of the jet on the console's canister and hides the console's extinguisher while it plays
+(`docs/deluxe3x-edition.md`); the 3D editions now do the same.
+
+A 3D toon dragged from the Animations tray, or moved on the page, crashed in ImageIO (`IIOImageRead::getCFDataBytesAtOffset`, a bad
+address): `MHK3DACreateImage` made its image over the toon's own PNG bytes without copying them, the image decodes when it is first
+drawn, and the canvas frees each toon as soon as it has the frame's image. The image now owns a copy of the bytes.

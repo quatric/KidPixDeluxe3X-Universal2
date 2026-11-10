@@ -70,6 +70,14 @@ static BOOL KPIsRectTool(KPTool t)
     return t == KPToolLine || t == KPToolSquare || t == KPToolCircle || t == KPToolGradient || t == KPToolPattern || t == KPToolRainbow || t == KPToolDoor || t == KPToolDoorPlain || t == KPToolWindow || t == KPToolRoof || t == KPToolSquareOutline || t == KPToolCircleOutline || t == KPToolColorTile || t == KPToolCutSquare || t == KPToolCutCircle || t == KPToolCurve;
 }
 
+// The box pens whose slot 19 draws the whole shape from the press to the pointer at every move, over the picture as the press found it
+// (RColorTile FUN_0011bbc2 puts its rectangle back from the copy made at the press, FUN_00120482, before laying the tile again; RRainbow,
+// RWindow, RRoof and the doors are on the same start, FUN_0012088c): what shows while dragging is the shape itself, not an outline.
+static BOOL KPIsLiveBoxTool(KPTool t)
+{
+    return t == KPToolRainbow || t == KPToolColorTile || t == KPToolWindow || t == KPToolRoof || t == KPToolDoor || t == KPToolDoorPlain;
+}
+
 // RTree's recursive branch (FUN_0013f3bc), in the engine's top-down coordinates with y mapped up: two limbs leave (x, y)
 // at angles a - spread and a + spread (in degrees, length plus or minus 5 jitter, ends jittered by a random in -5...5), each
 // a line of width len / 7; when the next length (0.9 of this one) is above the stop length (10) both limbs branch again.
@@ -98,13 +106,18 @@ static double KPUniformRandom(void) { return drand48(); }
 
 // RParticle's landing (FUN_00134ef0): the particle's colour, clamped to 0...1, is set at its pixel (engine coordinates run
 // down from the top left, like the rows of the bitmap).
+static int KPParticleScale = 1;      // the particles move in the engine's pixels; each is this many of the page's pixels on a side
 static void KPParticleDeposit(void *context, int x, int y, float r, float g, float b)
 {
     CGContextRef ctx = *(CGContextRef *)context;
     long w = (long)CGBitmapContextGetWidth(ctx), h = (long)CGBitmapContextGetHeight(ctx);
-    if (x < 0 || y < 0 || x >= w || y >= h) return;
-    uint8_t *px = (uint8_t *)CGBitmapContextGetData(ctx) + (size_t)y * CGBitmapContextGetBytesPerRow(ctx) + (size_t)x * 4;
-    px[0] = (uint8_t)lroundf(r * 255); px[1] = (uint8_t)lroundf(g * 255); px[2] = (uint8_t)lroundf(b * 255); px[3] = 255;
+    for (int j = 0; j < KPParticleScale; j++)
+        for (int i = 0; i < KPParticleScale; i++) {
+            long px_ = (long)x * KPParticleScale + i, py_ = (long)y * KPParticleScale + j;
+            if (px_ < 0 || py_ < 0 || px_ >= w || py_ >= h) continue;
+            uint8_t *px = (uint8_t *)CGBitmapContextGetData(ctx) + (size_t)py_ * CGBitmapContextGetBytesPerRow(ctx) + (size_t)px_ * 4;
+            px[0] = (uint8_t)lroundf(r * 255); px[1] = (uint8_t)lroundf(g * 255); px[2] = (uint8_t)lroundf(b * 255); px[3] = 255;
+        }
 }
 
 // A tool setting that the original takes from its three sizes: `base` at the middle size (brush size 12), half at Small, double at Large, at least 1.
@@ -258,7 +271,9 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     CGFloat _loopAngle;     // RLoopingLine: the angle of the pen point round the pointer, and the last point drawn
     CGPoint _loopPoint;
     BOOL _loopHavePoint;
-    CGFloat _leakyRadius;   // RLeakyPen: the blot's radius, reset to the pen size at the start of each stroke
+    CGFloat _leakyRadius;   // RLeakyPen: the blot's radius, back to the pen size at the press and whenever the pointer moves
+    CGPoint _leakyPoint;    // where the pen is now (bitmap point): the timed stamp lays its blot here
+    NSTimer *_timedToolTimer;   // the timed pens (Leaky pen every 40 ms, Dot to dot every 400) stamp from this while the button is down
     float _triSpinAngle;    // RTriSpin: the stamp turns by 6 degrees each time (a global in the engine)
     KPRealBrushSettings _custom;
     int _voiceAmplitudeBias;
@@ -280,6 +295,7 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     int _movieToolIndex;
     int _cutShapeIndex;
     CGImageRef _gradientBase;   // the picture as the Gradient press found it: each move redraws the gradient over it
+    uint8_t *_dragBase;         // the picture's bytes as the press found them: each move of a box pen (Window, Doors, Roof, Rainbow, Color tile) or the Poly pen redraws its shape over them
     NSPoint _dragNow;           // the pointer while a box or line tool is being dragged (its preview)
     NSPoint _polyHover;         // where the pointer is while a modifier polygon is being placed (its rubber band)
     BOOL _polyHoverValid;
@@ -376,6 +392,9 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     CGFloat _abcAdvance;
     int _dotNumber;
     CGPoint _dotLast;
+    BOOL _dotReady;                // RDotToDot + 0x32: the pointer has moved since the last dot, so the next timed stamp lays one
+    NSMutableArray *_dotPoints;    // the dots of this drag (bitmap points): joined by a line over the view while the button is down
+    NSTimeInterval _polyVertexTime;   // RPoly + 0x10d4: when the last corner went down
     NSMutableArray *_polyPoints;   // RPoly's vertex list (FUN_00141cc8: at most 1000 points)
     CGImageRef _windowImage, _roofImage;   // RWindow tBMP 3605 (613 x 613 frame), RRoof tBMP 3300 (64 x 32 tile)
     BOOL _frameImagesLoaded;
@@ -415,6 +434,7 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     _tool = KPToolBrush;
     _color = [[NSColor colorWithCalibratedRed:0.9 green:0.1 blue:0.1 alpha:1] retain];
     _brushSize = 12;
+    _polyVertexInterval = 1.0;
     return self;
 }
 
@@ -436,6 +456,9 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     CGImageRelease(_stamp);
     [_stampCels release];
     if (_gradientBase) CGImageRelease(_gradientBase);
+    [_timedToolTimer invalidate];
+    [_dotPoints release];
+    free(_dragBase);
     free(_madonnaBase);
     [_movieTimer invalidate];
     [_dripTimer invalidate];
@@ -2135,23 +2158,8 @@ static bool KPEngineTransitionLingers(void *context) { return [(KPCanvasView *)c
 - (void)finishPoly
 {
     if (_tool == KPToolCutFree) { [self finishCutFree]; return; }
-    if ([_polyPoints count] >= 3) {
-        NSColor *rgb = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
-        CGContextSaveGState(_paint);
-        CGContextSetRGBFillColor(_paint, [rgb redComponent], [rgb greenComponent], [rgb blueComponent], 1);
-        CGContextSetRGBStrokeColor(_paint, [rgb redComponent], [rgb greenComponent], [rgb blueComponent], 1);
-        CGContextSetLineWidth(_paint, MAX(_brushSize, 1));
-        CGContextSetLineJoin(_paint, kCGLineJoinRound);
-        CGContextBeginPath(_paint);
-        for (NSUInteger i = 0; i < [_polyPoints count]; i++) {
-            NSPoint p = [[_polyPoints objectAtIndex:i] pointValue];
-            if (i == 0) CGContextMoveToPoint(_paint, p.x, p.y); else CGContextAddLineToPoint(_paint, p.x, p.y);
-        }
-        CGContextClosePath(_paint);
-        CGContextEOFillPath(_paint);   // FUN_00141d58 fills even-odd
-        CGContextRestoreGState(_paint);
-        [self setNeedsDisplay:YES];
-    }
+    // RPoly's release (FUN_00136494) only empties the corner list: the shape stays as the last move drew it
+    [self dropDragBase];
     [_polyPoints removeAllObjects];
 }
 
@@ -3178,7 +3186,7 @@ static BOOL KPIsTrailTool(KPTool t)
     case KPToolStamp: case KPToolABC: case KPToolPencil: case KPToolBrush: case KPToolEraser: case KPToolMosaic: case KPToolSpray:
     case KPToolAirbrush: case KPToolSplat: case KPToolLeakyPen: case KPToolLoopingLine: case KPToolLoopingLine2: case KPToolScratchyPen:
     case KPToolGarland: case KPToolWhispyCircle: case KPToolTriSpin: case KPToolMirror8: case KPToolBricks:
-    case KPToolLog: case KPToolTree: case KPToolDotToDot: case KPToolMadonna:
+    case KPToolLog: case KPToolTree: case KPToolDotToDot: case KPToolMadonna: case KPToolPoly:
         return YES;
     default:
         return NO;
@@ -3492,6 +3500,118 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
     [self setNeedsDisplay:YES];
 }
 
+// How many of this page's pixels make one of the engine's, a whole number: the engine's page is the size of the view, this one finer (twice
+// in the app). The pens' sizes read from the engine (radii, line widths, dots, speeds) are in its pixels.
+- (CGFloat)enginePixel
+{
+    return MAX(1, round(_pixelSize.width / MAX(1, self.bounds.size.width)));
+}
+
+// The picture's bytes kept at the press for the pens that redraw their shape at every move (the engine's FUN_00120452 copies the picture
+// to the tool's own buffer and FUN_00120482 puts it back). The bytes are copied, not kept as an image of the context: the Rainbow and
+// the Color tile write the picture's memory directly, which an image made from the context would share.
+- (void)takeDragBase
+{
+    size_t n = CGBitmapContextGetBytesPerRow(_paint) * CGBitmapContextGetHeight(_paint);
+    free(_dragBase);
+    _dragBase = malloc(n);
+    if (_dragBase) memcpy(_dragBase, CGBitmapContextGetData(_paint), n);
+}
+
+- (void)restoreDragBase
+{
+    if (_dragBase) memcpy(CGBitmapContextGetData(_paint), _dragBase, CGBitmapContextGetBytesPerRow(_paint) * CGBitmapContextGetHeight(_paint));
+}
+
+- (void)dropDragBase
+{
+    free(_dragBase);
+    _dragBase = NULL;
+}
+
+// RPoly slot 19 (FUN_001366ee): the picture goes back to the copy made at the press, the pointer is pushed onto the corner list
+// (FUN_00141b52), the list is drawn (FUN_00141d58: with fewer than three points, or with Shift held, a line 1 wide through them at the
+// half pixel; else the shape they close, filled even-odd in the pen colour) and the pointer is popped again (FUN_00141b86).
+- (void)drawPolyToBitmapPoint:(CGPoint)b
+{
+    [self restoreDragBase];
+    NSUInteger n = [_polyPoints count];
+    if (!n) return;
+    BOOL stroke = n + 1 < 3 || (KPModifierFlags() & NSEventModifierFlagShift) != 0;
+    CGFloat o = stroke ? 0.5 : 0;
+    NSColor *rgb = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
+    CGContextSaveGState(_paint);
+    CGContextSetRGBFillColor(_paint, [rgb redComponent], [rgb greenComponent], [rgb blueComponent], 1);
+    CGContextSetRGBStrokeColor(_paint, [rgb redComponent], [rgb greenComponent], [rgb blueComponent], 1);
+    CGContextSetLineWidth(_paint, [self enginePixel]);      // 1 of the engine's pixels
+    CGContextSetLineJoin(_paint, kCGLineJoinRound);
+    CGContextSetLineCap(_paint, kCGLineCapRound);
+    CGContextBeginPath(_paint);
+    for (NSUInteger i = 0; i < n; i++) {
+        NSPoint p = [[_polyPoints objectAtIndex:i] pointValue];
+        if (i == 0) CGContextMoveToPoint(_paint, p.x + o, p.y + o); else CGContextAddLineToPoint(_paint, p.x + o, p.y + o);
+    }
+    CGContextAddLineToPoint(_paint, b.x + o, b.y + o);
+    if (stroke) CGContextStrokePath(_paint); else CGContextEOFillPath(_paint);
+    CGContextRestoreGState(_paint);
+    [self setNeedsDisplay:YES];
+}
+
+// RDotToDot's stamp (FUN_0012014c): a 5 x 5 dot in the brush colour at the pointer and its number (counting up from 1) in the rectangle
+// from (x - 2, y - 2) to (x + 22, y + 22), then the section's effect sound. The dot joins the list whose line shows while the button is
+// down (FUN_00141d58 draws it over the picture and the next stamp or the release, FUN_0012004a, takes it off again: drawRect draws it
+// over the view instead).
+- (void)layDotAtBitmapPoint:(CGPoint)b
+{
+    NSColor *rgbColor = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
+    CGFloat k = [self enginePixel];
+    CGContextSaveGState(_paint);
+    CGContextSetRGBFillColor(_paint, [rgbColor redComponent], [rgbColor greenComponent], [rgbColor blueComponent], 1);
+    CGContextFillEllipseInRect(_paint, CGRectMake(b.x - 2 * k, b.y - 2 * k, 5 * k, 5 * k));
+    CGContextRestoreGState(_paint);
+    NSGraphicsContext *saved = [NSGraphicsContext currentContext];
+    [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:_paint flipped:NO]];
+    NSDictionary *attributes = @{NSFontAttributeName: [NSFont boldSystemFontOfSize:12 * k], NSForegroundColorAttributeName: rgbColor};
+    [[NSString stringWithFormat:@"%d", _dotNumber++] drawAtPoint:NSMakePoint(b.x + 4 * k, b.y - 18 * k) withAttributes:attributes];
+    [NSGraphicsContext setCurrentContext:saved];
+    if (!_dotPoints) _dotPoints = [[NSMutableArray alloc] init];
+    if ([_dotPoints count] < 1000) [_dotPoints addObject:[NSValue valueWithPoint:NSPointFromCGPoint(b)]];
+    [_toolSound playSpecialFx:NO];                      // FUN_0012014c plays the effect sound after each dot
+    [self setNeedsDisplay:YES];
+}
+
+// The timed pens' stamp (slot 12, FUN_0013aefe: while the button is down the stamp, slot 19, comes round every `this + 0xf0`
+// milliseconds at the pointer, moved or not). The Leaky pen (40 ms, FUN_00131ef6) grows its radius by 0.5 and fills a blot of that x radius
+// and 0.8 of it in y in the pen colour; Dot to dot (400 ms) lays its next dot when the pointer has moved since the last one.
+- (void)timedToolTick
+{
+    if (_tool == KPToolLeakyPen) {
+        NSColor *rgb = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
+        _leakyRadius += 0.5 * [self enginePixel];
+        CGContextSaveGState(_paint);
+        CGContextSetRGBFillColor(_paint, [rgb redComponent], [rgb greenComponent], [rgb blueComponent], 1);
+        CGContextFillEllipseInRect(_paint, CGRectMake(_leakyPoint.x - _leakyRadius, _leakyPoint.y - _leakyRadius * 0.8, _leakyRadius * 2, _leakyRadius * 1.6));
+        CGContextRestoreGState(_paint);
+        [self setNeedsDisplay:YES];
+    } else if (_tool == KPToolDotToDot && _dotReady) {
+        _dotReady = NO;
+        [self layDotAtBitmapPoint:_dotLast];
+    }
+}
+
+- (void)startTimedTool:(NSTimeInterval)interval
+{
+    [_timedToolTimer invalidate];
+    _timedToolTimer = [NSTimer timerWithTimeInterval:interval target:self selector:@selector(timedToolTick) userInfo:nil repeats:YES];
+    [[NSRunLoop currentRunLoop] addTimer:_timedToolTimer forMode:NSRunLoopCommonModes];
+}
+
+- (void)stopTimedTool
+{
+    [_timedToolTimer invalidate];
+    _timedToolTimer = nil;
+}
+
 - (void)strokeFrom:(NSPoint)from to:(NSPoint)to
 {
     CGPoint a = [self bitmapPoint:from], b = [self bitmapPoint:to];
@@ -3655,11 +3775,13 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         // colour the brush colour (plus up to 0.1 of noise). The emitter sits 150 above the picture and a particle leaves its
         // colour at its pixel where it dies. The emitter follows the pointer.
         long h = (long)_pixelSize.height;
+        float pk = (float)[self enginePixel];      // the emitter and its particles are in the engine's pixels
+        KPParticleScale = (int)pk;
         if (CGPointEqualToPoint(a, b) || !_particlesLive) {
             if (_particlesLive) RParticleSystem_Free(&_particles);
             NSColor *rgb = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
             float c[3] = {(float)[rgb redComponent], (float)[rgb greenComponent], (float)[rgb blueComponent]};
-            REmitter e = {{(float)b.x, (float)(h - b.y), 150}, 1.5707964f, 0.2617994f, 0, 6.2831855f, 3, 1, 1000, 10, 5, 60, 15,
+            REmitter e = {{(float)b.x / pk, (float)(h - b.y) / pk, 150}, 1.5707964f, 0.2617994f, 0, 6.2831855f, 3, 1, 1000, 10, 5, 60, 15,
                 {1 - c[0], 1 - c[1], 1 - c[2]}, {0, 0, 0}, {c[0], c[1], c[2]}, {0.1f, 0.1f, 0.1f}, {0, 0, -0.1f}};
             e.elevSpread = (float)(MAX(_brushSize, 1) * 3.1415927 / 180);
             RParticleSystem_Init(&_particles, &e, KPUniformRandom, KPParticleDeposit, &_paint);
@@ -3672,8 +3794,8 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
             } else
                 _particleTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 / 60 target:self selector:@selector(particleStep) userInfo:nil repeats:YES];
         } else {
-            _particles.emitter.origin[0] = (float)b.x;
-            _particles.emitter.origin[1] = (float)(h - b.y);
+            _particles.emitter.origin[0] = (float)b.x / pk;
+            _particles.emitter.origin[1] = (float)(h - b.y) / pk;
         }
         return;
     }
@@ -3822,28 +3944,22 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         return;
     }
     if (_tool == KPToolDotToDot) {
-        // RDotToDot (mouse down FUN_001200c4 resets the counter to 1 and takes the colour from the event; FUN_0012014c draws
-        // each dot): a 5 x 5 dot in the brush colour at the pointer and its number (counting up from 1) in the rectangle
-        // from (x - 2, y - 2) to (x + 22, y + 22). The engine draws a dot for each pointer event once the previous one is
-        // done (flag at +0x32); the shell puts one down at least 10 pixels from the last.
+        // RDotToDot is a timed pen (slot 12 FUN_0013aefe, every 400 ms, set by FUN_0011ff8e): the press (FUN_001200c4) sets the counter to 1
+        // and the ready flag (+0x32), every moved point sets the flag again (slot 9, FUN_0012040c), and the timed stamp (slot 19,
+        // FUN_0012014c) lays a dot only when the flag is up, taking it down: one dot every 400 ms of a drag, none while the pointer
+        // rests. The shell lays the first dot at the press (the engine 400 ms into it); see timedToolTick for the rest.
         if (CGPointEqualToPoint(a, b)) {
             _dotNumber = 1;
-            _dotLast = CGPointMake(-1e9, -1e9);
+            if (!_dotPoints) _dotPoints = [[NSMutableArray alloc] init];
+            [_dotPoints removeAllObjects];
+            _dotLast = b;
+            [self layDotAtBitmapPoint:b];
+            _dotReady = NO;
+            return;
         }
-        if (hypot(b.x - _dotLast.x, b.y - _dotLast.y) < 10) return;
         _dotLast = b;
-        NSColor *rgbColor = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
-        CGContextSaveGState(_paint);
-        CGContextSetRGBFillColor(_paint, [rgbColor redComponent], [rgbColor greenComponent], [rgbColor blueComponent], 1);
-        CGContextFillEllipseInRect(_paint, CGRectMake(b.x - 2, b.y - 2, 5, 5));
-        CGContextRestoreGState(_paint);
-        NSGraphicsContext *saved = [NSGraphicsContext currentContext];
-        [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:_paint flipped:NO]];
-        NSDictionary *attributes = @{NSFontAttributeName: [NSFont boldSystemFontOfSize:12], NSForegroundColorAttributeName: rgbColor};
-        [[NSString stringWithFormat:@"%d", _dotNumber++] drawAtPoint:NSMakePoint(b.x + 4, b.y - 18) withAttributes:attributes];
-        [NSGraphicsContext setCurrentContext:saved];
-        [_toolSound playSpecialFx:NO];                      // FUN_0012014c plays the effect sound after each dot
-        [self setNeedsDisplay:YES];
+        _dotReady = YES;
+        if (!_timedToolTimer) [self timedToolTick];      // not from a held button (a script's stroke): the stamp comes with the move
         return;
     }
     if (_tool == KPToolTree) {
@@ -3886,14 +4002,24 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         return;
     }
     if (_tool == KPToolPoly) {
-        // RPoly records the pointer path as a vertex list (FUN_00141cc8, at most 1000 points, with its bounding rectangle);
-        // the shell closes it into a polygon filled in the brush colour when the stroke ends (the engine's RFilledPoly
-        // edge-table fill was not read).
+        // RPoly: the press (FUN_00136614) puts down the first corner (FUN_00141cc8), notes the time and copies the picture; each moved
+        // point (slot 9, FUN_00136412) puts down another corner at the pointer when more than 1000 ms have gone by since the last one,
+        // then slot 19 draws the shape from the corners to the pointer over the picture as the press found it (drawPolyToBitmapPoint:).
+        // The release (FUN_00136494) only empties the list: the picture keeps the shape as the last move drew it.
         if (!_polyPoints) _polyPoints = [[NSMutableArray alloc] init];
-        if ([_polyPoints count] == 0)
-            [_polyPoints addObject:[NSValue valueWithPoint:a]];
-        if ([_polyPoints count] < 1000)
-            [_polyPoints addObject:[NSValue valueWithPoint:b]];
+        NSTimeInterval now = [NSDate timeIntervalSinceReferenceDate];
+        if (CGPointEqualToPoint(a, b) || [_polyPoints count] == 0) {
+            [_polyPoints removeAllObjects];
+            [_polyPoints addObject:[NSValue valueWithPoint:NSPointFromCGPoint(a)]];
+            _polyVertexTime = now;
+            [self takeDragBase];
+            if (CGPointEqualToPoint(a, b)) return;
+        }
+        if (now - _polyVertexTime > _polyVertexInterval && [_polyPoints count] < 1000) {
+            [_polyPoints addObject:[NSValue valueWithPoint:NSPointFromCGPoint(b)]];
+            _polyVertexTime = now;
+        }
+        [self drawPolyToBitmapPoint:b];
         return;
     }
     if (_tool == KPToolCutFree) {
@@ -4304,23 +4430,12 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         return;
     }
     if (_tool == KPToolLeakyPen) {
-        // RLeakyPen slot 19 (FUN_00131ef6): each stamp grows the radius r by 0.5 (this + 0xfc; r starts at the pen size, slots 8 and 9)
-        // and fills an ellipse of x radius r and y radius 0.8 r in the pen colour at the point, so the stroke swells into a blot the
-        // longer it runs. The shell stamps once per pixel of travel, counts the pen size as the diameter, and stops growing at 40
-        // (the engine sets this + 0xf0 to 40; what it limits is not known).
-        NSColor *rgb = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
-        CGContextSaveGState(_paint);
-        CGContextSetRGBFillColor(_paint, [rgb redComponent], [rgb greenComponent], [rgb blueComponent], 1);
-        if (_leakyRadius <= 0) _leakyRadius = KPSizeScaled(10, _brushSize);       // starts at the size field: 5, 10, 20
-        CGFloat length = hypot(b.x - a.x, b.y - a.y);
-        int steps = MAX((int)length, 1);
-        for (int i = 1; i <= steps; i++) {
-            CGPoint p = CGPointMake(a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps);
-            if (_leakyRadius < 40) _leakyRadius += 0.5;
-            CGContextFillEllipseInRect(_paint, CGRectMake(p.x - _leakyRadius, p.y - _leakyRadius * 0.8, _leakyRadius * 2, _leakyRadius * 1.6));
-        }
-        CGContextRestoreGState(_paint);
-        [self setNeedsDisplay:YES];
+        // RLeakyPen is a timed pen (slot 12 FUN_0013aefe, every 40 ms, set by FUN_00131eb4): the press (FUN_00131e2a) and every moved
+        // point (slot 9, FUN_001322a2) put the radius back to the pen size, which its slot 0 (FUN_00131e68) halves to 2, 5 and 10; the
+        // timed stamp (slot 19, FUN_00131ef6, see timedToolTick) grows it by 0.5 and fills the blot at the pointer. So a moving pen
+        // leaves a row of small dots, one every 40 ms, and a resting one a blot that swells for as long as it rests.
+        _leakyRadius = KPSizeScaled(5, _brushSize) * [self enginePixel];
+        _leakyPoint = b;
         return;
     }
     if (_tool == KPToolLoopingLine || _tool == KPToolLoopingLine2) {
@@ -4330,13 +4445,14 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         NSColor *rgb = [_color colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
         CGContextSaveGState(_paint);
         CGContextSetRGBStrokeColor(_paint, [rgb redComponent], [rgb greenComponent], [rgb blueComponent], 1);
-        CGContextSetLineWidth(_paint, 2);
+        CGFloat loopScale = [self enginePixel];
+        CGContextSetLineWidth(_paint, 2 * loopScale);
         CGContextSetLineCap(_paint, kCGLineCapRound);
-        CGFloat length = hypot(b.x - a.x, b.y - a.y);
-        int steps = MAX((int)length, 1);
-        for (int i = 1; i <= steps; i++) {
-            CGFloat x = a.x + (b.x - a.x) * i / steps, y = a.y + (b.y - a.y) * i / steps;
-            CGPoint pt = CGPointMake(x + cos(_loopAngle) * KPSizeScaled(10, _brushSize), y + sin(_loopAngle) * KPSizeScaled(10, _brushSize));
+        // One stamp for each moved point, at the pointer (slot 12 FUN_0013cb4a passes a point that differs from the last one to slot 9,
+        // FUN_0013b0f8, which calls slot 19 once): the farther the pointer goes between two events the wider the loops open. The press
+        // itself lays nothing (the start, FUN_00132720, only raises the no-line flag).
+        if (!CGPointEqualToPoint(a, b)) {
+            CGPoint pt = CGPointMake(b.x + cos(_loopAngle) * KPSizeScaled(10, _brushSize) * loopScale, b.y + sin(_loopAngle) * KPSizeScaled(10, _brushSize) * loopScale);
             _loopAngle += _tool == KPToolLoopingLine ? 0.4 : 3.0;
             if (_loopAngle > 6.2831855) _loopAngle -= 6.2831855;
             if (KPModifierFlags() & NSEventModifierFlagShift)   // FUN_00218f3e(4) is the Shift key: a random colour per stamp
@@ -4698,7 +4814,30 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         [[NSColor blackColor] set];
         [outline stroke];
     }
-    if (_dragging && KPIsRectTool(_tool) && _tool != KPToolGradient && _tool != KPToolPattern && _tool != KPToolRainbow && _tool != KPToolColorTile) {
+    if (_particlesLive) {
+        // RParticle's frame (FUN_00135458) steps every particle and then draws the live ones as GL points in their colour of the moment
+        // (FUN_0013518e, mode 0); only a particle that lands is set into the picture (FUN_00134ef0). So the fountain shows while it flies:
+        // drawn over the view, a point of the engine's page each.
+        double sx = bounds.size.width / _pixelSize.width * KPParticleScale, sy = bounds.size.height / _pixelSize.height * KPParticleScale;
+        for (int i = 0; i < _particles.emitter.maxParticles; i++) {
+            const RParticle *q = &_particles.particles[i];
+            if (!q->alive) continue;
+            [[NSColor colorWithDeviceRed:MAX(0, MIN(1, q->color[0])) green:MAX(0, MIN(1, q->color[1])) blue:MAX(0, MIN(1, q->color[2])) alpha:1] set];
+            NSRectFill(NSMakeRect(floor(q->pos[0]) * sx, bounds.size.height - (floor(q->pos[1]) + 1) * sy, sx, sy));
+        }
+    }
+    if (_dragging && _tool == KPToolDotToDot && [_dotPoints count] >= 2) {
+        // the line through the dots of this drag (FUN_00141d58, 1 wide in the pen colour): over the view only, gone at the release
+        NSBezierPath *line = [NSBezierPath bezierPath];
+        for (NSUInteger i = 0; i < [_dotPoints count]; i++) {
+            NSPoint v = [self viewPointFromBitmap:NSPointToCGPoint([[_dotPoints objectAtIndex:i] pointValue])];
+            if (i == 0) [line moveToPoint:v]; else [line lineToPoint:v];
+        }
+        [_color set];
+        [line setLineWidth:1];
+        [line stroke];
+    }
+    if (_dragging && KPIsRectTool(_tool) && _tool != KPToolGradient && _tool != KPToolPattern && !KPIsLiveBoxTool(_tool)) {
         // the drag preview of the box and line tools (their move slots, FUN_001323bc for the line, FUN_00134b1a for the squares and
         // FUN_00133a4e for the circles, are shared by the outline and the filled variants, so what shows while dragging is the outline of
         // the shape from the first point to the pointer): drawn over the view only, never into the picture
@@ -5150,6 +5289,8 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
     if (_tool == KPToolDrippy) [self beginDrips];
     if (_gradientBase) { CGImageRelease(_gradientBase); _gradientBase = NULL; }
     if (_tool == KPToolGradient) _gradientBase = CGBitmapContextCreateImage(_paint);
+    [self dropDragBase];
+    if (KPIsLiveBoxTool(_tool)) [self takeDragBase];
     if (_tool == KPToolCutFree && _cutPolygon) {
         // RCutPoly (the engine's tool 114): the corners of the cut go down one press at a time with a rubber band to the pointer, as the
         // modifier polygons do; a press near the first (9 of the original's pixels) closes the shape and lifts the picture inside it.
@@ -5185,10 +5326,12 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         _customDry = 0;
         _brushLoadFilled = NO;                 // the paint brush loads its colour afresh
     }
-    if (_tool == KPToolLeakyPen) _leakyRadius = 0;
+    [self stopTimedTool];
+    if (_tool == KPToolLeakyPen) [self startTimedTool:0.04];
+    if (_tool == KPToolDotToDot) [self startTimedTool:0.4];
     [self endSmear];                       // a press starts the smear with a fresh carry
     if (_tool == KPToolLoopingLine || _tool == KPToolLoopingLine2) { _loopAngle = 0; _loopHavePoint = NO; }
-    if ((_tool == KPToolPoly || (_tool == KPToolCutFree && !_cutImage)) && [self engineCanDrawBrush]) {
+    if (_tool == KPToolCutFree && !_cutImage && [self engineCanDrawBrush]) {
         // KP3D_ENGINE=1: the path is recorded by the path tool on the manager; its commit at the release fills or cuts it
         [self endEngineStroke];
         long h = (long)_pixelSize.height;
@@ -5283,6 +5426,12 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         [self restoreGradientBase];
         [self strokeFrom:_lineStart to:p];
     }
+    if (KPIsLiveBoxTool(_tool) && _dragBase) {
+        // the box pens' slot 19 at every moved point: the picture as the press found it, then the shape from the press to the pointer
+        [self restoreDragBase];
+        [self strokeFrom:_lineStart to:p];
+        [self setNeedsDisplay:YES];
+    }
     // A drag event that did not move (a tablet's pressure, the first after a press) is not a stroke: strokeFrom: takes a zero length
     // stroke for a press, and the Madonna, Dot to Dot, Tree, Text, ABC, Particle, Logs, Bricks and Mirror would start over there.
     if (NSEqualPoints(p, _last) && !KPIsRectTool(_tool))
@@ -5330,6 +5479,8 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         return;
     }
     [_toolSound end];
+    [self stopTimedTool];
+    if ([_dotPoints count]) { [_dotPoints removeAllObjects]; [self setNeedsDisplay:YES]; }      // the line through the dots goes with the release
     [_spiralTimer invalidate];
     _spiralTimer = nil;
     _particleEmitting = NO;
@@ -5342,6 +5493,7 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
         _dragging = NO;
         [self setNeedsDisplay:YES];                 // the drag preview goes
         if (_gradientBase) { [self restoreGradientBase]; CGImageRelease(_gradientBase); _gradientBase = NULL; }
+        if (_dragBase) { [self restoreDragBase]; [self dropDragBase]; }      // the shape is laid once more below, from the press to the release
         NSPoint end = [self convertPoint:[event locationInWindow] fromView:nil];
         if ([self engineCanDrawBrush]) {
             // KP3D_ENGINE=1: the press, the drag and the release go through the tool manager and the drag-box tool, whose commit paints the box

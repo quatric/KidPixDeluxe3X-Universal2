@@ -301,8 +301,12 @@ NSData *KPMixSounds(NSArray<NSDictionary *> *sounds, unsigned rate);
 - (BOOL)hasPlayableObjects;      // texts, sounds, toons or movies on the page: what the Play triangle plays (paint alone greys it)
 // Draws a stroke segment from one point to the next, in view coordinates.
 - (void)strokeFrom:(NSPoint)from to:(NSPoint)to;
-// Poly: the points of the strokes since the last finish are closed into a polygon filled in the brush colour.
+// Poly: a press puts down the first corner, a move another one when polyVertexInterval seconds (1, the engine's 1000 ms) have gone by since
+// the last, and every move draws the shape from the corners to the pointer over the picture as the press found it; finishPoly ends it.
 - (void)finishPoly;
+@property (nonatomic, assign) NSTimeInterval polyVertexInterval;
+// The timed pens (Leaky pen every 40 ms, Dot to dot every 400 ms while the button is down): one stamp at the pointer.
+- (void)timedToolTick;
 // Texture maps (Data/Tools/TextureMaps.MHK of the original app, tBMP 12300 + index, 720 x 542 bytes): the real brushes (custom,
 // voice, touchless, Marker, Crayon, Chalk) mix with the texture's byte at the pixel when one is chosen. Index 0 switches it off;
 // returns NO when the file or index is missing.
