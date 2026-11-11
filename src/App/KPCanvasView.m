@@ -168,29 +168,77 @@ static int KPSizeScaled(int base, CGFloat brushSize)
 
 
 // A movie put on the page (the Sounds & Movies tray's movies, an imported movie file): it plays where it sits over the picture, a drag moves it
-// about the page, a click plays it again from the start, and Option-click takes it off the page.
+// about the page, a click plays it again from the start, and Option-click takes it off the page. It draws its frames itself, taken from the
+// player as they come due: an AVPlayerLayer showed nothing in the console scaled to the screen (the stage scales it through its bounds), nor
+// in Play picture, which draws the page and these frames in its own view.
 @interface KPPageMovieView : NSView
 @property (nonatomic, retain) AVPlayer *player;
+@property (nonatomic, readonly) CGImageRef frameImage;      // the frame shown, NULL until the first one
 @end
 
 @implementation KPPageMovieView {
     NSPoint _grab;
     BOOL _moved;
+    AVPlayerItemVideoOutput *_output;
+    CGImageRef _frame;
+    NSTimer *_timer;
 }
 - (instancetype)initWithFrame:(NSRect)frame asset:(AVAsset *)asset
 {
     if (!(self = [super initWithFrame:frame])) return nil;
-    self.wantsLayer = YES;
-    self.player = [AVPlayer playerWithPlayerItem:[AVPlayerItem playerItemWithAsset:asset]];
-    AVPlayerLayer *layer = [AVPlayerLayer playerLayerWithPlayer:self.player];
-    layer.videoGravity = AVLayerVideoGravityResizeAspect;
-    layer.frame = self.bounds;
-    layer.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
-    [self.layer addSublayer:layer];
+    AVPlayerItem *item = [AVPlayerItem playerItemWithAsset:asset];
+    _output = [[AVPlayerItemVideoOutput alloc] initWithPixelBufferAttributes:@{(id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA)}];
+    [item addOutput:_output];
+    self.player = [AVPlayer playerWithPlayerItem:item];
     if (getenv("KP3D_NOSOUND")) self.player.muted = YES;
     return self;
 }
-- (void)dealloc { [_player pause]; [_player release]; [super dealloc]; }
+- (void)dealloc { [_timer invalidate]; [_player pause]; [_player release]; [_output release]; CGImageRelease(_frame); [super dealloc]; }
+- (CGImageRef)frameImage { return _frame; }
+// the frames are fetched while the view is in a window (the timer would keep it alive otherwise)
+- (void)viewDidMoveToWindow
+{
+    [_timer invalidate];
+    _timer = nil;
+    if (!self.window) return;
+    _timer = [NSTimer timerWithTimeInterval:1.0 / 60 target:self selector:@selector(fetchFrame) userInfo:nil repeats:YES];
+    [[NSRunLoop currentRunLoop] addTimer:_timer forMode:NSRunLoopCommonModes];
+    [self fetchFrame];
+}
+- (BOOL)fetchFrame
+{
+    CMTime t = [self.player.currentItem currentTime];
+    if (!_output || ![_output hasNewPixelBufferForItemTime:t]) return NO;
+    CVPixelBufferRef pb = [_output copyPixelBufferForItemTime:t itemTimeForDisplay:NULL];
+    if (!pb) return NO;
+    CVPixelBufferLockBaseAddress(pb, kCVPixelBufferLock_ReadOnly);
+    CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+    CGContextRef c = CGBitmapContextCreate(CVPixelBufferGetBaseAddress(pb), CVPixelBufferGetWidth(pb), CVPixelBufferGetHeight(pb), 8, CVPixelBufferGetBytesPerRow(pb),
+                                           cs, kCGImageAlphaNoneSkipFirst | kCGBitmapByteOrder32Little);
+    CGImageRef img = c ? CGBitmapContextCreateImage(c) : NULL;      // a copy: the buffer goes back to the player
+    if (c) CGContextRelease(c);
+    CGColorSpaceRelease(cs);
+    CVPixelBufferUnlockBaseAddress(pb, kCVPixelBufferLock_ReadOnly);
+    CVPixelBufferRelease(pb);
+    if (!img) return NO;
+    CGImageRelease(_frame);
+    _frame = img;
+    [self setNeedsDisplay:YES];
+    return YES;
+}
+// the frame fitted to the view, its proportions kept (the view is made at the movie's own)
+static NSRect KPMovieFit(CGImageRef img, NSRect r)
+{
+    CGFloat iw = CGImageGetWidth(img), ih = CGImageGetHeight(img), k = MIN(r.size.width / iw, r.size.height / ih);
+    return NSMakeRect(r.origin.x + (r.size.width - iw * k) / 2, r.origin.y + (r.size.height - ih * k) / 2, iw * k, ih * k);
+}
+- (void)drawRect:(NSRect)dirty
+{
+    CGContextRef c = [[NSGraphicsContext currentContext] CGContext];
+    if (!_frame) { CGContextSetRGBFillColor(c, 0, 0, 0, 1); CGContextFillRect(c, NSRectToCGRect(self.bounds)); return; }      // black until the first frame
+    CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
+    CGContextDrawImage(c, NSRectToCGRect(KPMovieFit(_frame, self.bounds)), _frame);
+}
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
 - (void)resetCursorRects { [self addCursorRect:self.bounds cursor:[NSCursor openHandCursor]]; }
 - (void)mouseDown:(NSEvent *)e
@@ -5002,6 +5050,32 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
     for (NSDictionary *o in _stickerObjects) if (o[@"path"]) return YES;      // a sticker with an animation path
     return [_textObjects count] || [_soundObjects count] || [_threeDObjects count] || [[self movieObjects] count] || _te || (_cutSticker && [_cutPath length]);
 }
+
+// The movies' frames drawn where they sit, for a view that shows the page at another size (Play picture): `page` is where the whole page goes.
+- (void)drawMovieObjectsInPageRect:(NSRect)page
+{
+    NSRect b = self.bounds;
+    if (b.size.width <= 0 || b.size.height <= 0) return;
+    CGFloat kx = page.size.width / b.size.width, ky = page.size.height / b.size.height;
+    CGContextRef c = [[NSGraphicsContext currentContext] CGContext];
+    CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
+    for (KPPageMovieView *v in [self movieObjects]) {
+        NSRect f = v.frame, r = NSMakeRect(page.origin.x + (f.origin.x - b.origin.x) * kx, page.origin.y + (f.origin.y - b.origin.y) * ky, f.size.width * kx, f.size.height * ky);
+        CGContextSaveGState(c);
+        CGContextClipToRect(c, NSRectToCGRect(page));
+        if (v.frameImage) CGContextDrawImage(c, NSRectToCGRect(KPMovieFit(v.frameImage, r)), v.frameImage);
+        else { CGContextSetRGBFillColor(c, 0, 0, 0, 1); CGContextFillRect(c, NSRectToCGRect(r)); }
+        CGContextRestoreGState(c);
+    }
+}
+
+// Play picture plays the page's movies from their start, with its sounds and toons.
+- (void)restartMovieObjects
+{
+    for (KPPageMovieView *v in [self movieObjects]) { [v.player seekToTime:kCMTimeZero toleranceBefore:kCMTimeZero toleranceAfter:kCMTimeZero]; [v.player play]; }
+}
+
+- (CGImageRef)movieObjectFrameAtIndex:(NSUInteger)i { KPPageMovieView *v = (KPPageMovieView *)[self movieObjectAtIndex:i]; return v.frameImage; }
 
 - (void)removeMovieObjects
 {

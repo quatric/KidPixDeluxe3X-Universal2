@@ -2254,6 +2254,76 @@ int main(void)
             CHECK([[v paintColorAtPoint:NSMakePoint(100 - 8, 100)] alphaComponent] == 0); // the white border is transparent
             CGImageRelease(img); CGContextRelease(cx); CGColorSpaceRelease(sp);
         }
+        // A movie on the page draws its own frames: seen in the console (its view) and in Play picture (drawMovieObjectsInPageRect:), and Play
+        // starts it again. The movie: twelve red frames of 64 x 48, H.264, written here.
+        {
+            NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"kp-canvas-test-movie.mov"];
+            [[NSFileManager defaultManager] removeItemAtPath:path error:NULL];
+            AVAssetWriter *writer = [AVAssetWriter assetWriterWithURL:[NSURL fileURLWithPath:path] fileType:AVFileTypeQuickTimeMovie error:NULL];
+            AVAssetWriterInput *in = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{AVVideoCodecKey: AVVideoCodecTypeH264, AVVideoWidthKey: @64, AVVideoHeightKey: @48}];
+            AVAssetWriterInputPixelBufferAdaptor *ad = [AVAssetWriterInputPixelBufferAdaptor assetWriterInputPixelBufferAdaptorWithAssetWriterInput:in sourcePixelBufferAttributes:@{(id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA), (id)kCVPixelBufferWidthKey: @64, (id)kCVPixelBufferHeightKey: @48}];
+            [writer addInput:in];
+            [writer startWriting];
+            [writer startSessionAtSourceTime:kCMTimeZero];
+            for (int f = 0; f < 12; f++) {
+                while (!in.readyForMoreMediaData) [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+                CVPixelBufferRef pb = NULL;
+                CVPixelBufferPoolCreatePixelBuffer(NULL, ad.pixelBufferPool, &pb);
+                CVPixelBufferLockBaseAddress(pb, 0);
+                uint8_t *base = CVPixelBufferGetBaseAddress(pb);
+                for (size_t y = 0; y < 48; y++) for (size_t x = 0; x < 64; x++) { uint8_t *q = base + y * CVPixelBufferGetBytesPerRow(pb) + x * 4; q[0] = 0; q[1] = 0; q[2] = 255; q[3] = 255; }
+                CVPixelBufferUnlockBaseAddress(pb, 0);
+                [ad appendPixelBuffer:pb withPresentationTime:CMTimeMake(f, 12)];
+                CVPixelBufferRelease(pb);
+            }
+            [in markAsFinished];
+            __block BOOL written = NO;
+            [writer finishWritingWithCompletionHandler:^{ written = YES; }];
+            for (int i = 0; i < 500 && !written; i++) [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+            CHECK(written && writer.status == AVAssetWriterStatusCompleted);
+            NSWindow *w = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 300, 200) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+            KPCanvasView *mc = [[KPCanvasView alloc] initWithFrame:NSMakeRect(0, 0, 300, 200) size:NSMakeSize(600, 400)];
+            [w.contentView addSubview:mc];
+            NSView *mv = [mc addMovieObjectWithAsset:[AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:path] options:nil]];
+            CHECK(mv && mc.movieObjectCount == 1);
+            for (int i = 0; i < 300 && ![mc movieObjectFrameAtIndex:0]; i++) [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+            CGImageRef fr = [mc movieObjectFrameAtIndex:0];
+            CHECK(fr && CGImageGetWidth(fr) == 64 && CGImageGetHeight(fr) == 48);
+            // its view shows the frame (an AVPlayerLayer's video was in none of the app's pictures, nor on the scaled console)
+            NSBitmapImageRep *rep = [mv bitmapImageRepForCachingDisplayInRect:mv.bounds];
+            [mv cacheDisplayInRect:mv.bounds toBitmapImageRep:rep];
+            NSColor *mid = [[rep colorAtX:(NSInteger)(rep.pixelsWide / 2) y:(NSInteger)(rep.pixelsHigh / 2)] colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
+            CHECK(mid && [mid redComponent] > 0.8 && [mid greenComponent] < 0.25 && [mid blueComponent] < 0.25);
+            // Play picture: the page drawn twice its size into another context, the movie where it sits on it
+            CGColorSpaceRef sp = CGColorSpaceCreateDeviceRGB();
+            CGContextRef pc = CGBitmapContextCreate(NULL, 600, 400, 8, 0, sp, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+            CGContextSetRGBFillColor(pc, 1, 1, 1, 1);
+            CGContextFillRect(pc, CGRectMake(0, 0, 600, 400));
+            [NSGraphicsContext saveGraphicsState];
+            [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithCGContext:pc flipped:NO]];
+            [mc drawMovieObjectsInPageRect:NSMakeRect(0, 0, 600, 400)];
+            [NSGraphicsContext restoreGraphicsState];
+            const uint8_t *pp = CGBitmapContextGetData(pc);
+            size_t row = CGBitmapContextGetBytesPerRow(pc);
+            NSRect f = mv.frame;
+            size_t cx = (size_t)(NSMidX(f) * 2), cy = 400 - 1 - (size_t)(NSMidY(f) * 2);      // the bitmap's rows run top down
+            const uint8_t *q = pp + cy * row + cx * 4;
+            CHECK(q[0] > 200 && q[1] < 60 && q[2] < 60);
+            const uint8_t *corner = pp + 5 * row + 5 * 4;      // off the movie the page is left as it was
+            CHECK(corner[0] > 250 && corner[1] > 250 && corner[2] > 250);
+            CGContextRelease(pc); CGColorSpaceRelease(sp);
+            // Play starts it from the beginning
+            AVPlayer *pl = [mv performSelector:@selector(player)];
+            for (int i = 0; i < 200 && CMTimeGetSeconds(pl.currentTime) < 0.5; i++) [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+            [mc restartMovieObjects];      // the seek lands a moment later
+            for (int i = 0; i < 100 && !(CMTimeGetSeconds(pl.currentTime) < 0.2); i++) [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+            CHECK(CMTimeGetSeconds(pl.currentTime) < 0.2 && pl.rate > 0);
+            [mc removeMovieObjects];
+            CHECK(mc.movieObjectCount == 0);
+            [mc release];
+            [w close];
+            [[NSFileManager defaultManager] removeItemAtPath:path error:NULL];
+        }
         printf(fails ? "%d failures\n" : "all passed\n", fails);
         return fails;
     }

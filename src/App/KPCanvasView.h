@@ -238,6 +238,9 @@ NSData *KPMixSounds(NSArray<NSDictionary *> *sounds, unsigned rate);
 - (NSView *)movieObjectAtIndex:(NSUInteger)i;
 - (NSView *)addMovieObjectWithAsset:(id)asset;      // an AVAsset; nil when there is none
 - (void)removeMovieObjects;
+- (void)drawMovieObjectsInPageRect:(NSRect)page;      // their frames where they sit, the page drawn into `page` of the current context (Play picture)
+- (void)restartMovieObjects;                          // from the start, playing
+- (CGImageRef)movieObjectFrameAtIndex:(NSUInteger)i;  // the frame it shows, NULL before the first
 - (BOOL)addMovieEffectAtViewPoint:(NSPoint)point;
 - (void)tickMovieEffects;
 - (void)tickMovieEffectsAt:(CFAbsoluteTime)now;

@@ -459,3 +459,21 @@ The firehose: 3X already lays each frame of the jet on the console's canister an
 A 3D toon dragged from the Animations tray, or moved on the page, crashed in ImageIO (`IIOImageRead::getCFDataBytesAtOffset`, a bad
 address): `MHK3DACreateImage` made its image over the toon's own PNG bytes without copying them, the image decodes when it is first
 drawn, and the canvas frees each toon as soon as it has the frame's image. The image now owns a copy of the bytes.
+
+## The firehose sprays at the press; movies on the page show, play and move
+- **Firehose delay.** Each press decoded the eleven jet frames of `Eraser.MHK` script 3900 and fitted every one onto the console's canister
+  before the first frame went up: 1.1 s, nearly all of it the fit (`CanisterPlace` compared every pixel of the canister at each of the
+  49 x 49 offsets). The fit now runs over the canister's red pixels only, which finds the same offsets (0.1 s); the frames and their
+  places are made once (`loadJet`, 1.5 s after the console opens, while it sits idle) and kept, so a press only plays them. The first
+  frame goes up with the press: it had waited one frame's time with the console's extinguisher already hidden. `KP3D_VERBOSE` reports
+  how long the jet took to make.
+- **Movies on the page.** A movie from the Sounds & Movies tray (or Import movie file) went on the page as an `AVPlayerLayer` and played,
+  but nothing showed: the console in full screen is the 1024 x 768 stage scaled through its bounds, and Play picture hides the console
+  and draws the page in its own view from the flattened picture, which has no movies. `KPPageMovieView` now draws its frames itself,
+  taken from an `AVPlayerItemVideoOutput` as they come due (60 times a second while it is in a window), black until the first one. Play
+  picture draws them over the page where they sit (`drawMovieObjectsInPageRect:`, the page redrawn 12 times a second and the movies 36)
+  and starts them from the beginning (`restartMovieObjects`). A drag through the window moves a movie about the page, a click plays it
+  again, Option-click takes it off.
+- Test hooks: `KP3D_CONSOLEPRESS` `Wx1:y1:x2:y2` is the `D` drag sent through the window, to whatever view is under the pointer (a movie);
+  the console shot's `page movie` line gives the size of the frame each movie shows. canvas_test writes a red H.264 movie and checks
+  that its view, Play picture's drawing and a restart all show or play it.

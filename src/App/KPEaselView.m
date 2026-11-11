@@ -136,6 +136,12 @@ typedef struct {
     CGImageRef _stripCells, _stripRed[7], _stripUp[2], _stripDown[2], _swatches[21];
     NSTimer *_stripTimer;
     void (^_stripHandler)(int);
+    // the firehose's jet (Eraser.MHK script 3900): its frames and where each goes, made at the first press and kept, so a press sprays at once
+    CGImageRef *_jetFrames;
+    NSPoint *_jetPlaces;
+    uint32_t _jetCount;
+    NSRect _jetStage;
+    NSTimeInterval _jetDelay;
 }
 @synthesize pictureHandler, messageHandler, trayHandler, drawingRect = _drawingRect, flipbookCounter = _flipbookCounter, pageName = _pageName, wheelHoverHandler = _wheelHoverHandler;
 @synthesize trayTable = _trayTable;
@@ -656,6 +662,7 @@ static uint32_t RestFrame(uint32_t count) { return count >= 4 ? count - 1 : coun
     }
     if (backgroundID == 1000 && tableID == 75) {
         [v->_hidden addObject:@244];      // the stop square sits under the play triangle until a show runs
+        [v performSelector:@selector(loadJet) withObject:nil afterDelay:1.5];      // the firehose's jet made while the console sits idle, so its first press sprays at once
         v->_guyIdle = FrameImage(a, 1094, &v->_guyRect, NULL);      // the undo guy over the pod's ball
         size_t sl = 0;
         const uint8_t *sd = MHKArchiveResourceData(a, MHK_TYPE('t', 'B', 'M', 'P'), 7000, &sl);
@@ -1412,42 +1419,68 @@ static BOOL CanisterPlace(CGImageRef base, NSPoint baseAt, CGImageRef img, NSPoi
     uint8_t *bm = RedMask(base, &bw, &bh, &bc);
     uint8_t *fm = bm ? RedMask(img, &fw, &fh, &fc) : NULL;
     if (!bm || !fm) { free(bm); return NO; }
+    // the base's red pixels as a list: the overlap at an offset counts only those (comparing every pixel of the base took a second a jet)
+    size_t n = 0;
+    for (size_t k = 0; k < bw * bh; k++) n += bm[k];
+    int32_t *pts = malloc(2 * n * sizeof(int32_t));
+    for (size_t y = 0, j = 0; y < bh; y++) for (size_t x = 0; x < bw; x++) if (bm[y * bw + x]) { pts[j++] = (int32_t)x; pts[j++] = (int32_t)y; }
     long gx = lround(baseAt.x + bc.x - fc.x), gy = lround(baseAt.y + bc.y - fc.y);      // the centroids' guess: the image's top left
     long bestX = gx, bestY = gy, best = -1;
     for (long dy = -24; dy <= 24; dy++) for (long dx = -24; dx <= 24; dx++) {
         long ox = gx + dx - (long)baseAt.x, oy = gy + dy - (long)baseAt.y;      // the image's top left in the base's pixels
         long hits = 0;
-        for (size_t y = 0; y < bh; y++) {
-            long fy = (long)y - oy;
-            if (fy < 0 || fy >= (long)fh) continue;
-            const uint8_t *br = bm + y * bw, *fr = fm + (size_t)fy * fw;
-            for (size_t x = 0; x < bw; x++) {
-                long fx = (long)x - ox;
-                if (br[x] && fx >= 0 && fx < (long)fw && fr[fx]) hits++;
-            }
+        for (size_t k = 0; k < n; k++) {
+            long fx = pts[2 * k] - ox, fy = pts[2 * k + 1] - oy;
+            if (fx >= 0 && fx < (long)fw && fy >= 0 && fy < (long)fh && fm[(size_t)fy * fw + (size_t)fx]) hits++;
         }
         if (hits > best || (hits == best && labs(dx) + labs(dy) < labs(bestX - gx) + labs(bestY - gy))) { best = hits; bestX = gx + dx; bestY = gy + dy; }
     }
-    free(bm); free(fm);
+    free(pts); free(bm); free(fm);
     *out = NSMakePoint(bestX, bestY);
+    return YES;
+}
+
+// The jet's frames are each a different size (the first is only the hose, the rest the whole sweep): drawn where the script puts them on the console
+// (its rectangle's origin plus each cel's offset), all into one stage-sized box, they line up with the console's canister and fly across the page.
+// The jet's frames hold the whole extinguisher, the hose lifted and sweeping, but not where the console's stands: the script's own coordinates
+// put it up and left of it, and in 3X its first frame (the hose at rest, cel 1) lies the set's hot spot (296, -326) away from the others. So
+// each frame is laid where its canister covers the console's (worked out once, and kept with the frames).
+- (BOOL)loadJet
+{
+    if (_jetFrames) return YES;
+    CFAbsoluteTime t0 = CFAbsoluteTimeGetCurrent();
+    MHKArchive *a = _resources ? MHKArchiveOpen([KPResourcePath(_resources, @"Data/Eraser.MHK") fileSystemRepresentation]) : NULL;
+    MHKPlayer *p = a ? MHKPlayerCreate(a, 3900) : NULL;
+    if (!p) { if (a) MHKArchiveClose(a); return NO; }
+    _jetDelay = MHKPlayerFrameDelay(p, 0) / 1000.0;
+    MHKPlayerFree(p);
+    _jetStage = StageBounds(a, 3900);
+    CGImageRef *frames = NULL;
+    uint32_t count = 0;
+    LoadFramesInStage(a, 3900, _jetStage, &frames, &count);
+    MHKArchiveClose(a);
+    if (!count) { FreeFrames(frames, count); return NO; }
+    EaselButton *hb = NULL;
+    for (NSUInteger k = 0; k < _count; k++) if (_buttons[k].message == 266) hb = &_buttons[k];
+    _jetPlaces = calloc(count, sizeof(NSPoint));
+    for (uint32_t k = 0; k < count; k++) {
+        _jetPlaces[k] = _jetStage.origin;
+        if (hb && !CanisterPlace(hb->normal, hb->rect.origin, frames[k], &_jetPlaces[k])) _jetPlaces[k] = k ? _jetPlaces[k - 1] : _jetStage.origin;
+    }
+    _jetFrames = frames;
+    _jetCount = count;
+    if (getenv("KP3D_VERBOSE")) fprintf(stderr, "firehose: %u jet frames placed in %.3f s\n", count, CFAbsoluteTimeGetCurrent() - t0);
     return YES;
 }
 
 - (void)playFirehoseOver:(NSView *)page wash:(void (^)(void))wash
 {
     void (^done)(void) = [[wash copy] autorelease];
-    MHKArchive *a = _resources ? MHKArchiveOpen([KPResourcePath(_resources, @"Data/Eraser.MHK") fileSystemRepresentation]) : NULL;
-    MHKPlayer *p = a ? MHKPlayerCreate(a, 3900) : NULL;
-    NSTimeInterval delay = p ? MHKPlayerFrameDelay(p, 0) / 1000.0 : 0.1;
-    if (!p || !page.superview) { if (p) MHKPlayerFree(p); if (a) MHKArchiveClose(a); if (done) done(); return; }
-    MHKPlayerFree(p);
-    // the jet's frames are each a different size (the first is only the hose, the rest the whole sweep): drawn where the script puts them on the console
-    // (its rectangle's origin plus each cel's offset), all into one stage-sized box, they line up with the console's canister and fly across the page
-    NSRect stage = StageBounds(a, 3900);
-    CGImageRef *frames = NULL;
-    uint32_t count = 0;
-    LoadFramesInStage(a, 3900, stage, &frames, &count);
-    MHKArchiveClose(a);
+    if (!page.superview || ![self loadJet]) { if (done) done(); return; }
+    CGImageRef *frames = _jetFrames;
+    NSPoint *places = _jetPlaces;
+    uint32_t count = _jetCount;
+    NSTimeInterval delay = _jetDelay;
     if (_sound && !getenv("KP3D_NOSOUND")) {      // the bubbling
         static MHKArchive *sounds;
         if (!sounds) sounds = MHKArchiveOpen([KPResourcePath(_resources, @"en.lproj/Data/Tools/WackyBrushSounds.MHK") fileSystemRepresentation]);
@@ -1460,29 +1493,20 @@ static BOOL CanisterPlace(CGImageRef base, NSPoint baseAt, CGImageRef img, NSPoi
         if (sounds) [self playVoice:bubbling archive:sounds];
     }
     KPSprayView *spray = [[[KPSprayView alloc] initWithFrame:self.frame] autorelease];
-    // The jet's frames hold the whole extinguisher, the hose lifted and sweeping, but not where the console's stands: the script's own coordinates
-    // put it up and left of it, and in 3X its first frame (the hose at rest, cel 1) lies the set's hot spot (296, -326) away from the others. So
-    // each frame is laid where its canister covers the console's, and the console's own extinguisher is taken away while the jet plays: drawn
-    // under it, it showed a second hose, and frames placed by their red centroids rode a few points above it.
-    EaselButton *hb = NULL;
-    for (NSUInteger k = 0; k < _count; k++) if (_buttons[k].message == 266) hb = &_buttons[k];
-    NSPoint *places = calloc(count + 1, sizeof(NSPoint));
-    for (uint32_t k = 0; k < count; k++) {
-        places[k] = stage.origin;
-        if (hb && !CanisterPlace(hb->normal, hb->rect.origin, frames[k], &places[k])) places[k] = k ? places[k - 1] : stage.origin;
-    }
-    if (hb) [self setMessage:266 hidden:YES];
-    spray.at = count ? places[0] : stage.origin;
+    // the console's own extinguisher is taken away while the jet plays: drawn under it, it showed a second hose
+    [self setMessage:266 hidden:YES];
+    // the first frame is up with the press (it had waited a frame's time, the console's extinguisher already gone)
+    spray.at = places[0];
+    spray.image = frames[0];
     [page.superview addSubview:spray positioned:NSWindowAbove relativeTo:page];
-    __block uint32_t i = 0;
+    __block uint32_t i = 1;
     __block BOOL washed = NO;
+    if (count == 1 && done) { washed = YES; done(); }
     [NSTimer scheduledTimerWithTimeInterval:delay repeats:YES block:^(NSTimer *t) {
         if (i >= count) {
             [t invalidate];
             [spray removeFromSuperview];
             [self setMessage:266 hidden:NO];      // the console's extinguisher back where the jet's ended
-            FreeFrames(frames, count);
-            free(places);
             if (!washed && done) done();
             return;
         }
@@ -2093,6 +2117,7 @@ static NSPoint ScriptOrigin(MHKArchive *a, uint16_t script, NSPoint fallback)
     [_animTimer invalidate]; [_animTimer release];
     [_stripTimer invalidate]; [_stripTimer release]; [_stripHandler release];
     FreeFrames(_stripFrames, _stripCount); CGImageRelease(_stripCells);
+    FreeFrames(_jetFrames, _jetCount); free(_jetPlaces);
     for (int k = 0; k < 7; k++) CGImageRelease(_stripRed[k]);
     for (int k = 0; k < 2; k++) { CGImageRelease(_stripUp[k]); CGImageRelease(_stripDown[k]); }
     for (int k = 0; k < 21; k++) CGImageRelease(_swatches[k]);

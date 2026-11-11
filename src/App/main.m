@@ -640,7 +640,7 @@ static NSArray *KPTextFonts(void)
 @end
 
 // Play picture in the shipped window: the console out of the way and the page alone, as large as fits on black, its placed toons animating
-// (the canvas steps their frame); a press or a key stops it.
+// (the canvas steps their frame) and its movies playing; a press or a key stops it.
 @interface KPPagePlayView : NSView
 @property(assign) KPCanvasView *canvas;
 @property(copy) void (^stopHandler)(void);
@@ -648,6 +648,8 @@ static NSArray *KPTextFonts(void)
 
 @implementation KPPagePlayView {
     NSTimer *_timer;
+    CGImageRef _page;      // the page with its toons, made again every third tick (the toons step at 12 a second; the movies draw at 36)
+    unsigned _ticks;
 }
 @synthesize canvas, stopHandler;
 - (void)viewDidMoveToWindow
@@ -655,13 +657,18 @@ static NSArray *KPTextFonts(void)
     [_timer invalidate];
     _timer = nil;
     if (self.window) {
-        _timer = [NSTimer timerWithTimeInterval:1.0 / 12 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
+        _timer = [NSTimer timerWithTimeInterval:1.0 / 36 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
         [[NSRunLoop currentRunLoop] addTimer:_timer forMode:NSRunLoopCommonModes];
         [self.window makeFirstResponder:self];
     }
 }
-- (void)tick:(NSTimer *)t { [self setNeedsDisplay:YES]; }
-- (void)dealloc { [_timer invalidate]; [stopHandler release]; [super dealloc]; }
+- (void)tick:(NSTimer *)t
+{
+    if (_ticks++ % 3 == 0) { CGImageRelease(_page); _page = NULL; }
+    if (_page && !canvas.movieObjectCount) return;
+    [self setNeedsDisplay:YES];
+}
+- (void)dealloc { [_timer invalidate]; CGImageRelease(_page); [stopHandler release]; [super dealloc]; }
 - (BOOL)isOpaque { return YES; }
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
@@ -673,13 +680,14 @@ static NSArray *KPTextFonts(void)
 {
     [[NSColor blackColor] setFill];
     NSRectFill(r);
-    CGImageRef page = [canvas flattenedPictureWithToons:YES anaglyph:canvas.threeDGlasses];
-    if (!page) return;
-    CGFloat iw = CGImageGetWidth(page), ih = CGImageGetHeight(page), k = MIN(self.bounds.size.width / iw, self.bounds.size.height / ih);
+    if (!_page) _page = [canvas flattenedPictureWithToons:YES anaglyph:canvas.threeDGlasses];
+    if (!_page) return;
+    CGFloat iw = CGImageGetWidth(_page), ih = CGImageGetHeight(_page), k = MIN(self.bounds.size.width / iw, self.bounds.size.height / ih);
     CGContextRef c = [[NSGraphicsContext currentContext] CGContext];
     CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
-    CGContextDrawImage(c, CGRectMake(floor((self.bounds.size.width - iw * k) / 2), floor((self.bounds.size.height - ih * k) / 2), floor(iw * k), floor(ih * k)), page);
-    CGImageRelease(page);
+    NSRect at = NSMakeRect(floor((self.bounds.size.width - iw * k) / 2), floor((self.bounds.size.height - ih * k) / 2), floor(iw * k), floor(ih * k));
+    CGContextDrawImage(c, NSRectToCGRect(at), _page);
+    [canvas drawMovieObjectsInPageRect:at];      // the page's movies playing where they sit (the picture above has none)
 }
 @end
 
@@ -1427,7 +1435,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
             next = [^(NSUInteger at) {
                 if (at >= [presses count]) { shoot(); return; }
                 NSString *m = presses[at];
-                double wait = [m hasPrefix:@"L"] || [m hasPrefix:@"Q"] || [m hasPrefix:@"D"] ? 1.3 : [m hasPrefix:@"t"] || [m hasPrefix:@"N"] || [m hasPrefix:@"o"] || [m hasPrefix:@"x"] ? 0.3 : 0.05;
+                double wait = [m hasPrefix:@"L"] || [m hasPrefix:@"Q"] || [m hasPrefix:@"D"] || [m hasPrefix:@"W"] ? 1.3 : [m hasPrefix:@"t"] || [m hasPrefix:@"N"] || [m hasPrefix:@"o"] || [m hasPrefix:@"x"] ? 0.3 : 0.05;
                 if ([m isEqualToString:@"p"]) {
                     KPTool was = self.canvas.tool;
                     NSColor *ink = [[self.canvas.color retain] autorelease];      // kept: the strokes below replace it
@@ -1464,7 +1472,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                 else if ([m hasPrefix:@"t"]) [self.easel pressTrayMessage:[[m substringFromIndex:1] intValue]];
                 else if ([m hasPrefix:@"N"] && [m length] > 1) [self selectToolNamed:[m substringFromIndex:1]];      // Nname: the tool of that name, as its button chooses it
                 else if ([m hasPrefix:@"z"] && [m length] == 2) { self.canvas.brushSize = (double[]){8, 18, 32}[MIN(2, MAX(0, [[m substringFromIndex:1] intValue]))]; [self showToolOptions]; }      // zN: size N (0 to 2)
-                else if ([m hasPrefix:@"D"] && [[m componentsSeparatedByString:@":"] count] == 4) {      // Dx1:y1:x2:y2: a second's straight drag between two points, in percent of the page (y from the top)
+                else if (([m hasPrefix:@"D"] || [m hasPrefix:@"W"]) && [[m componentsSeparatedByString:@":"] count] == 4) {      // Dx1:y1:x2:y2: a second's straight drag between two points, in percent of the page (y from the top); W the same through the window, to the view under the pointer (a movie on the page)
                     NSArray *v = [[m substringFromIndex:1] componentsSeparatedByString:@":"];
                     NSRect b = self.canvas.bounds;
                     NSPoint p0 = NSMakePoint(NSMinX(b) + b.size.width * [v[0] doubleValue] / 100, NSMaxY(b) - b.size.height * [v[1] doubleValue] / 100);
@@ -1475,7 +1483,8 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                             CGFloat f = MIN(k, 20) / 20.0;
                             NSPoint at = [self.canvas convertPoint:NSMakePoint(p0.x + (p1.x - p0.x) * f, p0.y + (p1.y - p0.y) * f) toView:nil];
                             NSEvent *e = [NSEvent mouseEventWithType:t location:at modifierFlags:0 timestamp:0 windowNumber:self.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1];
-                            if (k == 0) [self.canvas mouseDown:e]; else if (k == 21) [self.canvas mouseUp:e]; else [self.canvas mouseDragged:e];
+                            if ([m hasPrefix:@"W"]) [self.window sendEvent:e];
+                            else if (k == 0) [self.canvas mouseDown:e]; else if (k == 21) [self.canvas mouseUp:e]; else [self.canvas mouseDragged:e];
                         });
                     }
                 }
@@ -1562,10 +1571,11 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                 NSBitmapImageRep *rep = [whole bitmapImageRepForCachingDisplayInRect:whole.bounds];
                 [whole cacheDisplayInRect:whole.bounds toBitmapImageRep:rep];
                 [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:[NSString stringWithUTF8String:getenv("KP3D_CONSOLESHOT")] atomically:YES];
-                for (NSUInteger k = 0; k < self.canvas.movieObjectCount; k++) {      // the movies on the page, which the picture above cannot show (their video is a layer)
+                for (NSUInteger k = 0; k < self.canvas.movieObjectCount; k++) {      // the movies on the page, and the frame each shows
                     NSView *mv = [self.canvas movieObjectAtIndex:k];
                     AVPlayer *pl = [mv respondsToSelector:@selector(player)] ? [mv performSelector:@selector(player)] : nil;
-                    fprintf(stderr, "page movie %lu: %s, playing %d at %.2f s\n", (unsigned long)k, [NSStringFromRect(mv.frame) UTF8String], pl.rate > 0, CMTimeGetSeconds(pl.currentTime));
+                    CGImageRef fr = [self.canvas movieObjectFrameAtIndex:k];
+                    fprintf(stderr, "page movie %lu: %s, playing %d at %.2f s, frame %zux%zu\n", (unsigned long)k, [NSStringFromRect(mv.frame) UTF8String], pl.rate > 0, CMTimeGetSeconds(pl.currentTime), fr ? CGImageGetWidth(fr) : 0, fr ? CGImageGetHeight(fr) : 0);
                 }
                 [NSApp terminate:nil];
             }); } copy];      // copied: it runs after this block has returned
@@ -4413,6 +4423,7 @@ static NSString *KPSayItThisWay(NSString *text)
 {
     [self.canvas dropCutPiece];      // a chosen sticker is set down: it plays with the others
     self.canvas.playStart = [NSDate date];
+    [self.canvas restartMovieObjects];      // the page's movies play from their start
     NSData *mix = nil;
     if (self.canvas.soundObjectCount) {
         NSMutableArray *sounds = [NSMutableArray array];
@@ -4438,7 +4449,7 @@ static NSString *KPSayItThisWay(NSString *text)
         [stage addSubview:v];
         return;
     }
-    if (length <= 0) { NSBeep(); return; }
+    if (length <= 0 && !self.canvas.movieObjectCount) { NSBeep(); return; }
     [self.easel setMessage:243 hidden:YES];
     [self.easel setMessage:244 hidden:NO];
     NSInteger run = ++self.pagePlayRun;

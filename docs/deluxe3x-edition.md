@@ -97,6 +97,9 @@ archives differ in their art (the dialogs, the easel, the pickers). What the por
   rests), Dot to dot every 400 ms, Poly a corner a second with the shape filled at every move; the Particle's fountain shows while it
   flies; Window, the Doors, Roof, Rainbow and Color tile are drawn at every move of the drag. See `docs/status.md`, its last section.
 - **A toon's frame image** keeps its own copy of the PNG, so the tray's drag picture can be drawn after the toon is freed.
+- **The firehose** sprays at the press: its jet is made once, while the console sits idle, and its canister fit runs over the red
+  pixels only (the press had waited 1.1 s). **An imported movie** on the page draws its own frames, so it shows in full screen and in
+  Play picture, which starts it from the beginning. See `docs/status.md`, its last section.
 - **The app's name** in the window and the application menu comes from the bundle (`Kid Pix Deluxe 3X`).
 - **The click test** checks the 3D toons, movies and frames only where the edition has them. It checks that 3X's Animations tray has no
   3D tab.
