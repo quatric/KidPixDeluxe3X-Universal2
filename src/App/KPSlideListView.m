@@ -561,7 +561,7 @@ static const int kOptionSheet[3] = {5131, 5105, 5118}, kOptionPressed[3] = {5132
 @end
 
 enum { kTubeShown = 4 };
-static const int kTubeArrows[2][3] = {{5217, 5218, 5224}, {5220, 5221, 5223}};      // left, right: at rest, pressed, dimmed
+static const int kTubeArrows[2][3] = {{5217, 5218, 5219}, {5220, 5221, 5222}};      // left, right: at rest, pressed, dimmed (Picker.MHK: 5223 is the bubbles over the title, 5224 the trash can)
 
 @implementation KPSavedShowsTube {
     CGImageRef _item[kTubeShown][3];      // at rest, pressed or open, under the pointer

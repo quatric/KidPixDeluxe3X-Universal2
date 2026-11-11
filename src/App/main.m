@@ -480,6 +480,14 @@ static NSArray *KPTextFonts(void)
 
 // A dialog on the stage: the layer over the whole window that holds it, dimming what is under it and taking its clicks. A press outside the
 // dialog calls `outside` (the colour splat goes away); without one it is only swallowed, as a modal dialog's would be.
+// Marks a view and every view in it as needing all of its drawing.
+static void KPRedrawTree(NSView *view)
+{
+    if (!view) return;
+    [view setNeedsDisplay:YES];
+    for (NSView *v in view.subviews) KPRedrawTree(v);
+}
+
 @interface KPDialogShade : NSView
 @property(nonatomic, retain) NSView *dialog;
 @property(nonatomic) NSSize native;                 // the dialog's own size, drawn at the console's scale
@@ -606,6 +614,7 @@ static NSArray *KPTextFonts(void)
 }
 - (void)showOverlay:(NSView *)view
 {
+    KPRedrawTree(view);      // shown again (the slide show console after the Paint Zone): all of it, not only what it animates
     [self dismissOverlay];
     _overlay = view;
     _overlayNative = view.bounds.size;      // its own size: shown before, its frame is the scaled one (the slide show came back larger and up to the left)
@@ -628,6 +637,7 @@ static NSArray *KPTextFonts(void)
     [_overlay removeFromSuperview];
     _overlay = nil;
     console.hidden = NO;
+    KPRedrawTree(self);
 }
 - (void)drawRect:(NSRect)r
 {
@@ -1394,6 +1404,16 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
         [nc addObserverForName:NSWindowDidEnterFullScreenNotification object:self.window queue:nil usingBlock:^(NSNotification *n) { KPFullScreenPending = 0; KPFullScreenReached = YES; }];
         __block KPAppDelegate *me = self;
         [nc addObserverForName:NSApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:^(NSNotification *n) { [me ensureFullScreen]; }];
+        // The whole window drawn again whenever it comes back on screen: from another Space or app, after a change of display or scale (a
+        // remote session's), or out of full screen. A view only asks for the parts it animates, so a window whose layers came back empty
+        // had shown just those (the slide show console black, its dog, children and help button alone on it).
+        void (^repaint)(NSNotification *) = ^(NSNotification *n) { KPRedrawTree(me.window.contentView); };
+        for (NSString *name in @[NSWindowDidChangeOcclusionStateNotification, NSWindowDidChangeScreenNotification, NSWindowDidChangeBackingPropertiesNotification,
+                                 NSWindowDidEnterFullScreenNotification, NSWindowDidExitFullScreenNotification, NSWindowDidDeminiaturizeNotification])
+            [nc addObserverForName:name object:self.window queue:nil usingBlock:repaint];
+        [nc addObserverForName:NSApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:repaint];
+        [nc addObserverForName:NSApplicationDidChangeScreenParametersNotification object:nil queue:nil usingBlock:repaint];
+        [[[NSWorkspace sharedWorkspace] notificationCenter] addObserverForName:NSWorkspaceActiveSpaceDidChangeNotification object:nil queue:nil usingBlock:repaint];
         [self ensureFullScreen];
         [self performSelector:@selector(ensureFullScreen) withObject:nil afterDelay:0.3];
         [self performSelector:@selector(ensureFullScreen) withObject:nil afterDelay:2.0];
@@ -1426,7 +1446,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
             [NSApp terminate:nil];
         });
     }
-    if (getenv("KP3D_CONSOLESHOT") && self.easel) {      // KP3D_CONSOLESHOT=file.png (KP3D_CONSOLEPRESS=m,m,...; tm a tray button, g the undo guy's move, dn the pointer over dome figure n, S the stamp tool with the first stamp, k a click in the middle of the page, M the Madonna dragged through a still event, Kn a drag across the page n percent of the way up, Gn the option row's picture n dragged onto the page, Ln a one-second drag across the page n percent up, Crrggbb the drawing colour, on the option row's picture n, c the colour splat, s plays the slide show, ln chooses slide holder n, xm presses slide show console button m, wk gives the chosen slide transition k, p paints a few coloured bands on the page, O the page name dialog's OK): presses those console buttons, saves the console as a PNG a moment later and quits
+    if (getenv("KP3D_CONSOLESHOT") && self.easel) {      // KP3D_CONSOLESHOT=file.png (KP3D_CONSOLEPRESS=m,m,...; tm a tray button, g the undo guy's move, dn the pointer over dome figure n, S the stamp tool with the first stamp, k a click in the middle of the page, M the Madonna dragged through a still event, Kn a drag across the page n percent of the way up, Gn the option row's picture n dragged onto the page, Ln a one-second drag across the page n percent up, Crrggbb the drawing colour, on the option row's picture n, c the colour splat, s plays the slide show, ln chooses slide holder n, xm presses slide show console button m, wk gives the chosen slide transition k, p paints a few coloured bands on the page, O the page name dialog's OK, H hides the app and shows it again): presses those console buttons, saves the console as a PNG a moment later and quits
         void (^run)(void) = ^{      // KP3D_CONSOLEDELAY=seconds first lets the window settle (full screen); KP3D_SHOTWAIT=seconds after the presses before the shot (1.5)
             // the presses run one after another; a timed one (L, Q) and a tray or tool change (t, N, o) let the run go on only once they are done
             NSArray *presses = [[[NSString stringWithUTF8String:getenv("KP3D_CONSOLEPRESS") ?: ""] componentsSeparatedByString:@","] retain];      // kept for the run
@@ -1435,7 +1455,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
             next = [^(NSUInteger at) {
                 if (at >= [presses count]) { shoot(); return; }
                 NSString *m = presses[at];
-                double wait = [m hasPrefix:@"L"] || [m hasPrefix:@"Q"] || [m hasPrefix:@"D"] || [m hasPrefix:@"W"] ? 1.3 : [m hasPrefix:@"t"] || [m hasPrefix:@"N"] || [m hasPrefix:@"o"] || [m hasPrefix:@"x"] ? 0.3 : 0.05;
+                double wait = [m isEqualToString:@"H"] ? 3 : [m hasPrefix:@"L"] || [m hasPrefix:@"Q"] || [m hasPrefix:@"D"] || [m hasPrefix:@"W"] ? 1.3 : [m hasPrefix:@"t"] || [m hasPrefix:@"N"] || [m hasPrefix:@"o"] || [m hasPrefix:@"x"] ? 0.3 : 0.05;
                 if ([m isEqualToString:@"p"]) {
                     KPTool was = self.canvas.tool;
                     NSColor *ink = [[self.canvas.color retain] autorelease];      // kept: the strokes below replace it
@@ -1560,6 +1580,7 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
                     }
                 }
                 else if ([m isEqualToString:@"g"]) [(self.slideConsoleView.window ? self.slideConsoleView : self.easel) playUndoGuy];      // the console's undo guy makes a move
+                else if ([m isEqualToString:@"H"]) { [NSApp hide:nil]; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [NSApp unhide:nil]; }); }      // the app hidden and shown again a moment later
                 else if ([m hasPrefix:@"l"]) [self.lightboard chooseHolder:[[m substringFromIndex:1] intValue]];      // a slide holder of the slide show console
                 else if ([m hasPrefix:@"x"]) [self.slideConsoleView pressMessage:[[m substringFromIndex:1] intValue]];      // a button of the slide show console
                 else if ([m hasPrefix:@"w"] && self.lightboard.selectedIndex >= 0) { [self.slideShow setTransition:[[m substringFromIndex:1] integerValue] atIndex:(NSUInteger)self.lightboard.selectedIndex]; [self.lightboard setNeedsDisplay:YES]; }      // the chosen slide's own transition

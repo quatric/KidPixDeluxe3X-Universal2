@@ -116,3 +116,8 @@ archives differ in their art (the dialogs, the easel, the pickers). What the por
   - File adds Export to iMovie… and Export to iPod Format….
 - No function map from 2.2.4 to the 3X executable has been made (`tools/variant/sigmap.py` would make one).
 - 3X's registration, CD install and update windows are not ported.
+- **Kid Pix 3D 2.2.3 and 2.2.4 updaters** (Mill installers; `tools/millpack/zp_tree.py` skips their empty tasks). 2.2.3 carries the libraries,
+  the nibs and the 2015 executable; 2.2.4 (2018) only a new executable, the frameworks and plug-ins, a few nibs and the icons. Its i386
+  code differs from 2.2.3's in four Objective-C methods, all in the Import and Export dialogs' accessory views
+  (`RExportAccessoryViewController setInputOptions:`, `RImportGraphicAccessoryViewController getOutputOptions` and `setInputOptions:`,
+  `RChooseFileDialogController imageFromKPXTemplateFileAtURL:`), and in 0x380 bytes of `__text` overall: no engine or drawing change.

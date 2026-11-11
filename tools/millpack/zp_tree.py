@@ -19,6 +19,7 @@ for t in j['YAAllTasksRepresentationsKey']:
     if t.get('PluginClassName') != 'YAPackTask': continue
     key = t['PluginClassProperties']['YAPluginClassUniquieKey']
     base = os.path.join(out, t['kInstallSubpathKey'])
+    if key not in props: continue    # an empty task (an updater's folder with nothing in it)
     for f in props[key]['FilesList']:
         p = os.path.join(base, f['EntryPath']) if f['EntryPath'] else base
         a = f['Attributes']; ty = a.get('NSFileType')

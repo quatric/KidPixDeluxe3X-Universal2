@@ -1761,6 +1761,14 @@ static const int KPDomeRest[3] = {5248, 5257, 5244};
     if (!p) return;
     if (_guyFrames) { for (uint32_t i = 0; i < _guyCount; i++) CGImageRelease(_guyFrames[i]); free(_guyFrames); _guyFrames = NULL; }
     LoadFrames(a, script, NO, &_guyFrames, &_guyCount);
+    // a frame with no cels (one that only cues a sound or waits) keeps the guy's last picture, as the engine leaves the sprite drawn: drawn
+    // empty, the guy would vanish from his pod for that frame
+    for (uint32_t i = 0; i < _guyCount; i++) {
+        if (!CGRectIsNull(MHKPlayerContentBounds(p, i))) continue;
+        CGImageRef held = i ? _guyFrames[i - 1] : _guyIdle;
+        CGImageRelease(_guyFrames[i]);
+        _guyFrames[i] = CGImageRetain(held);
+    }
     MHKPlayerFree(p);
     uint32_t frame = 0;
     _guySound = CueSound(a, script, &frame);
