@@ -82,7 +82,9 @@ archives differ in their art (the dialogs, the easel, the pickers). What the por
   - File has no Export As Anaglyph or 3D Glasses.
 - **Hidden without their data:** File > Choose Frame needs costume frames, and the debug layout's Movie button needs a Movies library.
 - **The start-up movie's length.** 3X's soundtrack (tWAV 11000) runs 30.7 s, past script 11000's 26.7 s: the movie stays up until it ends.
-- **The colour splat** is laid at its sprite's rectangle (BigPicker `tSCR 1502`, top left -14, 399), which runs past the console's foot, so
+- **The colour splat** (tBMP 7000, 64 x 62) sits at (53, 672), centred in the console's colour ring (its middle at 85, 703; it had been
+  10 to the left and 11 below). **No page name** at the top of the Paint Zone: 3X's console has no plate for it.
+- **The colour picker** is laid at its sprite's rectangle (BigPicker `tSCR 1502`, top left -14, 399), which runs past the console's foot, so
   the stage leaves it overhanging instead of pushing it back inside. The stage's "centre it" mark is (-1, -1), not any negative x.
 - **The option row** takes its cells from its red frames' art (`tSCR 18008` on): 3X's row is at y 668, 2.2.4's at 660.
 - **The firehose.** The jet (`Eraser.MHK` 3900) holds the whole extinguisher. Each frame is laid where its canister's red covers the

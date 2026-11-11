@@ -413,7 +413,7 @@ int main(void)
         NSBitmapImageRep *named = [v bitmapImageRepForCachingDisplayInRect:plate]; [v cacheDisplayInRect:plate toBitmapImageRep:named];
         v.pageName = nil;
         NSBitmapImageRep *unnamed = [v bitmapImageRepForCachingDisplayInRect:plate]; [v cacheDisplayInRect:plate toBitmapImageRep:unnamed];
-        CHECK(![[named TIFFRepresentation] isEqualToData:[unnamed TIFFRepresentation]], "the page's name shows on the plate, and nothing before it has one");
+        CHECK([[named TIFFRepresentation] isEqualToData:[unnamed TIFFRepresentation]], "3X's console has no name plate: the page's name is not drawn at the top");
     }
     puts(fails ? "kpeasel FAILED" : "kpeasel: all passed");
     return fails != 0;

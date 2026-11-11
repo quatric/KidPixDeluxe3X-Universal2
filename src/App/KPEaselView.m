@@ -167,6 +167,8 @@ static void KeyGreen(CGContextRef c, size_t w, size_t h)
     }
 }
 
+// The colour well's splat (Easel tBMP 7000, 64 x 62) centred in the console's colour ring, whose middle is at (85, 703).
+static const NSRect KPSplatRect = {{53, 672}, {64, 62}};
 static void ScriptInfo(MHKArchive *a, uint16_t script, NSRect *rect, int *soundArg);
 static CGImageRef RenderFrame(MHKPlayer *p, uint32_t frame, int mode);
 static CGImageRef RenderFrameLead(MHKPlayer *p, uint32_t frame, int mode, CGPoint lead);
@@ -884,7 +886,7 @@ static void DrawImage(CGImageRef img, NSRect r)
 {
     DrawImage(_background, _dialogSize.width ? NSMakeRect(0, 0, _dialogSize.width, _dialogSize.height) : NSMakeRect(0, 0, 1024, 768));
     DrawImage(_trayBackdrop, _trayBackdropRect);
-    DrawImage(_splat, NSMakeRect(43, 683, 64, 62));
+    DrawImage(_splat, KPSplatRect);
     if (_guyPlaying && _guyIndex < _guyCount) DrawImage(_guyFrames[_guyIndex], _guyRect);
     else DrawImage(_guyIdle, _guyRect);
     for (int k = 0; k < 3; k++) if (_kidCount[k] && _kidIndex[k] < _kidCount[k]) DrawImage(_kidFrames[k][_kidIndex[k]], _kidRect[k]);
@@ -934,11 +936,11 @@ static void DrawImage(CGImageRef img, NSRect r)
         [NSGraphicsContext restoreGraphicsState];
     }
     if (_flipbookCounter) [self drawFlipbookCounter];
-    if (_pageName.length) [self drawPageName];
+    // Kid Pix 3D writes the page name on a plate that is part of its console picture; 3X's console has no plate and shows no name
+
     if (!_stripView) [self drawTextureStrip];
 }
 
-static const NSRect KPNamePlate = {{390, 18}, {268, 32}};      // the dark face of the plate at the top
 static const NSRect KPWheelRect = {{36, 640}, {114, 122}};      // the colour wheel at the bottom left
 
 - (void)setPageName:(NSString *)name
@@ -946,18 +948,6 @@ static const NSRect KPWheelRect = {{36, 640}, {114, 122}};      // the colour wh
     if (name == _pageName || [name isEqualToString:_pageName]) return;
     [_pageName release];
     _pageName = [name copy];
-    [self setNeedsDisplayInRect:KPNamePlate];
-}
-
-- (void)drawPageName
-{
-    NSMutableParagraphStyle *centred = [[[NSMutableParagraphStyle alloc] init] autorelease];
-    centred.alignment = NSTextAlignmentCenter;
-    centred.lineBreakMode = NSLineBreakByTruncatingTail;
-    NSFont *font = [NSFont boldSystemFontOfSize:14];
-    NSDictionary *attrs = @{NSFontAttributeName: font, NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.45 green:0.8 blue:1 alpha:1], NSParagraphStyleAttributeName: centred};
-    CGFloat baseline = round(NSMidY(KPNamePlate) + font.capHeight / 2);
-    [_pageName drawWithRect:NSMakeRect(KPNamePlate.origin.x + 8, baseline - font.ascender, KPNamePlate.size.width - 16, font.ascender - font.descender) options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingTruncatesLastVisibleLine attributes:attrs];
 }
 
 - (void)setFlipbookCounter:(NSString *)text
@@ -1798,7 +1788,7 @@ static const int KPDomeRest[3] = {5248, 5257, 5244};
         CGImageRelease(_splat);
         _splat = TintedImage(base, color);
         CGImageRelease(base);
-        [self setNeedsDisplayInRect:NSMakeRect(43, 683, 64, 62)];
+        [self setNeedsDisplayInRect:KPSplatRect];
     }
     for (NSUInteger i = 0; i < _count; i++) {
         if (!_buttons[i].base) continue;

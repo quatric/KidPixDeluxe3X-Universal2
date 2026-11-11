@@ -160,7 +160,8 @@ Start-up movie layering: the master 11000 is the props layer and is drawn last, 
   shows how many slides there are in the current Slide Show, and the first — the number of the current slide if you are editing it"):
   "current of slides" in small dark grey letters, as the original's console shows it ("0 of 0"): the current slide is the one opened in the
   Paint Zone, 0 otherwise; a new picture or another show drops it.
-- The plate at the top of the console shows the page's name once it has one (saved, opened, or a slide's), and nothing before.
+- Kid Pix 3D's Paint Zone writes the page's name on a plate at the top of its console picture. 3X's console picture has no plate there, and
+  3X shows no page name on it (the slide show console's title plate, which 3X does have, still shows the show's name).
 - The colour wheel's splat picker comes out when the pointer comes over the wheel, as well as on a press.
 
 ## The spray can's rows, the gallery's pictures and names, the voice dot, the stamp editor
