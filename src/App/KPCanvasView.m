@@ -167,8 +167,58 @@ static int KPSizeScaled(int base, CGFloat brushSize)
 @end
 
 
+// One of a sticker's round buttons (0 to 3 the Scale handles at the corners, 4 Path Animation, 5 Loop Path, 6 and 7 the flips) in the rect `h`;
+// `on` shows it pressed. A movie on the page wears the Scale handles too.
+static void KPDrawStickerButton(NSRect h, int i, BOOL on)
+{
+    NSColor *blue = [NSColor colorWithDeviceRed:0.1 green:0.45 blue:0.9 alpha:1];
+    NSGradient *face = on ? [[[NSGradient alloc] initWithStartingColor:[NSColor colorWithDeviceRed:0.62 green:0.68 blue:0.78 alpha:1] endingColor:[NSColor colorWithDeviceRed:0.82 green:0.86 blue:0.92 alpha:1]] autorelease]
+                          : [[[NSGradient alloc] initWithStartingColor:[NSColor colorWithDeviceWhite:0.98 alpha:1] endingColor:[NSColor colorWithDeviceRed:0.78 green:0.82 blue:0.88 alpha:1]] autorelease];
+    NSBezierPath *button = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(h, 0.5, 0.5) xRadius:3 yRadius:3];
+    [face drawInBezierPath:button angle:-90];
+    [[NSColor colorWithDeviceRed:0.55 green:0.6 blue:0.68 alpha:1] set];
+    [button setLineWidth:1];
+    [button stroke];
+    NSRect g = NSInsetRect(h, NSWidth(h) * 0.24, NSHeight(h) * 0.24);
+    NSBezierPath *glyph = [NSBezierPath bezierPath];
+    [glyph setLineWidth:MAX(1.5, NSWidth(h) / 10)];
+    [glyph setLineCapStyle:NSLineCapStyleRound];
+    [glyph setLineJoinStyle:NSLineJoinStyleRound];
+    CGFloat a = NSWidth(g) * 0.35;
+    void (^arrowHead)(NSPoint, NSPoint) = ^(NSPoint tip, NSPoint from) {
+        CGFloat ang = atan2(tip.y - from.y, tip.x - from.x);
+        [glyph moveToPoint:NSMakePoint(tip.x - a * cos(ang - 0.6), tip.y - a * sin(ang - 0.6))];
+        [glyph lineToPoint:tip];
+        [glyph lineToPoint:NSMakePoint(tip.x - a * cos(ang + 0.6), tip.y - a * sin(ang + 0.6))];
+    };
+    if (i < 4) {      // a double arrow along the corner's diagonal
+        BOOL falling = i == 0 || i == 3;
+        NSPoint p = NSMakePoint(NSMinX(g), falling ? NSMaxY(g) : NSMinY(g)), q = NSMakePoint(NSMaxX(g), falling ? NSMinY(g) : NSMaxY(g));
+        [glyph moveToPoint:p]; [glyph lineToPoint:q];
+        arrowHead(p, q); arrowHead(q, p);
+    } else if (i == 4) {      // the motion path: an S with dots at its ends
+        [glyph moveToPoint:NSMakePoint(NSMinX(g), NSMinY(g) + NSHeight(g) * 0.2)];
+        [glyph curveToPoint:NSMakePoint(NSMaxX(g), NSMaxY(g) - NSHeight(g) * 0.2) controlPoint1:NSMakePoint(NSMidX(g) + NSWidth(g) * 0.4, NSMinY(g) - NSHeight(g) * 0.2) controlPoint2:NSMakePoint(NSMidX(g) - NSWidth(g) * 0.4, NSMaxY(g) + NSHeight(g) * 0.2)];
+    } else if (i == 5) {      // Loop Path: two arrows round a circle
+        NSPoint c = NSMakePoint(NSMidX(g), NSMidY(g));
+        CGFloat r = NSWidth(g) * 0.42;
+        [glyph appendBezierPathWithArcWithCenter:c radius:r startAngle:20 endAngle:160];
+        arrowHead(NSMakePoint(c.x - r * cos(20 * M_PI / 180), c.y + r * sin(20 * M_PI / 180)), NSMakePoint(c.x - r * cos(40 * M_PI / 180) + r, c.y + r));
+        [glyph moveToPoint:NSMakePoint(c.x - r * cos(20 * M_PI / 180), c.y - r * sin(20 * M_PI / 180))];
+        [glyph appendBezierPathWithArcWithCenter:c radius:r startAngle:200 endAngle:340];
+        arrowHead(NSMakePoint(c.x + r * cos(20 * M_PI / 180), c.y - r * sin(20 * M_PI / 180)), NSMakePoint(c.x - r, c.y - r));
+    } else {      // flip: an arrow up (6) or across (7)
+        NSPoint p = i == 6 ? NSMakePoint(NSMidX(g), NSMinY(g)) : NSMakePoint(NSMinX(g), NSMidY(g));
+        NSPoint q = i == 6 ? NSMakePoint(NSMidX(g), NSMaxY(g)) : NSMakePoint(NSMaxX(g), NSMidY(g));
+        [glyph moveToPoint:p]; [glyph lineToPoint:q];
+        arrowHead(q, p);
+    }
+    [blue set];
+    [glyph stroke];
+}
+
 // A movie put on the page (the Sounds & Movies tray's movies, an imported movie file): it plays where it sits over the picture, a drag moves it
-// about the page, a click plays it again from the start, and Option-click takes it off the page. It draws its frames itself, taken from the
+// about the page, the Scale handles at its corners (as a sticker's) size it, a click plays it again from the start, and Option-click takes it off the page. It draws its frames itself, taken from the
 // player as they come due: an AVPlayerLayer showed nothing in the console scaled to the screen (the stage scales it through its bounds), nor
 // in Play picture, which draws the page and these frames in its own view.
 @interface KPPageMovieView : NSView
@@ -179,6 +229,10 @@ static int KPSizeScaled(int base, CGFloat brushSize)
 @implementation KPPageMovieView {
     NSPoint _grab;
     BOOL _moved;
+    int _handle;            // a Scale handle being dragged (1 to 4), 0 none
+    NSRect _startFrame;     // the movie's frame when that drag began
+    BOOL _hover;
+    NSTrackingArea *_area;
     AVPlayerItemVideoOutput *_output;
     CGImageRef _frame;
     NSTimer *_timer;
@@ -235,34 +289,90 @@ static NSRect KPMovieFit(CGImageRef img, NSRect r)
 - (void)drawRect:(NSRect)dirty
 {
     CGContextRef c = [[NSGraphicsContext currentContext] CGContext];
-    if (!_frame) { CGContextSetRGBFillColor(c, 0, 0, 0, 1); CGContextFillRect(c, NSRectToCGRect(self.bounds)); return; }      // black until the first frame
-    CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
-    CGContextDrawImage(c, NSRectToCGRect(KPMovieFit(_frame, self.bounds)), _frame);
+    if (!_frame) { CGContextSetRGBFillColor(c, 0, 0, 0, 1); CGContextFillRect(c, NSRectToCGRect(self.bounds)); }      // black until the first frame
+    else {
+        CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
+        CGContextDrawImage(c, NSRectToCGRect(KPMovieFit(_frame, self.bounds)), _frame);
+    }
+    if (_hover || _handle) for (int i = 0; i < 4; i++) KPDrawStickerButton([self scaleHandle:i], i, _handle == i + 1);
 }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
-- (void)resetCursorRects { [self addCursorRect:self.bounds cursor:[NSCursor openHandCursor]]; }
+
+// The Scale handles a sticker wears at its corners, drawn inside the movie's corners (as large as the sticker's: the page's width over thirty),
+// shown while the pointer is over the movie or a handle is being dragged. 0 top left, 1 top right, 2 bottom left, 3 bottom right.
+- (NSRect)scaleHandle:(int)i
+{
+    NSRect b = self.bounds;
+    CGFloat s = MIN(round(MAX(16, self.superview.bounds.size.width * 0.034)), MIN(b.size.width, b.size.height) / 3);
+    return NSMakeRect(i & 1 ? NSMaxX(b) - s : NSMinX(b), i < 2 ? NSMaxY(b) - s : NSMinY(b), s, s);
+}
+- (int)scaleHandleAt:(NSPoint)p
+{
+    for (int i = 0; i < 4; i++) if (NSPointInRect(p, [self scaleHandle:i])) return i;
+    return -1;
+}
+- (void)updateTrackingAreas
+{
+    [super updateTrackingAreas];
+    if (_area) [self removeTrackingArea:_area];
+    _area = [[[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil] autorelease];
+    [self addTrackingArea:_area];
+}
+- (void)mouseEntered:(NSEvent *)e { _hover = YES; [self setNeedsDisplay:YES]; }
+- (void)mouseExited:(NSEvent *)e { _hover = NO; [self setNeedsDisplay:YES]; }
+- (void)resetCursorRects
+{
+    [self addCursorRect:self.bounds cursor:[NSCursor openHandCursor]];
+    for (int i = 0; i < 4; i++) [self addCursorRect:[self scaleHandle:i] cursor:[NSCursor crosshairCursor]];
+}
 - (void)mouseDown:(NSEvent *)e
 {
     if ([e modifierFlags] & NSEventModifierFlagOption) { [self.player pause]; [self removeFromSuperview]; return; }
+    int h = [self scaleHandleAt:[self convertPoint:[e locationInWindow] fromView:nil]];
     _grab = [self.superview convertPoint:[e locationInWindow] fromView:nil];
     _moved = NO;
+    if (h >= 0) {      // a Scale handle: the movie grows or shrinks from the opposite corner, keeping its proportions
+        _handle = h + 1;
+        _startFrame = self.frame;
+        return;
+    }
+    _handle = 0;
     [[NSCursor closedHandCursor] push];
 }
 - (void)mouseDragged:(NSEvent *)e
 {
     NSPoint p = [self.superview convertPoint:[e locationInWindow] fromView:nil];
     NSRect f = self.frame, page = self.superview.bounds;
+    if (_handle) {
+        int c = _handle - 1;
+        NSRect s = _startFrame;
+        NSPoint anchor = NSMakePoint(c & 1 ? NSMinX(s) : NSMaxX(s), c < 2 ? NSMinY(s) : NSMaxY(s));
+        CGFloat aspect = s.size.width / MAX(1, s.size.height);
+        // it grows only as far as the page lets it: from the anchor out to the page's edge on the side the handle is on
+        CGFloat roomW = c & 1 ? NSMaxX(page) - anchor.x : anchor.x - NSMinX(page), roomH = c < 2 ? NSMaxY(page) - anchor.y : anchor.y - NSMinY(page);
+        CGFloat w = MAX(fabs(p.x - anchor.x), fabs(p.y - anchor.y) * aspect);
+        w = MIN(w, MIN(roomW, roomH * aspect));
+        w = MAX(w, MIN(48, s.size.width));
+        CGFloat h = w / aspect;
+        f = NSMakeRect(c & 1 ? anchor.x : anchor.x - w, c < 2 ? anchor.y : anchor.y - h, round(w), round(h));
+        self.frame = f;
+        [self.window invalidateCursorRectsForView:self];
+        [self setNeedsDisplay:YES];
+        _moved = YES;
+        return;
+    }
     f.origin.x += p.x - _grab.x;
     f.origin.y += p.y - _grab.y;
-    // kept on the page: at least a quarter of it stays over the picture
-    f.origin.x = MAX(NSMinX(page) - f.size.width * 0.75, MIN(f.origin.x, NSMaxX(page) - f.size.width * 0.25));
-    f.origin.y = MAX(NSMinY(page) - f.size.height * 0.75, MIN(f.origin.y, NSMaxY(page) - f.size.height * 0.25));
+    // kept on the page: the whole of it stays over the picture (one larger than the page keeps to its middle)
+    f.origin.x = MAX(MIN(f.origin.x, NSMaxX(page) - f.size.width), NSMinX(page));
+    f.origin.y = MAX(MIN(f.origin.y, NSMaxY(page) - f.size.height), NSMinY(page));
     [self setFrameOrigin:f.origin];
     _grab = p;
     _moved = YES;
 }
 - (void)mouseUp:(NSEvent *)e
 {
+    if (_handle) { _handle = 0; [self setNeedsDisplay:YES]; return; }      // it keeps its new size, and plays on
     [NSCursor pop];
     if (!_moved) { [self.player seekToTime:kCMTimeZero]; [self.player play]; }
 }
@@ -398,6 +508,7 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     NSInteger _toonDragIndex;       // the placed toon being dragged (valid while _toonDragging)
     NSPoint _toonDragOffset;
     BOOL _toonDragging;
+    NSCursor *_cursorBeforeSticker; // the tool's cursor while the sticker's hand (stickerCursor) shows over a floating sticker
     NSCursor *_cursorBeforeGrab;    // the tool's cursor while the grab hand (grabCursor) shows over a dragged placed object
     NSTimer *_threeDTimer;
     NSMutableArray<NSDictionary *> *_threeDObjects;   // @"data", @"point"
@@ -452,7 +563,7 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     CGPoint _mirrorCentre;   // R8WayMirror: the point of the first click
     CGPoint _scratchLast;   // RScratchyPen: the previous (jittered) pen position
 }
-@synthesize toolCursor, eyeDropperHandler, grabCursor;
+@synthesize toolCursor, eyeDropperHandler, grabCursor, stickerCursor;
 - (NSDate *)playStart { return _playStart; }
 - (void)setPlayStart:(NSDate *)d { [_playStart release]; _playStart = [d retain]; [self setNeedsDisplay:YES]; }
 
@@ -528,6 +639,8 @@ static CGPoint KPPathOffset(NSData *path, BOOL loop, double seconds)
     [_color release];
     [_backgroundImage release];
     [grabCursor release];
+    [stickerCursor release];
+    [_cursorBeforeSticker release];
     [eyeDropperHandler release];
     [super dealloc];
 }
@@ -1071,7 +1184,24 @@ static CGImageRef KPToonFrameImage(MHK3DA *toon, size_t frame, BOOL glasses)
     if (_cutMoving) [[self toolSound] stopStartLoop];
     _cutMoving = NO;
     _cutSticker = NO;
+    [self restoreToolCursorAfterSticker];
     [self setNeedsDisplay:YES];
+}
+
+// While a sticker floats the pointer is the hand, not the tool in hand's cursor (a pencil or a brush says nothing about the sticker); it
+// goes back to the tool's when the sticker is set down. A tool chosen meanwhile has set its own cursor, which stays.
+- (void)showStickerCursor
+{
+    if (!stickerCursor || toolCursor == stickerCursor) return;
+    [_cursorBeforeSticker release];
+    _cursorBeforeSticker = [toolCursor retain];
+    self.toolCursor = stickerCursor;
+}
+- (void)restoreToolCursorAfterSticker
+{
+    if (_cursorBeforeSticker && toolCursor == stickerCursor) self.toolCursor = _cursorBeforeSticker;
+    [_cursorBeforeSticker release];
+    _cursorBeforeSticker = nil;
 }
 
 // A sticker dragged off the tray and let go over the page: it floats there at its own size (the image is drawn at twice its size, as the
@@ -1086,6 +1216,7 @@ static CGImageRef KPToonFrameImage(MHK3DA *toon, size_t frame, BOOL glasses)
     CGFloat w = CGImageGetWidth(image), h = CGImageGetHeight(image);
     [self floatCutPiece:image inRect:CGRectMake(round(b.x - w / 2), round(b.y - h / 2), w, h)];
     _cutSticker = YES;
+    [self showStickerCursor];
     [[self toolSound] playStartOf:@"CutShapeEndSnd"];
 }
 
@@ -1126,6 +1257,7 @@ static CGImageRef KPToonFrameImage(MHK3DA *toon, size_t frame, BOOL glasses)
     [_stickerObjects removeObjectAtIndex:(NSUInteger)i];
     [self floatCutPiece:(CGImageRef)o[@"image"] inRect:NSRectToCGRect([o[@"rect"] rectValue])];
     _cutSticker = YES;
+    [self showStickerCursor];
     [_cutPath release];
     _cutPath = [o[@"path"] retain];
     _cutLoop = [o[@"loop"] boolValue];
@@ -1215,54 +1347,7 @@ static CGImageRef KPToonFrameImage(MHK3DA *toon, size_t frame, BOOL glasses)
     [outline setLineWidth:1];
     [[NSColor colorWithDeviceWhite:0.1 alpha:1] set];
     [outline stroke];
-    NSColor *blue = [NSColor colorWithDeviceRed:0.1 green:0.45 blue:0.9 alpha:1];
-    for (int i = 0; i < 8; i++) {
-        NSRect h = [self stickerHandle:i around:box];
-        BOOL on = (i == 4 && _pathMode) || (i == 5 && _cutLoop);      // Path Animation mode and Loop Path show pressed
-        NSGradient *face = on ? [[[NSGradient alloc] initWithStartingColor:[NSColor colorWithDeviceRed:0.62 green:0.68 blue:0.78 alpha:1] endingColor:[NSColor colorWithDeviceRed:0.82 green:0.86 blue:0.92 alpha:1]] autorelease]
-                              : [[[NSGradient alloc] initWithStartingColor:[NSColor colorWithDeviceWhite:0.98 alpha:1] endingColor:[NSColor colorWithDeviceRed:0.78 green:0.82 blue:0.88 alpha:1]] autorelease];
-        NSBezierPath *button = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(h, 0.5, 0.5) xRadius:3 yRadius:3];
-        [face drawInBezierPath:button angle:-90];
-        [[NSColor colorWithDeviceRed:0.55 green:0.6 blue:0.68 alpha:1] set];
-        [button setLineWidth:1];
-        [button stroke];
-        NSRect g = NSInsetRect(h, NSWidth(h) * 0.24, NSHeight(h) * 0.24);
-        NSBezierPath *glyph = [NSBezierPath bezierPath];
-        [glyph setLineWidth:MAX(1.5, NSWidth(h) / 10)];
-        [glyph setLineCapStyle:NSLineCapStyleRound];
-        [glyph setLineJoinStyle:NSLineJoinStyleRound];
-        CGFloat a = NSWidth(g) * 0.35;
-        void (^arrowHead)(NSPoint, NSPoint) = ^(NSPoint tip, NSPoint from) {
-            CGFloat ang = atan2(tip.y - from.y, tip.x - from.x);
-            [glyph moveToPoint:NSMakePoint(tip.x - a * cos(ang - 0.6), tip.y - a * sin(ang - 0.6))];
-            [glyph lineToPoint:tip];
-            [glyph lineToPoint:NSMakePoint(tip.x - a * cos(ang + 0.6), tip.y - a * sin(ang + 0.6))];
-        };
-        if (i < 4) {      // a double arrow along the corner's diagonal
-            BOOL falling = i == 0 || i == 3;
-            NSPoint p = NSMakePoint(NSMinX(g), falling ? NSMaxY(g) : NSMinY(g)), q = NSMakePoint(NSMaxX(g), falling ? NSMinY(g) : NSMaxY(g));
-            [glyph moveToPoint:p]; [glyph lineToPoint:q];
-            arrowHead(p, q); arrowHead(q, p);
-        } else if (i == 4) {      // the motion path: an S with dots at its ends
-            [glyph moveToPoint:NSMakePoint(NSMinX(g), NSMinY(g) + NSHeight(g) * 0.2)];
-            [glyph curveToPoint:NSMakePoint(NSMaxX(g), NSMaxY(g) - NSHeight(g) * 0.2) controlPoint1:NSMakePoint(NSMidX(g) + NSWidth(g) * 0.4, NSMinY(g) - NSHeight(g) * 0.2) controlPoint2:NSMakePoint(NSMidX(g) - NSWidth(g) * 0.4, NSMaxY(g) + NSHeight(g) * 0.2)];
-        } else if (i == 5) {      // Loop Path: two arrows round a circle
-            NSPoint c = NSMakePoint(NSMidX(g), NSMidY(g));
-            CGFloat r = NSWidth(g) * 0.42;
-            [glyph appendBezierPathWithArcWithCenter:c radius:r startAngle:20 endAngle:160];
-            arrowHead(NSMakePoint(c.x - r * cos(20 * M_PI / 180), c.y + r * sin(20 * M_PI / 180)), NSMakePoint(c.x - r * cos(40 * M_PI / 180) + r, c.y + r));
-            [glyph moveToPoint:NSMakePoint(c.x - r * cos(20 * M_PI / 180), c.y - r * sin(20 * M_PI / 180))];
-            [glyph appendBezierPathWithArcWithCenter:c radius:r startAngle:200 endAngle:340];
-            arrowHead(NSMakePoint(c.x + r * cos(20 * M_PI / 180), c.y - r * sin(20 * M_PI / 180)), NSMakePoint(c.x - r, c.y - r));
-        } else {      // flip: an arrow up (6) or across (7)
-            NSPoint p = i == 6 ? NSMakePoint(NSMidX(g), NSMinY(g)) : NSMakePoint(NSMinX(g), NSMidY(g));
-            NSPoint q = i == 6 ? NSMakePoint(NSMidX(g), NSMaxY(g)) : NSMakePoint(NSMaxX(g), NSMidY(g));
-            [glyph moveToPoint:p]; [glyph lineToPoint:q];
-            arrowHead(q, p);
-        }
-        [blue set];
-        [glyph stroke];
-    }
+    for (int i = 0; i < 8; i++) KPDrawStickerButton([self stickerHandle:i around:box], i, (i == 4 && _pathMode) || (i == 5 && _cutLoop));      // Path Animation mode and Loop Path show pressed
 }
 
 // The floating sticker turned or mirrored in place: 5 a quarter turn clockwise, 6 top to bottom, 7 left to right.
@@ -1306,7 +1391,7 @@ static CGImageRef KPToonFrameImage(MHK3DA *toon, size_t frame, BOOL glasses)
     NSImage *image = [[[NSImage alloc] initWithCGImage:_cutImage size:NSZeroSize] autorelease];
     [(self.pasteboard ?: [NSPasteboard generalPasteboard]) clearContents];
     [(self.pasteboard ?: [NSPasteboard generalPasteboard]) writeObjects:@[image]];
-    if (drop) { CGImageRelease(_cutImage); _cutImage = NULL; _cutRect = CGRectZero; _cutMoving = NO; _cutSticker = NO; [self setNeedsDisplay:YES]; }     // already out of the picture: cut is copy and let go
+    if (drop) { CGImageRelease(_cutImage); _cutImage = NULL; _cutRect = CGRectZero; _cutMoving = NO; _cutSticker = NO; [self restoreToolCursorAfterSticker]; [self setNeedsDisplay:YES]; }     // already out of the picture: cut is copy and let go
     return YES;
 }
 
@@ -5099,6 +5184,8 @@ static void KPEngineBeforeStamp(RRealBrushTool *tool, void *context)
     size = NSMakeSize(round(size.width * k), round(size.height * k));
     CGFloat step = 24 * (CGFloat)[[self movieObjects] count];
     NSRect r = NSMakeRect(round(NSMidX(page) - size.width / 2 + step), round(NSMidY(page) - size.height / 2 - step), size.width, size.height);
+    r.origin.x = MAX(NSMinX(page), MIN(r.origin.x, NSMaxX(page) - r.size.width));      // a later one does not step off the page
+    r.origin.y = MAX(NSMinY(page), MIN(r.origin.y, NSMaxY(page) - r.size.height));
     KPPageMovieView *v = [[[KPPageMovieView alloc] initWithFrame:r asset:asset] autorelease];
     [self addSubview:v];
     [v.player play];

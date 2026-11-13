@@ -2240,6 +2240,33 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
             // on the console the movie goes on the page (a movie object), in the debug layout into the movie window
             EXPECT(self.movieAsset != nil && (self.easel ? self.canvas.movieObjectCount > 0 : [self.movieWindow isVisible]));
             printf("movie: %s, %lu on the page\n", [[self.movieWindow title] UTF8String] ?: "", (unsigned long)self.canvas.movieObjectCount);
+            if (self.easel && self.canvas.movieObjectCount) {      // its Scale handles: a drag of the bottom right corner sizes it, keeping its proportions; Option-click is not needed
+                NSView *mv = [self.canvas movieObjectAtIndex:0];
+                NSRect f0 = mv.frame;
+                NSPoint corner = NSMakePoint(NSMaxX(f0) - 4, NSMinY(f0) + 4);
+                NSEvent *(^ev)(NSEventType, NSPoint) = ^NSEvent *(NSEventType t, NSPoint p) {
+                    return [NSEvent mouseEventWithType:t location:[self.canvas convertPoint:p toView:nil] modifierFlags:0 timestamp:[NSProcessInfo processInfo].systemUptime windowNumber:[self.window windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1];
+                };
+                [mv mouseDown:ev(NSEventTypeLeftMouseDown, corner)];
+                [mv mouseDragged:ev(NSEventTypeLeftMouseDragged, NSMakePoint(corner.x + 60, corner.y - 45))];
+                [mv mouseUp:ev(NSEventTypeLeftMouseUp, NSMakePoint(corner.x + 60, corner.y - 45))];
+                NSRect f1 = mv.frame;
+                EXPECT(f1.size.width > f0.size.width && fabs(f1.size.width / f1.size.height - f0.size.width / f0.size.height) < 0.02 && fabs(NSMinX(f1) - NSMinX(f0)) < 1.5 && fabs(NSMaxY(f1) - NSMaxY(f0)) < 1.5);
+                corner = NSMakePoint(NSMaxX(f1) - 4, NSMinY(f1) + 4);
+                [mv mouseDown:ev(NSEventTypeLeftMouseDown, corner)];
+                [mv mouseDragged:ev(NSEventTypeLeftMouseDragged, NSMakePoint(NSMinX(f1) + f1.size.width / 2, NSMaxY(f1) - f1.size.height / 2))];
+                [mv mouseUp:ev(NSEventTypeLeftMouseUp, NSMakePoint(NSMinX(f1) + f1.size.width / 2, NSMaxY(f1) - f1.size.height / 2))];
+                EXPECT(mv.frame.size.width < f1.size.width && mv.frame.size.width >= 48);
+                [mv mouseDown:ev(NSEventTypeLeftMouseDown, NSMakePoint(NSMidX(mv.frame), NSMidY(mv.frame)))];      // dragged far past every edge it stays on the page
+                for (int k = 0; k < 4; k++) {
+                    NSPoint far = NSMakePoint(k & 1 ? -5000 : 5000, k & 2 ? -5000 : 5000);
+                    [mv mouseDragged:ev(NSEventTypeLeftMouseDragged, far)];
+                    EXPECT(NSContainsRect(self.canvas.bounds, mv.frame));
+                    [mv mouseDragged:ev(NSEventTypeLeftMouseDragged, NSMakePoint(NSMidX(self.canvas.bounds), NSMidY(self.canvas.bounds)))];
+                }
+                [mv mouseUp:ev(NSEventTypeLeftMouseUp, NSMakePoint(NSMidX(self.canvas.bounds), NSMidY(self.canvas.bounds)))];
+                printf("movie sized: %.0f x %.0f, then %.0f x %.0f, then %.0f x %.0f\n", f0.size.width, f0.size.height, f1.size.width, f1.size.height, mv.frame.size.width, mv.frame.size.height);
+            }
         }
         if ([title isEqualToString:@"Template"]) {
             EXPECT(self.canvas.backgroundImage != nil);
@@ -2247,6 +2274,32 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
         }
         if ([title isEqualToString:@"Clear"])
             EXPECT([[self.canvas paintColorAtPoint:NSMakePoint(100, 60)] alphaComponent] == 0);
+        if ([title isEqualToString:@"Clear"] && self.easel && self.canvas.stickerCursor) {      // a floating sticker shows the hand, and the tool's cursor comes back when it is set down
+            NSCursor *tool = self.canvas.toolCursor;
+            CGColorSpaceRef scs = CGColorSpaceCreateDeviceRGB();
+            CGContextRef sc = CGBitmapContextCreate(NULL, 40, 40, 8, 0, scs, kCGImageAlphaPremultipliedLast);
+            CGContextSetRGBFillColor(sc, 1, 0, 0, 1);
+            CGContextFillRect(sc, CGRectMake(0, 0, 40, 40));
+            CGImageRef stickerImage = CGBitmapContextCreateImage(sc);
+            CGContextRelease(sc); CGColorSpaceRelease(scs);
+            [self.canvas floatSticker:stickerImage centredAt:NSMakePoint(200, 150)];
+            CGImageRelease(stickerImage);
+            EXPECT(self.canvas.toolCursor == self.canvas.stickerCursor);
+            [self.canvas dropCutPiece];
+            EXPECT(self.canvas.toolCursor == tool);
+        }
+        if ([title isEqualToString:@"Clear"] && self.easel && [self.easel undoGuyRect].size.width > 0) {      // a click on the undo guy undoes, and he moves
+            [self.canvas strokeFrom:NSMakePoint(20, 90) to:NSMakePoint(100, 90)];
+            [self.canvas beginUndoStep];
+            NSUInteger changes = self.canvas.changeCount;
+            NSRect g = [self.easel undoGuyRect];
+            NSPoint at = [self.easel convertPoint:NSMakePoint(NSMidX(g), NSMidY(g)) toView:nil];
+            NSEvent *d = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:at modifierFlags:0 timestamp:[NSProcessInfo processInfo].systemUptime windowNumber:[self.window windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1];
+            NSEvent *u = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:at modifierFlags:0 timestamp:[NSProcessInfo processInfo].systemUptime windowNumber:[self.window windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1];
+            [self.easel mouseDown:d];
+            [self.easel mouseUp:u];
+            EXPECT([self.easel undoGuyPlaying] && self.canvas.changeCount != changes);
+        }
         if ([title isEqualToString:@"Voice brush"] && getenv("KP3D_RESOURCES"))
             EXPECT(self.canvas.voiceAmplitudeBias > 0 && self.canvas.tool == KPToolCustomBrush);
     }
@@ -4831,6 +4884,7 @@ static NSString *KPSayItThisWay(NSString *text)
 - (void)refreshToolCursorNamed:(NSString *)name
 {
     const char *res = getenv("KP3D_RESOURCES");
+    if (res && !self.canvas.stickerCursor) self.canvas.stickerCursor = [KPCursors cursorForToolNamed:@"Hand" resourcesPath:[NSString stringWithUTF8String:res]];     // the hand a floating sticker shows
     if (!res || !name || self.canvas.eyeDropper) return;     // the dropper keeps its own cursor until it picks
     self.canvas.toolCursor = [KPCursors cursorForToolNamed:[self cursorNameForTool:name] resourcesPath:[NSString stringWithUTF8String:res] color:self.canvas.color];
 }

@@ -343,6 +343,7 @@ NSData *KPMixSounds(NSArray<NSDictionary *> *sounds, unsigned rate);
 // The Eye Dropper of the user guide's Color Picker: armed, the next press in the picture takes the colour under it (white where nothing is painted)
 // as the current colour instead of painting, and the dropper is spent.
 @property (nonatomic, assign) BOOL eyeDropper;
+@property (nonatomic, retain) NSCursor *stickerCursor;   // shown while a sticker floats to be placed (the original's open hand, tCUR 10008), in place of the tool's; nil keeps the tool's cursor
 @property (nonatomic, retain) NSCursor *grabCursor;   // shown while a placed object is dragged (the original's closed hand, tCUR 10009); nil keeps the tool's cursor
 @property (copy) void (^eyeDropperHandler)(void);       // called once the dropper has picked, so the shell can put the tool's cursor back
 @end

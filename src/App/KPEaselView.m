@@ -102,6 +102,7 @@ typedef struct {
     CGImageRef *_guyFrames;
     uint32_t _guyCount, _guyIndex, _guyCue, _guySound;
     BOOL _guyPlaying;
+    BOOL _guyPressed;        // a press began on the guy himself (not on a button): letting go on him is an undo, as the arrow's
     MHKArchive *_guyArchive; // where the guy's scripts and sounds are: PickerUndo.MHK for the slide show's (5300 at rest, 5301 to 5320 his moves); NULL: _archive
     uint16_t _guyFirst, _guyMoves;      // his moves: _guyFirst and the _guyMoves - 1 after it (1095 to 1115 for the Paint Zone's)
     // the slide show's dome (FUN_0007e2f6, FUN_0007bc12): the girl, the boy and the dog stand at the first frame of 5248, 5257 and 5244 (their
@@ -690,6 +691,7 @@ static uint32_t RestFrame(uint32_t count) { return count >= 4 ? count - 1 : coun
     static NSCursor *glove;
     if (!glove && _resources) glove = [[KPCursors cursorWithID:10030 resourcesPath:_resources] retain];
     if (!glove) return;
+    if (_guyIdle && !NSIsEmptyRect(_guyRect)) [self addCursorRect:NSIntersectionRect(_guyRect, self.bounds) cursor:glove];      // the undo guy takes a click
     NSRect page = _drawingRect;      // the canvas lies over this: its own cursor must win there (the firehose's rectangle covers much of it)
     for (NSUInteger i = 0; i < _count; i++) {
         NSRect r = NSIntersectionRect(_buttons[i].rect, self.bounds);
@@ -1892,6 +1894,8 @@ static const int KPDomeRest[3] = {5248, 5257, 5244};
     _optionDrag = -1;
     if ([self pressOptionsAt:[self convertPoint:e.locationInWindow fromView:nil]]) return;
     _down = [self buttonAtPoint:[self convertPoint:e.locationInWindow fromView:nil]];
+    _guyPressed = _down < 0 && _guyIdle && NSPointInRect([self convertPoint:e.locationInWindow fromView:nil], _guyRect);
+    if (_guyPressed) return;
     if (_down >= 0 && _buttons[_down].disabled) { _down = -1; return; }      // greyed: no press
     if (_down >= 0) {
         [self playSoundForButton:(NSUInteger)_down];
@@ -1922,6 +1926,14 @@ static const int KPDomeRest[3] = {5248, 5257, 5244};
     }
     if (_stripArrow) { _stripArrow = 0; [self stripNeedsDisplay]; }
     if (_optionArrow) { _optionArrow = 0; [self setNeedsDisplayInRect:KPOptionPanel]; }
+    if (_guyPressed) {      // the undo guy is a button too: a click on him undoes, and he reacts as on the arrow
+        _guyPressed = NO;
+        if (NSPointInRect([self convertPoint:e.locationInWindow fromView:nil], _guyRect)) {
+            [self playUndoGuy];
+            if (messageHandler) messageHandler(302);
+        }
+        return;
+    }
     NSInteger was = _down;
     _down = -1;
     if (was < 0) return;
