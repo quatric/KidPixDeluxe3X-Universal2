@@ -1743,6 +1743,22 @@ static const int KPDomeRest[3] = {5248, 5257, 5244};
     _kidOver = over;
 }
 
+// Whether an image has no visible pixel at all.
+static BOOL ImageIsBlank(CGImageRef img)
+{
+    if (!img) return YES;
+    size_t w = CGImageGetWidth(img), h = CGImageGetHeight(img);
+    if (!w || !h) return YES;
+    uint8_t *px = calloc(w * h, 4);
+    CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+    CGContextRef c = CGBitmapContextCreate(px, w, h, 8, w * 4, cs, kCGImageAlphaPremultipliedLast);
+    CGContextDrawImage(c, CGRectMake(0, 0, w, h), img);
+    BOOL blank = YES;
+    for (size_t k = 0; k < w * h && blank; k++) blank = px[k * 4 + 3] <= 16;
+    CGContextRelease(c); CGColorSpaceRelease(cs); free(px);
+    return blank;
+}
+
 // One of the undo guy's moves (scripts 1095 to 1115 of Easel.MHK, each with a sound op), the way the original's guy reacts to an undo or redo.
 - (void)playUndoGuy
 {
@@ -1762,6 +1778,14 @@ static const int KPDomeRest[3] = {5248, 5257, 5244};
         _guyFrames[i] = CGImageRetain(held);
     }
     MHKPlayerFree(p);
+    // a frame with nothing in it (the moves have a few) would wipe the guy off his pod for that tick: the one before it stays
+    for (uint32_t i = 0; i < _guyCount; i++) {
+        if (!ImageIsBlank(_guyFrames[i])) continue;
+        CGImageRef keep = i > 0 ? _guyFrames[i - 1] : _guyIdle;
+        CGImageRetain(keep);
+        CGImageRelease(_guyFrames[i]);
+        _guyFrames[i] = keep;
+    }
     uint32_t frame = 0;
     _guySound = CueSound(a, script, &frame);
     _guyCue = frame;

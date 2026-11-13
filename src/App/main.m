@@ -2293,11 +2293,11 @@ static BOOL KPFullScreenReached;                // once full screen, leaving it 
             [self.canvas beginUndoStep];
             NSUInteger changes = self.canvas.changeCount;
             NSRect g = [self.easel undoGuyRect];
-            NSPoint at = [self.easel convertPoint:NSMakePoint(NSMidX(g), NSMidY(g)) toView:nil];
+            NSPoint at = [self.easel convertPoint:NSMakePoint(NSMidX(g), NSMinY(g) + 30) toView:nil];      // his head
             NSEvent *d = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:at modifierFlags:0 timestamp:[NSProcessInfo processInfo].systemUptime windowNumber:[self.window windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1];
             NSEvent *u = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:at modifierFlags:0 timestamp:[NSProcessInfo processInfo].systemUptime windowNumber:[self.window windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1];
-            [self.easel mouseDown:d];
-            [self.easel mouseUp:u];
+            [NSApp sendEvent:d];      // through the window, to whatever is under the guy's head
+            [NSApp sendEvent:u];
             EXPECT([self.easel undoGuyPlaying] && self.canvas.changeCount != changes);
         }
         if ([title isEqualToString:@"Voice brush"] && getenv("KP3D_RESOURCES"))
