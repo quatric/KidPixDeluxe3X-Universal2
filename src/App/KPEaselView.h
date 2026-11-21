@@ -81,6 +81,8 @@
 @property(nonatomic, copy) void (^optionHandler)(NSInteger index);
 // A picture of the row dragged off it (a sticker or a stamp onto the page): called at each move once the pointer has gone 4 points from the
 // press (dropped NO), then at the release (dropped YES), with the pointer in the window's coordinates.
+// YES: a press on a picture only chooses it; optionHandler is called when the press lets go without a drag (setOptions turns it off).
+@property(nonatomic, assign) BOOL optionActsOnRelease;
 @property(nonatomic, copy) void (^optionDragHandler)(NSInteger index, NSPoint windowPoint, BOOL dropped);
 @property(readonly) NSUInteger optionCount;
 @property(readonly) NSInteger optionChosen;

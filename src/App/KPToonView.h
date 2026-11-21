@@ -14,3 +14,8 @@
 - (void)advance;
 - (void)stop;
 @end
+
+// A 2D toon (tSWF data) as t3DA data, so the page takes it like any placed toon: every frame drawn on a transparent background (the
+// stage colour is not painted), resampled to 12 frames a second (the page's toon clock), one picture per frame. nil for data that is not an SWF.
+NSData *KPToonDataFromSWF(NSData *swf);
+

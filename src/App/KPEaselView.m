@@ -91,6 +91,7 @@ typedef struct {
     NSArray *_optionNames;          // the row's names for the name field under it (a library tray's), nil for no field
     NSRect _nameField;              // the name field's dark inside (measured from its art), console coordinates; empty until measured
     NSInteger _optionChosen, _optionRow;
+    BOOL _optionActsOnRelease;      // the option row's pick is made when the press lets go without a drag (a drag carries the picture to the page)
     NSInteger _optionDrag;          // the picture pressed in the option row, -1 none: a drag off it carries it to the page
     NSPoint _optionDragFrom;
     BOOL _optionDragging;
@@ -1025,6 +1026,7 @@ enum { KPOptionRows = 0, KPOptionRed = 4, KPOptionUp = 11, KPOptionUpHeld, KPOpt
 
 - (void)setOptions:(NSArray *)images firstSlot:(int)slot chosen:(NSInteger)chosen
 {
+    _optionActsOnRelease = NO;      // the caller turns it on again for the rows it wants (the library trays')
     if (!_options && ![images count]) return;
     if (images && _tp && !_optionArt[KPOptionName]) {
         static const uint16_t scripts[20] = {18015, 18020, 18019, 18023, 18008, 18009, 18010, 18011, 18012, 18013, 18014, 18028, 18030, 18031, 18033, 18275, 18276, 18277, 18037};
@@ -1182,7 +1184,7 @@ static NSRect DarkInside(CGImageRef art, NSRect at)
     _optionChosen = index;
     _optionRow = index / [self optionsPerRow];
     [self setNeedsDisplayInRect:KPOptionPanel];
-    if (_optionHandler) _optionHandler(index);
+    if (_optionHandler && !_optionActsOnRelease) _optionHandler(index);
 }
 
 // YES when the press was the option row's: a picture, or a row arrow (held until the release).
@@ -1947,6 +1949,7 @@ static BOOL ImageIsBlank(CGImageRef img)
         _optionDrag = -1;
         _optionDragging = NO;
         if (dragged && _optionDragHandler) _optionDragHandler(was, e.locationInWindow, YES);
+        else if (!dragged && _optionActsOnRelease && _optionHandler) _optionHandler(was);
     }
     if (_stripArrow) { _stripArrow = 0; [self stripNeedsDisplay]; }
     if (_optionArrow) { _optionArrow = 0; [self setNeedsDisplayInRect:KPOptionPanel]; }
