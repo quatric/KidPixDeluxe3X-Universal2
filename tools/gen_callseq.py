@@ -1,90 +1,131 @@
 #!/usr/bin/env python3
 """Call sequences: uncited functions made only of calls to other decompiled functions (no branches or loops), at most six, with arguments that are
 parameters, locals, their addresses, parameter-plus-offset values, loads through a parameter or constants. Writes src/Engine/RCallSeq.c."""
+
 import glob, os, re
 from collections import Counter
 
-root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-D = os.path.join(root, 'analysis/decomp/KidPix3D-i386/')
-SZ = {'undefined1': 1, 'byte': 1, 'char': 1, 'undefined2': 2, 'short': 2, 'ushort': 2, 'undefined4': 4, 'int': 4, 'uint': 4}
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+D = os.path.join(root, "analysis/decomp/KidPix3D-i386/")
+SZ = {
+    "undefined1": 1,
+    "byte": 1,
+    "char": 1,
+    "undefined2": 2,
+    "short": 2,
+    "ushort": 2,
+    "undefined4": 4,
+    "int": 4,
+    "uint": 4,
+}
+
 
 def cited():
     s = set()
-    for p in ['src/**/*.[chm]', 'src/**/*.cpp', 'tests/*', 'docs/*.md']:
+    for p in ["src/**/*.[chm]", "src/**/*.cpp", "tests/*", "docs/*.md"]:
         for f in glob.glob(os.path.join(root, p), recursive=True):
-            if f.endswith('function_classes.md') or f.endswith('RCallSeq.c'):
+            if f.endswith("function_classes.md") or f.endswith("RCallSeq.c"):
                 continue
-            s |= set(re.findall(r'FUN_([0-9a-f]{8})', open(f, errors='ignore').read()))
+            s |= set(re.findall(r"FUN_([0-9a-f]{8})", open(f, errors="ignore").read()))
     return s
 
+
 def num(t):
-    v = int(t, 16) if t.lower().startswith('0x') else int(t)
-    v &= 0xffffffff
+    v = int(t, 16) if t.lower().startswith("0x") else int(t)
+    v &= 0xFFFFFFFF
     return v - (1 << 32) if v >= 1 << 31 else v
+
 
 def arg(a, locals_):
     a = a.strip()
-    m = re.fullmatch(r'(?:\(int\))?param_(\d)', a)
-    if m: return ('P', int(m.group(1)) - 1, 0)
-    m = re.fullmatch(r'param_(\d) \+ (0x[0-9a-f]+|\d+)', a)
-    if m: return ('PO', int(m.group(1)) - 1, num(m.group(2)))
-    m = re.fullmatch(r'-?(0x[0-9a-f]+|\d+)', a)
-    if m: return ('C', 0, num(a))
-    m = re.fullmatch(r'&((?:local_|uStack_?)\w+)', a)
-    if m: return ('LA', locals_.setdefault(m.group(1), len(locals_)), 0)
-    m = re.fullmatch(r'((?:local_|uStack_?)\w+)', a)
-    if m: return ('L', locals_.setdefault(m.group(1), len(locals_)), 0)
+    m = re.fullmatch(r"(?:\(int\))?param_(\d)", a)
+    if m:
+        return ("P", int(m.group(1)) - 1, 0)
+    m = re.fullmatch(r"param_(\d) \+ (0x[0-9a-f]+|\d+)", a)
+    if m:
+        return ("PO", int(m.group(1)) - 1, num(m.group(2)))
+    m = re.fullmatch(r"-?(0x[0-9a-f]+|\d+)", a)
+    if m:
+        return ("C", 0, num(a))
+    m = re.fullmatch(r"&((?:local_|uStack_?)\w+)", a)
+    if m:
+        return ("LA", locals_.setdefault(m.group(1), len(locals_)), 0)
+    m = re.fullmatch(r"((?:local_|uStack_?)\w+)", a)
+    if m:
+        return ("L", locals_.setdefault(m.group(1), len(locals_)), 0)
     return None
+
 
 done = cited()
 rows, why = [], Counter()
-for f in sorted(glob.glob(D + 'FUN_*.c')):
+for f in sorted(glob.glob(D + "FUN_*.c")):
     a = os.path.basename(f)[4:12]
     if a in done:
         continue
-    t = re.sub(r'/\*.*?\*/', '', open(f, errors='ignore').read(), flags=re.S)
-    if re.search(r'\b(if|for|while|do|switch|goto)\b|(?<!\w)_\w+\(|::|\(\*|DAT_|PTR_|float|double|CONCAT|in_|unaff|stack0', t.replace('FUN_' + a, '')):
-        why['ctl'] += 1; continue
-    sig, _, rest = t.partition('{')
-    rest = rest.rsplit('}', 1)[0]
-    stmts = [s.strip() for s in rest.split(';')]
-    stmts = [s for s in stmts if s and not re.fullmatch(r'[A-Za-z_]\w*(?: \w+)* \**[\w]+(?: ?\[\d+\])?', s) and not re.fullmatch(r'return', s)]
+    t = re.sub(r"/\*.*?\*/", "", open(f, errors="ignore").read(), flags=re.S)
+    if re.search(
+        r"\b(if|for|while|do|switch|goto)\b|(?<!\w)_\w+\(|::|\(\*|DAT_|PTR_|float|double|CONCAT|in_|unaff|stack0",
+        t.replace("FUN_" + a, ""),
+    ):
+        why["ctl"] += 1
+        continue
+    sig, _, rest = t.partition("{")
+    rest = rest.rsplit("}", 1)[0]
+    stmts = [s.strip() for s in rest.split(";")]
+    stmts = [
+        s
+        for s in stmts
+        if s and not re.fullmatch(r"[A-Za-z_]\w*(?: \w+)* \**[\w]+(?: ?\[\d+\])?", s) and not re.fullmatch(r"return", s)
+    ]
     locals_ = {}
     ops, ret = [], None
     ok = True
     for s in stmts:
-        m = re.fullmatch(r'(?:(\w+) = )?FUN_([0-9a-f]{8})\(([^()]*)\)', s)
-        mr = re.fullmatch(r'return (\w+)', s)
+        m = re.fullmatch(r"(?:(\w+) = )?FUN_([0-9a-f]{8})\(([^()]*)\)", s)
+        mr = re.fullmatch(r"return (\w+)", s)
         if mr and ops and ops[-1][3] == mr.group(1):
-            ret = len(ops) - 1; continue
-        mr = re.fullmatch(r'return FUN_([0-9a-f]{8})\(([^()]*)\)', s)
+            ret = len(ops) - 1
+            continue
+        mr = re.fullmatch(r"return FUN_([0-9a-f]{8})\(([^()]*)\)", s)
         if mr:
-            m = re.fullmatch(r'(FUN_)?', '') and None
-            args = [arg(x, locals_) for x in mr.group(2).split(',')] if mr.group(2).strip() else []
-            if any(x is None for x in args): ok = False; break
-            ops.append((mr.group(1), args, 0, None)); ret = len(ops) - 1; continue
+            m = re.fullmatch(r"(FUN_)?", "") and None
+            args = [arg(x, locals_) for x in mr.group(2).split(",")] if mr.group(2).strip() else []
+            if any(x is None for x in args):
+                ok = False
+                break
+            ops.append((mr.group(1), args, 0, None))
+            ret = len(ops) - 1
+            continue
         if not m:
-            ok = False; break
-        args = [arg(x, locals_) for x in m.group(3).split(',')] if m.group(3).strip() else []
+            ok = False
+            break
+        args = [arg(x, locals_) for x in m.group(3).split(",")] if m.group(3).strip() else []
         if any(x is None for x in args) or len(args) > 5:
-            ok = False; break
+            ok = False
+            break
         ops.append((m.group(2), args, 0, m.group(1)))
     if not ok or not ops or len(ops) > 6 or len(ops) == 1 and not locals_:
-        why['shape'] += 1; continue
+        why["shape"] += 1
+        continue
     rows.append((a, ops, ret, len(locals_)))
 
-out = ['/* Generated by tools/gen_callseq.py: functions made only of a sequence of calls (see RCallSeq.h). */', '#include "RCallSeq.h"', '', 'const RCallOp kRCallOps[] = {']
+out = [
+    "/* Generated by tools/gen_callseq.py: functions made only of a sequence of calls (see RCallSeq.h). */",
+    '#include "RCallSeq.h"',
+    "",
+    "const RCallOp kRCallOps[] = {",
+]
 starts = []
 n = 0
 for a, ops, ret, nl in rows:
     starts.append((a, n, len(ops), -1 if ret is None else ret, nl))
     for tgt, args, _, _v in ops:
-        cells = ', '.join('{RC_%s, %d, %d}' % (k, i, v) for k, i, v in args)
-        out.append('    {0x%s, %d, {%s}}, /* FUN_%s -> FUN_%s */' % (tgt, len(args), cells, a, tgt))
+        cells = ", ".join("{RC_%s, %d, %d}" % (k, i, v) for k, i, v in args)
+        out.append("    {0x%s, %d, {%s}}, /* FUN_%s -> FUN_%s */" % (tgt, len(args), cells, a, tgt))
         n += 1
-out += ['};', '', 'const RCallSeq kRCallSeqs[] = {']
+out += ["};", "", "const RCallSeq kRCallSeqs[] = {"]
 for a, st, c, ret, nl in starts:
-    out.append('    {0x%s, %d, %d, %d, %d},' % (a, st, c, ret, nl))
-out += ['};', 'const unsigned kRCallSeqCount = %d;' % len(starts), '']
-open(os.path.join(root, 'src/Engine/RCallSeq.c'), 'w').write('\n'.join(out))
-print(len(rows), 'functions', n, 'calls', dict(why))
+    out.append("    {0x%s, %d, %d, %d, %d}," % (a, st, c, ret, nl))
+out += ["};", "const unsigned kRCallSeqCount = %d;" % len(starts), ""]
+open(os.path.join(root, "src/Engine/RCallSeq.c"), "w").write("\n".join(out))
+print(len(rows), "functions", n, "calls", dict(why))
