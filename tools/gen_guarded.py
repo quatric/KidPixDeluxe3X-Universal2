@@ -1,87 +1,119 @@
 #!/usr/bin/env python3
 """Guarded calls: uncited functions of the form `if (param_k OP const) { calls }` or `if (param_k OP const) return call(...); return const;`, where
 OP is != or ==. Writes src/Engine/RGuarded.c as a table (see RGuarded.h)."""
+
 import glob, os, re
 from collections import Counter
 
-root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-D = os.path.join(root, 'analysis/decomp/KidPix3D-i386/')
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+D = os.path.join(root, "analysis/decomp/KidPix3D-i386/")
+
 
 def cited():
     s = set()
-    for p in ['src/**/*.[chm]', 'src/**/*.cpp', 'tests/*', 'docs/*.md']:
+    for p in ["src/**/*.[chm]", "src/**/*.cpp", "tests/*", "docs/*.md"]:
         for f in glob.glob(os.path.join(root, p), recursive=True):
-            if f.endswith('function_classes.md') or f.endswith('RGuarded.c'):
+            if f.endswith("function_classes.md") or f.endswith("RGuarded.c"):
                 continue
-            s |= set(re.findall(r'FUN_([0-9a-f]{8})', open(f, errors='ignore').read()))
+            s |= set(re.findall(r"FUN_([0-9a-f]{8})", open(f, errors="ignore").read()))
     return s
 
+
 def num(t):
-    v = int(t, 16) if t.lower().startswith('0x') else int(t)
-    v &= 0xffffffff
+    v = int(t, 16) if t.lower().startswith("0x") else int(t)
+    v &= 0xFFFFFFFF
     return v - (1 << 32) if v >= 1 << 31 else v
+
 
 def arg(a):
     a = a.strip()
-    m = re.fullmatch(r'(?:\(int\))?param_(\d)', a)
-    if m: return ('P', int(m.group(1)) - 1, 0)
-    m = re.fullmatch(r'param_(\d) \+ (0x[0-9a-f]+|\d+)', a)
-    if m: return ('PO', int(m.group(1)) - 1, num(m.group(2)))
-    if re.fullmatch(r'-?(0x[0-9a-f]+|\d+)', a): return ('C', 0, num(a))
+    m = re.fullmatch(r"(?:\(int\))?param_(\d)", a)
+    if m:
+        return ("P", int(m.group(1)) - 1, 0)
+    m = re.fullmatch(r"param_(\d) \+ (0x[0-9a-f]+|\d+)", a)
+    if m:
+        return ("PO", int(m.group(1)) - 1, num(m.group(2)))
+    if re.fullmatch(r"-?(0x[0-9a-f]+|\d+)", a):
+        return ("C", 0, num(a))
     return None
+
 
 done = cited()
 rows, why = [], Counter()
-for f in sorted(glob.glob(D + 'FUN_*.c')):
+for f in sorted(glob.glob(D + "FUN_*.c")):
     a = os.path.basename(f)[4:12]
     if a in done:
         continue
-    t = re.sub(r'/\*.*?\*/', '', open(f, errors='ignore').read(), flags=re.S)
-    if re.search(r'\b(for|while|do|switch|goto|else)\b|(?<!\w)_\w+\(|::|\(\*|DAT_|PTR_|float|double|CONCAT|in_[A-Z]|stack0|local_', t):
+    t = re.sub(r"/\*.*?\*/", "", open(f, errors="ignore").read(), flags=re.S)
+    if re.search(
+        r"\b(for|while|do|switch|goto|else)\b|(?<!\w)_\w+\(|::|\(\*|DAT_|PTR_|float|double|CONCAT|in_[A-Z]|stack0|local_",
+        t,
+    ):
         continue
-    sig, _, rest = t.partition('{')
-    body = ' '.join(rest.rsplit('}', 1)[0].split())
-    body = re.sub(r'^(?:[A-Za-z_]\w*(?: \w+)* \**\w+; )+', '', body)
+    sig, _, rest = t.partition("{")
+    body = " ".join(rest.rsplit("}", 1)[0].split())
+    body = re.sub(r"^(?:[A-Za-z_]\w*(?: \w+)* \**\w+; )+", "", body)
     # form 1: if (p OP c) { calls ; [return;] } [return;]
-    m = re.fullmatch(r'if \((?:\(int\))?param_(\d) (!=|==) (-?(?:0x[0-9a-f]+|\d+))(?: \(\w+ \*\)0x0)?\) \{ (.*?) \} return;', body) or \
-        re.fullmatch(r'if \((?:\(int\))?param_(\d) (!=|==) (-?(?:0x[0-9a-f]+|\d+))(?: \(\w+ \*\)0x0)?\) \{ (.*?) \} return 0;', body)
+    m = re.fullmatch(
+        r"if \((?:\(int\))?param_(\d) (!=|==) (-?(?:0x[0-9a-f]+|\d+))(?: \(\w+ \*\)0x0)?\) \{ (.*?) \} return;", body
+    ) or re.fullmatch(
+        r"if \((?:\(int\))?param_(\d) (!=|==) (-?(?:0x[0-9a-f]+|\d+))(?: \(\w+ \*\)0x0)?\) \{ (.*?) \} return 0;", body
+    )
     kind = 0
     retc = None
     if m:
         inner = m.group(4)
-        stmts = [s.strip() for s in inner.split(';') if s.strip() and s.strip() != 'return']
-        if re.search(r'return 0;$', body): retc = 0
+        stmts = [s.strip() for s in inner.split(";") if s.strip() and s.strip() != "return"]
+        if re.search(r"return 0;$", body):
+            retc = 0
     else:
-        m = re.fullmatch(r'if \((?:\(int\))?param_(\d) (!=|==) (-?(?:0x[0-9a-f]+|\d+))\) \{ (\w+ = )?FUN_([0-9a-f]{8})\(([^()]*)\); return \w+; \} return (-?(?:0x[0-9a-f]+|\d+));', body)
+        m = re.fullmatch(
+            r"if \((?:\(int\))?param_(\d) (!=|==) (-?(?:0x[0-9a-f]+|\d+))\) \{ (\w+ = )?FUN_([0-9a-f]{8})\(([^()]*)\); return \w+; \} return (-?(?:0x[0-9a-f]+|\d+));",
+            body,
+        )
         if m:
             kind = 1
-            stmts = ['FUN_%s(%s)' % (m.group(5), m.group(6))]
+            stmts = ["FUN_%s(%s)" % (m.group(5), m.group(6))]
             retc = num(m.group(7))
         else:
-            why['shape'] += 1; continue
+            why["shape"] += 1
+            continue
     ops = []
     ok = True
     for s in stmts:
-        mc = re.fullmatch(r'(?:\w+ = )?FUN_([0-9a-f]{8})\(([^()]*)\)', s)
-        if not mc: ok = False; break
-        args = [arg(x) for x in mc.group(2).split(',')] if mc.group(2).strip() else []
-        if any(x is None for x in args) or len(args) > 4: ok = False; break
+        mc = re.fullmatch(r"(?:\w+ = )?FUN_([0-9a-f]{8})\(([^()]*)\)", s)
+        if not mc:
+            ok = False
+            break
+        args = [arg(x) for x in mc.group(2).split(",")] if mc.group(2).strip() else []
+        if any(x is None for x in args) or len(args) > 4:
+            ok = False
+            break
         ops.append((int(mc.group(1), 16), args))
     if not ok or not ops or len(ops) > 3:
-        why['ops'] += 1; continue
+        why["ops"] += 1
+        continue
     rows.append((a, int(m.group(1)) - 1, m.group(2), num(m.group(3)), kind, retc, ops))
 
-out = ['/* Generated by tools/gen_guarded.py: functions that run calls only when one argument passes a test (see RGuarded.h). */', '#include "RGuarded.h"', '', 'const RGuardedOp kRGuardedOps[] = {']
+out = [
+    "/* Generated by tools/gen_guarded.py: functions that run calls only when one argument passes a test (see RGuarded.h). */",
+    '#include "RGuarded.h"',
+    "",
+    "const RGuardedOp kRGuardedOps[] = {",
+]
 starts, n = [], 0
 for a, pi, op, c, kind, retc, ops in rows:
     starts.append((a, pi, op, c, kind, retc, n, len(ops)))
     for tgt, args in ops:
-        cells = ', '.join('{RG_A%s, %d, %d}' % (k, i, v) for k, i, v in args)
-        out.append('    {0x%x, %d, {%s}}, /* FUN_%s */' % (tgt, len(args), cells, a))
+        cells = ", ".join("{RG_A%s, %d, %d}" % (k, i, v) for k, i, v in args)
+        out.append("    {0x%x, %d, {%s}}, /* FUN_%s */" % (tgt, len(args), cells, a))
         n += 1
-out += ['};', '', 'const RGuarded kRGuarded[] = {']
+out += ["};", "", "const RGuarded kRGuarded[] = {"]
 for a, pi, op, c, kind, retc, st, cnt in starts:
-    out.append('    {0x%s, %d, %d, %d, %d, %d, %d, %d},' % (a, pi, 1 if op == '!=' else 0, c, kind, 0 if retc is None else retc, st, cnt))
-out += ['};', 'const unsigned kRGuardedCount = %d;' % len(starts), '']
-open(os.path.join(root, 'src/Engine/RGuarded.c'), 'w').write('\n'.join(out))
-print(len(rows), 'functions', n, 'calls', dict(why))
+    out.append(
+        "    {0x%s, %d, %d, %d, %d, %d, %d, %d},"
+        % (a, pi, 1 if op == "!=" else 0, c, kind, 0 if retc is None else retc, st, cnt)
+    )
+out += ["};", "const unsigned kRGuardedCount = %d;" % len(starts), ""]
+open(os.path.join(root, "src/Engine/RGuarded.c"), "w").write("\n".join(out))
+print(len(rows), "functions", n, "calls", dict(why))

@@ -1,100 +1,134 @@
 #!/usr/bin/env python3
 """Tables of the uncited one-line functions: getters of one field, address-of-field, constants, empty bodies, and one-field setters. Writes src/Engine/RGetters.c."""
+
 import glob, os, re, sys
 
-root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-D = os.path.join(root, 'analysis/decomp/KidPix3D-i386/')
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+D = os.path.join(root, "analysis/decomp/KidPix3D-i386/")
+
 
 def cited():
     s = set()
-    for p in ['src/**/*.[chm]', 'src/**/*.cpp', 'tests/*', 'docs/*.md']:
+    for p in ["src/**/*.[chm]", "src/**/*.cpp", "tests/*", "docs/*.md"]:
         for f in glob.glob(os.path.join(root, p), recursive=True):
-            if f.endswith('function_classes.md') or f.endswith('RGetters.c'):
+            if f.endswith("function_classes.md") or f.endswith("RGetters.c"):
                 continue
-            s |= set(re.findall(r'FUN_([0-9a-f]{8})', open(f, errors='ignore').read()))
+            s |= set(re.findall(r"FUN_([0-9a-f]{8})", open(f, errors="ignore").read()))
     return s
 
+
 def num(t):
-    v = int(t, 16) if t.lower().startswith('0x') else int(t)
-    v &= 0xffffffff
+    v = int(t, 16) if t.lower().startswith("0x") else int(t)
+    v &= 0xFFFFFFFF
     return v - (1 << 32) if v >= 1 << 31 else v
 
-T = {'undefined4': 'I32', 'int': 'I32', 'uint': 'U32', 'undefined2': 'U16', 'short': 'I16', 'ushort': 'U16',
-     'undefined1': 'U8', 'byte': 'U8', 'char': 'I8', 'undefined8': 'U64', 'float': 'F32', 'double': 'F64'}
-kinds = ['GET', 'GETSX', 'ADDR', 'CONST', 'EMPTY', 'SELF', 'STUB']
+
+T = {
+    "undefined4": "I32",
+    "int": "I32",
+    "uint": "U32",
+    "undefined2": "U16",
+    "short": "I16",
+    "ushort": "U16",
+    "undefined1": "U8",
+    "byte": "U8",
+    "char": "I8",
+    "undefined8": "U64",
+    "float": "F32",
+    "double": "F64",
+}
+kinds = ["GET", "GETSX", "ADDR", "CONST", "EMPTY", "SELF", "STUB"]
 rows = []
 done = cited()
-for f in sorted(glob.glob(D + 'FUN_*.c')):
+for f in sorted(glob.glob(D + "FUN_*.c")):
     a = os.path.basename(f)[4:12]
     if a in done:
         continue
-    t = re.sub(r'/\*.*?\*/', '', open(f, errors='ignore').read(), flags=re.S)
-    m = re.search(r'\{(.*)\}', t, re.S)
+    t = re.sub(r"/\*.*?\*/", "", open(f, errors="ignore").read(), flags=re.S)
+    m = re.search(r"\{(.*)\}", t, re.S)
     if not m:
         continue
-    body = ' '.join(m.group(1).split())
-    sig = t.split('{')[0]
-    if re.fullmatch(r'do \{ \} while\( true \);', body):
-        rows.append((a, 'STUB', 'I32', 0)); continue
-    if body == 'return;':
-        rows.append((a, 'EMPTY', 'I32', 0)); continue
-    mm = re.fullmatch(r'return (-?(?:0x[0-9a-f]+|\d+));', body)
-    if mm and not re.search(r'\bfloat|double|\*', sig.split('(')[0]):
-        rows.append((a, 'CONST', 'I32', num(mm.group(1)))); continue
-    mm = re.fullmatch(r'return \(int\)param_1;', body)
+    body = " ".join(m.group(1).split())
+    sig = t.split("{")[0]
+    if re.fullmatch(r"do \{ \} while\( true \);", body):
+        rows.append((a, "STUB", "I32", 0))
+        continue
+    if body == "return;":
+        rows.append((a, "EMPTY", "I32", 0))
+        continue
+    mm = re.fullmatch(r"return (-?(?:0x[0-9a-f]+|\d+));", body)
+    if mm and not re.search(r"\bfloat|double|\*", sig.split("(")[0]):
+        rows.append((a, "CONST", "I32", num(mm.group(1))))
+        continue
+    mm = re.fullmatch(r"return \(int\)param_1;", body)
     if mm:
-        rows.append((a, 'SELF', 'I32', 0)); continue
-    mm = re.fullmatch(r'return \*\((\w+) \*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\);', body)
+        rows.append((a, "SELF", "I32", 0))
+        continue
+    mm = re.fullmatch(r"return \*\((\w+) \*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\);", body)
     if mm and mm.group(1) in T:
-        rows.append((a, 'GET', T[mm.group(1)], num(mm.group(2)))); continue
-    mm = re.fullmatch(r'return \(int\)\*\((\w+) \*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\);', body)
+        rows.append((a, "GET", T[mm.group(1)], num(mm.group(2))))
+        continue
+    mm = re.fullmatch(r"return \(int\)\*\((\w+) \*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\);", body)
     if mm and mm.group(1) in T:
-        rows.append((a, 'GETSX', T[mm.group(1)], num(mm.group(2)))); continue
-    mm = re.fullmatch(r'return param_1 \+ (0x[0-9a-f]+|\d+);', body)
+        rows.append((a, "GETSX", T[mm.group(1)], num(mm.group(2))))
+        continue
+    mm = re.fullmatch(r"return param_1 \+ (0x[0-9a-f]+|\d+);", body)
     if mm:
-        rows.append((a, 'ADDR', 'I32', num(mm.group(1)))); continue
-    mm = re.fullmatch(r'return \*\(int \*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\) \+ (0x[0-9a-f]+|\d+);', body)
+        rows.append((a, "ADDR", "I32", num(mm.group(1))))
+        continue
+    mm = re.fullmatch(r"return \*\(int \*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\) \+ (0x[0-9a-f]+|\d+);", body)
     if mm:
         off, add = num(mm.group(1)), num(mm.group(2))
         if 0 <= off < 0x8000 and 0 <= add < 0x10000:
-            rows.append((a, 'GETADD', 'I32', off * 65536 + add)); continue
+            rows.append((a, "GETADD", "I32", off * 65536 + add))
+            continue
 
-out = ['/* Generated by tools/gen_getters.py. One-line functions of the decompile (field getters, field addresses,',
-       '   constants, empty bodies), each listed with its address. */',
-       '#include "RGetters.h"', '#include <string.h>', '',
-       'const RGetterEntry kRGetters[] = {']
+out = [
+    "/* Generated by tools/gen_getters.py. One-line functions of the decompile (field getters, field addresses,",
+    "   constants, empty bodies), each listed with its address. */",
+    '#include "RGetters.h"',
+    "#include <string.h>",
+    "",
+    "const RGetterEntry kRGetters[] = {",
+]
 for a, k, ty, v in rows:
-    out.append('    {0x%s, RG_%s, RT_%s, %d}, /* FUN_%s */' % (a, k, ty, v, a))
-out += ['};', 'const unsigned kRGetterCount = %d;' % len(rows), '',
-        'static int64_t load(const uint8_t *p, int type, int sx)',
-        '{',
-        '    switch (type) {',
-        '    case RT_I8: case RT_U8: { uint8_t v = *p; return type == RT_I8 || sx ? (int8_t)v : v; }',
-        '    case RT_I16: case RT_U16: { uint16_t v; memcpy(&v, p, 2); return type == RT_I16 || sx ? (int16_t)v : v; }',
-        '    case RT_U64: { uint64_t v; memcpy(&v, p, 8); return (int64_t)v; }',
-        '    default: { uint32_t v; memcpy(&v, p, 4); return type == RT_U32 && !sx ? (int64_t)v : (int32_t)v; }',
-        '    }',
-        '}',
-        '',
-        'int64_t RGetterRun(const RGetterEntry *e, const uint8_t *obj)',
-        '{',
-        '    switch (e->kind) {',
-        '    case RG_GET: return load(obj + e->value, e->type, 0);',
-        '    case RG_GETSX: return load(obj + e->value, e->type, 1);',
-        '    case RG_ADDR: return e->value;',
-        '    case RG_GETADD: return (int32_t)load(obj + (e->value >> 16), RT_I32, 0) + (e->value & 0xffff);',
-        '    case RG_CONST: return e->value;',
-        '    case RG_SELF: return 0;',
-        '    default: return 0;',
-        '    }',
-        '}',
-        '',
-        'const RGetterEntry *RGetterFind(uint32_t addr)',
-        '{',
-        '    for (unsigned i = 0; i < kRGetterCount; i++)',
-        '        if (kRGetters[i].addr == addr) return &kRGetters[i];',
-        '    return 0;',
-        '}', '']
-open(os.path.join(root, 'src/Engine/RGetters.c'), 'w').write('\n'.join(out))
+    out.append("    {0x%s, RG_%s, RT_%s, %d}, /* FUN_%s */" % (a, k, ty, v, a))
+out += [
+    "};",
+    "const unsigned kRGetterCount = %d;" % len(rows),
+    "",
+    "static int64_t load(const uint8_t *p, int type, int sx)",
+    "{",
+    "    switch (type) {",
+    "    case RT_I8: case RT_U8: { uint8_t v = *p; return type == RT_I8 || sx ? (int8_t)v : v; }",
+    "    case RT_I16: case RT_U16: { uint16_t v; memcpy(&v, p, 2); return type == RT_I16 || sx ? (int16_t)v : v; }",
+    "    case RT_U64: { uint64_t v; memcpy(&v, p, 8); return (int64_t)v; }",
+    "    default: { uint32_t v; memcpy(&v, p, 4); return type == RT_U32 && !sx ? (int64_t)v : (int32_t)v; }",
+    "    }",
+    "}",
+    "",
+    "int64_t RGetterRun(const RGetterEntry *e, const uint8_t *obj)",
+    "{",
+    "    switch (e->kind) {",
+    "    case RG_GET: return load(obj + e->value, e->type, 0);",
+    "    case RG_GETSX: return load(obj + e->value, e->type, 1);",
+    "    case RG_ADDR: return e->value;",
+    "    case RG_GETADD: return (int32_t)load(obj + (e->value >> 16), RT_I32, 0) + (e->value & 0xffff);",
+    "    case RG_CONST: return e->value;",
+    "    case RG_SELF: return 0;",
+    "    default: return 0;",
+    "    }",
+    "}",
+    "",
+    "const RGetterEntry *RGetterFind(uint32_t addr)",
+    "{",
+    "    for (unsigned i = 0; i < kRGetterCount; i++)",
+    "        if (kRGetters[i].addr == addr) return &kRGetters[i];",
+    "    return 0;",
+    "}",
+    "",
+]
+open(os.path.join(root, "src/Engine/RGetters.c"), "w").write("\n".join(out))
 from collections import Counter
+
 print(len(rows), Counter(k for _, k, _, _ in rows))

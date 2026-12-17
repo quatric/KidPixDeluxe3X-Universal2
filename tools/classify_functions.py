@@ -12,75 +12,98 @@ Classes (first match wins):
 
 usage: tools/classify_functions.py [--write docs/function_classes.md]
 """
+
 import collections, glob, os, re, sys
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 
 def cited():
     found = set()
-    for pattern in ['src/**/*.[chm]', 'src/**/*.cpp', 'tests/*', 'docs/*.md']:
+    for pattern in ["src/**/*.[chm]", "src/**/*.cpp", "tests/*", "docs/*.md"]:
         for f in glob.glob(os.path.join(ROOT, pattern), recursive=True):
-            if f.endswith('function_classes.md'):
+            if f.endswith("function_classes.md"):
                 continue
-            with open(f, errors='ignore') as h:
-                found |= set(re.findall(r'FUN_([0-9a-f]{8})', h.read()))
+            with open(f, errors="ignore") as h:
+                found |= set(re.findall(r"FUN_([0-9a-f]{8})", h.read()))
     return found
 
 
 def body_of(text):
-    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
-    m = re.search(r'\{(.*)\}\s*$', text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    m = re.search(r"\{(.*)\}\s*$", text, flags=re.S)
     return m.group(1) if m else text
 
 
 def classify(text):
     body = body_of(text)
-    stmts = [s.strip() for s in re.sub(r'\b(undefined\d?|int|uint|short|ushort|char|byte|bool|code|void|float|longdouble)\b[\s*]*\w+(\[\d+\])?;', '', body).split(';') if s.strip()]
-    flat = re.sub(r'\s+', '', body)
-    own = re.search(r'FUN_[0-9a-f]{8}', text).group(0)
-    if re.fullmatch(r'(return;)?', flat) or 'infinitelooP'.lower() in flat.lower() or 'Do nothing block with infinite loop' in text:
-        return 'empty'
-    if re.fullmatch(r'return(0x)?[0-9a-fx-]*;', flat):
-        return 'constant'
-    calls = re.findall(r'(\b(?:FUN_[0-9a-f]{8}|_?[A-Za-z_][\w:]*))\(', flat)
-    calls = [c for c in calls if c not in ('if', 'while', 'for', 'return', 'sizeof')]
-    if '&PTR_FUN_' in flat or '&PTR_' in flat:
-        if len(stmts) <= 4 and all(c.startswith('FUN_') or 'operator_delete' in c or 'operator' in c for c in calls):
-            return 'vtable'
-    if len(calls) == 1 and len(stmts) <= 2 and re.fullmatch(r'(return)?\(?[\w:*]+\([^;{}]*\);?', flat.replace('(**(code**)', '(')) is not None and 'if' not in flat:
-        return 'forward'
-    if len(stmts) <= 2 and len(calls) == 1 and 'if(' not in flat:
-        return 'forward'
-    if re.search(r'std::|operator_new|operator_delete|__cxa|_Unwind|__throw|_gnu_cxx|__gxx|__cxx', text):
-        return 'library'
-    if re.search(r'\b_(FS|AE|AT|Get|Set|QD|Dispose|New|CF|CG|PM|HI|SetControl|GetControl|ICM|CV|TSM|Quit|Check|Draw|Hilite)[A-Za-z]*\(', text):
-        return 'toolbox'
-    return 'logic'
+    stmts = [
+        s.strip()
+        for s in re.sub(
+            r"\b(undefined\d?|int|uint|short|ushort|char|byte|bool|code|void|float|longdouble)\b[\s*]*\w+(\[\d+\])?;",
+            "",
+            body,
+        ).split(";")
+        if s.strip()
+    ]
+    flat = re.sub(r"\s+", "", body)
+    own = re.search(r"FUN_[0-9a-f]{8}", text).group(0)
+    if (
+        re.fullmatch(r"(return;)?", flat)
+        or "infinitelooP".lower() in flat.lower()
+        or "Do nothing block with infinite loop" in text
+    ):
+        return "empty"
+    if re.fullmatch(r"return(0x)?[0-9a-fx-]*;", flat):
+        return "constant"
+    calls = re.findall(r"(\b(?:FUN_[0-9a-f]{8}|_?[A-Za-z_][\w:]*))\(", flat)
+    calls = [c for c in calls if c not in ("if", "while", "for", "return", "sizeof")]
+    if "&PTR_FUN_" in flat or "&PTR_" in flat:
+        if len(stmts) <= 4 and all(c.startswith("FUN_") or "operator_delete" in c or "operator" in c for c in calls):
+            return "vtable"
+    if (
+        len(calls) == 1
+        and len(stmts) <= 2
+        and re.fullmatch(r"(return)?\(?[\w:*]+\([^;{}]*\);?", flat.replace("(**(code**)", "(")) is not None
+        and "if" not in flat
+    ):
+        return "forward"
+    if len(stmts) <= 2 and len(calls) == 1 and "if(" not in flat:
+        return "forward"
+    if re.search(r"std::|operator_new|operator_delete|__cxa|_Unwind|__throw|_gnu_cxx|__gxx|__cxx", text):
+        return "library"
+    if re.search(
+        r"\b_(FS|AE|AT|Get|Set|QD|Dispose|New|CF|CG|PM|HI|SetControl|GetControl|ICM|CV|TSM|Quit|Check|Draw|Hilite)[A-Za-z]*\(",
+        text,
+    ):
+        return "toolbox"
+    return "logic"
 
 
 def main():
     done = cited()
     classes = collections.defaultdict(list)
-    for f in sorted(glob.glob(os.path.join(ROOT, 'analysis/decomp/KidPix3D-i386/FUN_*.c'))):
+    for f in sorted(glob.glob(os.path.join(ROOT, "analysis/decomp/KidPix3D-i386/FUN_*.c"))):
         a = os.path.basename(f)[4:12]
         if a in done:
             continue
-        with open(f, errors='ignore') as h:
+        with open(f, errors="ignore") as h:
             classes[classify(h.read())].append(a)
     total = sum(len(v) for v in classes.values())
-    print('uncited functions: %d' % total)
-    for k in ['empty', 'constant', 'forward', 'vtable', 'library', 'toolbox', 'logic']:
-        print('%-9s %6d' % (k, len(classes[k])))
-    if '--write' in sys.argv:
-        out = sys.argv[sys.argv.index('--write') + 1]
-        with open(os.path.join(ROOT, out), 'w') as h:
-            h.write('# Decompiled functions the port does not cite, by class\n\nGenerated by `tools/classify_functions.py` (run it again after porting). '
-                    'Only `logic` still needs a port; the other classes are compiler or library artefacts or are replaced by the shim and the shell.\n\n')
-            for k in ['empty', 'constant', 'forward', 'vtable', 'library', 'toolbox', 'logic']:
-                h.write('## %s (%d)\n\n%s\n\n' % (k, len(classes[k]), ' '.join('FUN_' + a for a in classes[k])))
+    print("uncited functions: %d" % total)
+    for k in ["empty", "constant", "forward", "vtable", "library", "toolbox", "logic"]:
+        print("%-9s %6d" % (k, len(classes[k])))
+    if "--write" in sys.argv:
+        out = sys.argv[sys.argv.index("--write") + 1]
+        with open(os.path.join(ROOT, out), "w") as h:
+            h.write(
+                "# Decompiled functions the port does not cite, by class\n\nGenerated by `tools/classify_functions.py` (run it again after porting). "
+                "Only `logic` still needs a port; the other classes are compiler or library artefacts or are replaced by the shim and the shell.\n\n"
+            )
+            for k in ["empty", "constant", "forward", "vtable", "library", "toolbox", "logic"]:
+                h.write("## %s (%d)\n\n%s\n\n" % (k, len(classes[k]), " ".join("FUN_" + a for a in classes[k])))
     return classes
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

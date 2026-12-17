@@ -1,10 +1,24 @@
 #!/usr/bin/env python3
 """Lists decompiled functions that only build a zeroed event record carrying one code and send it through a vtable slot,
 either of the object itself or of an object held in a field. Prints C table rows for src/Engine/RCodeSenders2.c."""
+
 import re, sys, glob, os
+
 D = "analysis/decomp/KidPix3D-i386"
-ZERO = ["local_34 = 0;", "local_30 = 0xffff;", "local_28 = 0;", "local_27 = 0;", "local_26 = 0;", "local_24 = 0;", "local_22 = 0;",
-        "local_20 = 0;", "local_1c = 0;", "local_18 = 0;", "local_14 = 0;", "local_12 = 0;"]
+ZERO = [
+    "local_34 = 0;",
+    "local_30 = 0xffff;",
+    "local_28 = 0;",
+    "local_27 = 0;",
+    "local_26 = 0;",
+    "local_24 = 0;",
+    "local_22 = 0;",
+    "local_20 = 0;",
+    "local_1c = 0;",
+    "local_18 = 0;",
+    "local_14 = 0;",
+    "local_12 = 0;",
+]
 cited = set()
 for root in ("src", "tests"):
     for f in glob.glob(root + "/**/*", recursive=True):
@@ -19,7 +33,7 @@ for p in sorted(glob.glob(D + "/FUN_*.c")):
     if a in cited:
         continue
     t = open(p).read()
-    body = t[t.index("{", t.index(")")):]
+    body = t[t.index("{", t.index(")")) :]
     if "local_30 = 0xffff;" not in body:
         continue
     stmts = [s.strip() for s in re.split(r"\n", body)]
@@ -34,10 +48,19 @@ for p in sorted(glob.glob(D + "/FUN_*.c")):
         continue
     # send statement
     m1 = re.search(r"\(\*\*\(code \*\*\)\(\*param_1 \+ (0x[0-9a-f]+|\d+)\)\)\(param_1,&local_34,0\);", body)
-    m2 = re.search(r"\(\*\*\(code \*\*\)\(\*\*\(int \*\*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\) \+ (0x[0-9a-f]+|\d+)\)\)\(\*\(int \*\*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\),&local_34,0\);", body)
+    m2 = re.search(
+        r"\(\*\*\(code \*\*\)\(\*\*\(int \*\*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\) \+ (0x[0-9a-f]+|\d+)\)\)\(\*\(int \*\*\)\(param_1 \+ (0x[0-9a-f]+|\d+)\),&local_34,0\);",
+        body,
+    )
     ok = set(ZERO) | {"local_10 = %s;" % code, "local_2c = %s;" % code, "return;", "{", "}"}
-    extra = [l.strip() for l in body.split("\n") if l.strip() and not re.match(r"(undefined\d?|int|short|byte|uint)\s", l.strip())
-             and l.strip() not in ok and not l.strip().startswith("(**")]
+    extra = [
+        l.strip()
+        for l in body.split("\n")
+        if l.strip()
+        and not re.match(r"(undefined\d?|int|short|byte|uint)\s", l.strip())
+        and l.strip() not in ok
+        and not l.strip().startswith("(**")
+    ]
     if extra:
         continue
     if m1:
