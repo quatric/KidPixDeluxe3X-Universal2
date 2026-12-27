@@ -3,9 +3,22 @@
 #include <stdio.h>
 #include <string.h>
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static float bitsf(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-static uint32_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static float bitsf(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+static uint32_t fbits(float f)
+{
+    uint32_t u;
+    memcpy(&u, &f, 4);
+    return u;
+}
 static void putStr(const RGuest70 *g, uint32_t dst, const char *s)
 {
     for (;; s++, dst++) {
@@ -16,7 +29,8 @@ static void putStr(const RGuest70 *g, uint32_t dst, const char *s)
 static uint32_t len(const RGuest70 *g, uint32_t s)
 {
     uint32_t n = 0;
-    while (rb(g, s + n) != 0) n++;
+    while (rb(g, s + n) != 0)
+        n++;
     return n;
 }
 static void catGuest(const RGuest70 *g, uint32_t dst, uint32_t src)
@@ -30,7 +44,8 @@ static void catGuest(const RGuest70 *g, uint32_t dst, uint32_t src)
 
 void RLookupMapEntry(const RGuest70 *g, uint32_t out, uint32_t map, uint32_t key, RCall8 find, RCall8 count)
 {
-    for (uint32_t i = 0; i < 16; i += 4) g->wr32(out + i, 0);
+    for (uint32_t i = 0; i < 16; i += 4)
+        g->wr32(out + i, 0);
     if (map == 0 || key == 0) return;
     uint32_t node = find(map, key, 0, 0, 0, 0, 0, 0);
     if (node == 0) return;
@@ -43,9 +58,11 @@ void RLookupMapEntry(const RGuest70 *g, uint32_t out, uint32_t map, uint32_t key
     g->wr32(out + 12, g->rd32(node + 12));
 }
 
-void RZoomLabel(const RGuest70 *g, uint32_t out, uint32_t ctl, uint32_t value, uint32_t scratch, RCall8 split, RCall8 alloc, RCall8 name, RCall8 finish)
+void RZoomLabel(const RGuest70 *g, uint32_t out, uint32_t ctl, uint32_t value, uint32_t scratch, RCall8 split,
+                RCall8 alloc, RCall8 name, RCall8 finish)
 {
-    for (uint32_t i = 0; i < 12; i += 4) g->wr32(out + i, 0);
+    for (uint32_t i = 0; i < 12; i += 4)
+        g->wr32(out + i, 0);
     if (value == 0) return;
     split(value, ctl + 0x564, ctl + 0x568, 0, 0, 0, 0, 0);
     uint32_t buf = alloc(0x1e, 0, 0, 0, 0, 0, 0, 0);
@@ -66,9 +83,11 @@ void RZoomLabel(const RGuest70 *g, uint32_t out, uint32_t ctl, uint32_t value, u
     finish(out, scratch, 0, 0, 0, 0, 0, 0);
 }
 
-void RZoomLabelCurrent(const RGuest70 *g, uint32_t out, uint32_t ctl, uint32_t gInst, uint32_t scratch, RCall8 getCur, RCall8 level, RDoubleCall111 current, RCall8 apply, RCall8 alloc, RCall8 name, RCall8 finish)
+void RZoomLabelCurrent(const RGuest70 *g, uint32_t out, uint32_t ctl, uint32_t gInst, uint32_t scratch, RCall8 getCur,
+                       RCall8 level, RDoubleCall111 current, RCall8 apply, RCall8 alloc, RCall8 name, RCall8 finish)
 {
-    for (uint32_t i = 0; i < 12; i += 4) g->wr32(out + i, 0);
+    for (uint32_t i = 0; i < 12; i += 4)
+        g->wr32(out + i, 0);
     uint32_t cur = getCur(gInst, 0, 0, 0, 0, 0, 0, 0);
     if (cur == 0) return;
     uint32_t lvl = level(cur, 0xffffffffu, 0, 0, 0, 0, 0, 0);
@@ -89,7 +108,8 @@ void RZoomLabelCurrent(const RGuest70 *g, uint32_t out, uint32_t ctl, uint32_t g
     finish(out, scratch, 0, 0, 0, 0, 0, 0);
 }
 
-void RToggleTimer(const RGuest70 *g, uint32_t p, uint32_t vtbl, RCall8 alloc, RCall8 init, RDoubleCall111 rate, RCall8 destroy)
+void RToggleTimer(const RGuest70 *g, uint32_t p, uint32_t vtbl, RCall8 alloc, RCall8 init, RDoubleCall111 rate,
+                  RCall8 destroy)
 {
     if (rb(g, p + 0x168) == 0) {
         if (g->rd32(p + 0x164) != 0) return;
@@ -107,7 +127,8 @@ void RToggleTimer(const RGuest70 *g, uint32_t p, uint32_t vtbl, RCall8 alloc, RC
     }
 }
 
-void RSetupStream(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t scratch, uint32_t cb, RVcall75 vcall, RCall8 setup, RCall8 attach, RCall8 freeF, RCall8 finish, RCall8 throwErr)
+void RSetupStream(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t scratch, uint32_t cb,
+                  RVcall75 vcall, RCall8 setup, RCall8 attach, RCall8 freeF, RCall8 finish, RCall8 throwErr)
 {
     if (p2 == 0) {
         throwErr(0xffffff8e, 0, 0, 0, 0, 0, 0, 0);

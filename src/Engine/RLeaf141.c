@@ -1,7 +1,13 @@
 #include "RLeaf141.h"
 
-static int16_t ld(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
-static uint16_t sw16(uint16_t u) { return (uint16_t)((u << 8) | (u >> 8)); }
+static int16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
+static uint16_t sw16(uint16_t u)
+{
+    return (uint16_t)((u << 8) | (u >> 8));
+}
 
 uint32_t RShapeHitTest(const RGuest70 *g, uint32_t p1, uint32_t pt, uint32_t tableAddr, RCall8 hitMask)
 {
@@ -22,8 +28,8 @@ uint32_t RShapeHitTest(const RGuest70 *g, uint32_t p1, uint32_t pt, uint32_t tab
                 int16_t x = (int16_t)((int16_t)pt - ld(g, q + 2));
                 if (x > -1 && y > -1) {
                     uint32_t bm = g->rd32(res + 4 + (uint32_t)((int32_t)s * 4)) + res;
-                    if (x < (int32_t)sw16((uint16_t)g->rd16(bm)) && y < (int32_t)sw16((uint16_t)g->rd16(bm + 2))
-                        && (int32_t)hitMask(bm, (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, 0, 0, 0, 0, 0) > 0)
+                    if (x < (int32_t)sw16((uint16_t)g->rd16(bm)) && y < (int32_t)sw16((uint16_t)g->rd16(bm + 2)) &&
+                        (int32_t)hitMask(bm, (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, 0, 0, 0, 0, 0) > 0)
                         return 1;
                 }
             }
@@ -34,11 +40,13 @@ uint32_t RShapeHitTest(const RGuest70 *g, uint32_t p1, uint32_t pt, uint32_t tab
     return 0;
 }
 
-void RIntroSortFinish(const RGuest70 *g, uint32_t first, uint32_t last, RCall8 cmp, uint32_t scratch, RCall8 loop, RCall8 tail)
+void RIntroSortFinish(const RGuest70 *g, uint32_t first, uint32_t last, RCall8 cmp, uint32_t scratch, RCall8 loop,
+                      RCall8 tail)
 {
     if (first == last) return;
     uint32_t depth = 0;
-    for (int32_t n = (int32_t)(last - first) >> 2; n != 1; n >>= 1) depth++;
+    for (int32_t n = (int32_t)(last - first) >> 2; n != 1; n >>= 1)
+        depth++;
     loop(first, last, depth * 2, 0, 0, 0, 0, 0);
     if (((int32_t)(last - first) >> 2) < 0x11) {
         tail(first, last, 0, 0, 0, 0, 0, 0);
@@ -59,7 +67,8 @@ void RIntroSortFinish(const RGuest70 *g, uint32_t first, uint32_t last, RCall8 c
     }
 }
 
-static void loc1(const RGuest70 *g, uint32_t scratch, RCall8 mainBundle, RCall8 localized, RCall8 release, uint32_t *outLoc)
+static void loc1(const RGuest70 *g, uint32_t scratch, RCall8 mainBundle, RCall8 localized, RCall8 release,
+                 uint32_t *outLoc)
 {
     uint32_t s = g->rd32(scratch);
     *outLoc = 0;
@@ -70,7 +79,9 @@ static void loc1(const RGuest70 *g, uint32_t scratch, RCall8 mainBundle, RCall8 
     }
 }
 
-void RLocalizeMenu(const RGuest70 *g, uint32_t menu, uint16_t item, uint8_t flag, uint32_t scratch, RCall8 count, RCall8 copy, RCall8 mainBundle, RCall8 localized, RCall8 release, RCall8 set, RCall8 copyTitle, RCall8 setTitle)
+void RLocalizeMenu(const RGuest70 *g, uint32_t menu, uint16_t item, uint8_t flag, uint32_t scratch, RCall8 count,
+                   RCall8 copy, RCall8 mainBundle, RCall8 localized, RCall8 release, RCall8 set, RCall8 copyTitle,
+                   RCall8 setTitle)
 {
     uint16_t last = item;
     uint32_t loc;

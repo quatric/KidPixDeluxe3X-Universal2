@@ -1,15 +1,32 @@
 #include "RLeaf66.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static int16_t rd16(const uint8_t *o, size_t off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void wr16(uint8_t *o, size_t off, int16_t v) { memcpy(o + off, &v, 2); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static int16_t rd16(const uint8_t *o, size_t off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void wr16(uint8_t *o, size_t off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
 
 int RSetIdChecked(uint8_t *obj, int16_t id, uint32_t item, int16_t (*test)(uint32_t, int16_t))
 {
     int16_t r;
-    if (item == 0 || rd16(obj, 0x5a) == id) r = 0;
+    if (item == 0 || rd16(obj, 0x5a) == id)
+        r = 0;
     else {
         r = test(item, id);
         if (r != 0) id = 0;
@@ -18,7 +35,8 @@ int RSetIdChecked(uint8_t *obj, int16_t id, uint32_t item, int16_t (*test)(uint3
     return r;
 }
 
-void RSwapOwner(uint8_t *obj, uint32_t owner, void (*detach)(uint32_t, uint8_t *), void (*attach)(uint32_t, uint8_t *, int))
+void RSwapOwner(uint8_t *obj, uint32_t owner, void (*detach)(uint32_t, uint8_t *),
+                void (*attach)(uint32_t, uint8_t *, int))
 {
     uint32_t old = rd32(obj, 0x1b0);
     if (old) detach(old, obj);
@@ -36,7 +54,8 @@ int RStripExtUnless(char *s, int (*test)(const char *))
 
 int RAnyActive(const uint8_t *obj, int16_t (*probe)(const uint8_t *))
 {
-    if (probe(obj + 4) == 0 && probe(obj + 0xe4) == 0 && rd16(obj, 0x36) == 0 && rd16(obj, 0x4e) == 0 && rd16(obj, 0x66) == 0)
+    if (probe(obj + 4) == 0 && probe(obj + 0xe4) == 0 && rd16(obj, 0x36) == 0 && rd16(obj, 0x4e) == 0 &&
+        rd16(obj, 0x66) == 0)
         return rd16(obj, 0x7e) != 0;
     return 1;
 }

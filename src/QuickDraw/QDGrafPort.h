@@ -7,11 +7,11 @@
 
 typedef struct {
     QDPixMap *pixMap;
-    QDRegion *clip;          // NULL means everything
+    QDRegion *clip; // NULL means everything
     uint32_t foreColor, backColor;
     QDPoint penLoc;
-    int16_t penH, penV;      // pen width and height
-    int penMode;             // QDSrcCopy, QDSrcXor ... (the pen colour is the "source")
+    int16_t penH, penV; // pen width and height
+    int penMode;        // QDSrcCopy, QDSrcXor ... (the pen colour is the "source")
 } QDGrafPort;
 
 void QDOpenPort(QDGrafPort *port, QDPixMap *pm);

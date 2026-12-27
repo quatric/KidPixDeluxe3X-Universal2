@@ -1,14 +1,26 @@
 #include "RLeaf68.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static void wr16(uint8_t *o, size_t off, int16_t v) { memcpy(o + off, &v, 2); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static void wr16(uint8_t *o, size_t off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
 
 int32_t RDequeDistance(const uint32_t a[4], const uint32_t b[4])
 {
     int32_t nodes = ((int32_t)(a[3] - b[3])) >> 2;
-    return (int32_t)((uint32_t)nodes * 0x20u) - 0x20 + (((int32_t)(b[2] - b[0])) >> 4) + (((int32_t)(a[0] - a[1])) >> 4);
+    return (int32_t)((uint32_t)nodes * 0x20u) - 0x20 + (((int32_t)(b[2] - b[0])) >> 4) +
+           (((int32_t)(a[0] - a[1])) >> 4);
 }
 
 int RStepCounter(uint8_t *obj, uint32_t (*rd)(uint32_t))
@@ -30,7 +42,8 @@ void RCallStoreShort(uint8_t *obj, uint32_t item, int16_t v, void (*call)(uint8_
     wr16(obj, 0xc, v);
 }
 
-int RCallThenNotifyOnDiff(uint8_t *obj, const int32_t *a, const int32_t *b, int (*call)(void), void (*notify)(uint8_t *, int, int, int))
+int RCallThenNotifyOnDiff(uint8_t *obj, const int32_t *a, const int32_t *b, int (*call)(void),
+                          void (*notify)(uint8_t *, int, int, int))
 {
     int r = call();
     if (r == 0 && obj[0xf9] != 0 && *a != *b) notify(obj, 3, 0, 0);
@@ -58,7 +71,8 @@ int RDoubleGate(const uint8_t *obj, double t, char (*a)(void), char (*b)(void))
     return 1;
 }
 
-void RInitPairThenCopy(uint8_t *obj, const uint8_t *item, void (*first)(uint8_t *, const uint8_t *, int), void (*second)(uint8_t *, const uint8_t *, int))
+void RInitPairThenCopy(uint8_t *obj, const uint8_t *item, void (*first)(uint8_t *, const uint8_t *, int),
+                       void (*second)(uint8_t *, const uint8_t *, int))
 {
     first(obj + 4, item, 0);
     second(obj + 4, item, 0);

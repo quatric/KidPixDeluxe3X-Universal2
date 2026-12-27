@@ -1,9 +1,18 @@
 #include "RLeaf122.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t ld(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
 
-static void scale1(const RGuest70 *g, uint32_t at, float s) { g->wr8(at, (uint8_t)(int8_t)(int)((float)(int)(int8_t)rb(g, at) * s)); }
+static void scale1(const RGuest70 *g, uint32_t at, float s)
+{
+    g->wr8(at, (uint8_t)(int8_t)(int)((float)(int)(int8_t)rb(g, at) * s));
+}
 
 void RScaleBytes(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, RFloat2_117 scale)
 {
@@ -26,7 +35,8 @@ void RScaleBytes(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, RFloat2_
     }
 }
 
-uint32_t RPutRecordsC(const RGuest70 *g, uint32_t p, uint32_t rec, int32_t n, uint32_t scratch, RCall8 put, RCall8 put8, RCall8 put1ce)
+uint32_t RPutRecordsC(const RGuest70 *g, uint32_t p, uint32_t rec, int32_t n, uint32_t scratch, RCall8 put, RCall8 put8,
+                      RCall8 put1ce)
 {
     if (rec == 0) return put8(p, 8, 0, 0, 0, 0, 0, 0);
     uint32_t units;
@@ -66,5 +76,6 @@ void RMultAffine(float a, float b, float c, float d, float e, float f, RMultMatr
 
 void RMultAffineFixed(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, RMultMatrix122 m)
 {
-    mult(a * 1.52587890625e-05, b * 1.52587890625e-05, c * 1.52587890625e-05, d * 1.52587890625e-05, (double)e, (double)f, m);
+    mult(a * 1.52587890625e-05, b * 1.52587890625e-05, c * 1.52587890625e-05, d * 1.52587890625e-05, (double)e,
+         (double)f, m);
 }

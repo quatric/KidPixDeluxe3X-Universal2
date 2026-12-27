@@ -25,8 +25,7 @@ void RRemoveWordClear(uint32_t *b, uint32_t *e, uint32_t v, uint32_t *current, v
     for (; b != e; b++) {
         if (*b == v) {
             erase(b);
-            if (current != NULL && v == *current)
-                *current = 0;
+            if (current != NULL && v == *current) *current = 0;
             return;
         }
     }
@@ -50,11 +49,9 @@ int RSetEntry3(int16_t *const *items, uint32_t count, int16_t id, int16_t a, int
     for (uint32_t i = 0; i != count; i++) {
         int16_t *e = items[i];
         if (e[0] == id) {
-            if (a == 0)
-                a = e[1];
+            if (a == 0) a = e[1];
             e[1] = a;
-            if (b == 0)
-                b = e[2];
+            if (b == 0) b = e[2];
             e[2] = b;
             *dirty = 1;
             return 0;
@@ -63,7 +60,8 @@ int RSetEntry3(int16_t *const *items, uint32_t count, int16_t id, int16_t a, int
     return -1;
 }
 
-uint32_t *RPartitionWords(uint32_t *first, uint32_t *last, uint32_t pivot, char (*less)(const uint32_t *a, const uint32_t *b))
+uint32_t *RPartitionWords(uint32_t *first, uint32_t *last, uint32_t pivot,
+                          char (*less)(const uint32_t *a, const uint32_t *b))
 {
     for (;;) {
         uint32_t *p;
@@ -74,8 +72,7 @@ uint32_t *RPartitionWords(uint32_t *first, uint32_t *last, uint32_t pivot, char 
         do {
             last--;
         } while (less(&pivot, last) != 0);
-        if (last <= p)
-            return p;
+        if (last <= p) return p;
         uint32_t t = *p;
         *p = *last;
         *last = t;
@@ -87,26 +84,22 @@ void RSilenceFill(RBufDesc *d, uint32_t count, uint32_t flags)
 {
     uint8_t v = (flags & 5) == 0 ? 0x80 : 0;
     for (uint32_t i = 0; i < count; i++)
-        if (d[i].data != NULL && d[i].bytes != 0)
-            memset(d[i].data, v, d[i].bytes);
+        if (d[i].data != NULL && d[i].bytes != 0) memset(d[i].data, v, d[i].bytes);
 }
 
 void RSilenceFillScaled(RBufDesc *d, uint32_t count, uint32_t flags, uint32_t frames, uint32_t frameSize)
 {
     uint8_t v = (flags & 5) == 0 ? 0x80 : 0;
     uint32_t n = frames * frameSize;
-    if (frames == 0)
-        return;
+    if (frames == 0) return;
     for (uint32_t i = 0; i < count; i++)
-        if (n != 0 && d[i].data != NULL)
-            memset(d[i].data, v, n);
+        if (n != 0 && d[i].data != NULL) memset(d[i].data, v, n);
 }
 
 char *RToLowerInPlace(char *s)
 {
     for (char *p = s; *p != '\0'; p++)
-        if (*p >= 'A' && *p <= 'Z')
-            *p = (char)(*p + 32);
+        if (*p >= 'A' && *p <= 'Z') *p = (char)(*p + 32);
     return s;
 }
 
@@ -130,7 +123,8 @@ int RChainDepth36(const uint8_t *table, uint32_t idx)
     return n;
 }
 
-uint8_t *RCopyBackward24(const uint8_t *first, const uint8_t *last, uint8_t *destEnd, void (*copy)(uint8_t *dst, const uint8_t *src))
+uint8_t *RCopyBackward24(const uint8_t *first, const uint8_t *last, uint8_t *destEnd,
+                         void (*copy)(uint8_t *dst, const uint8_t *src))
 {
     for (long n = (long)((last - first) / 0x18); n > 0; n--) {
         last -= 0x18;
@@ -144,8 +138,7 @@ uint8_t *RAllocThenCopy(uint8_t *block, const uint8_t *b, const uint8_t *e, size
 {
     uint8_t *p = block;
     for (; b != e; b += stride) {
-        if (p != NULL)
-            memcpy(p, b, stride);
+        if (p != NULL) memcpy(p, b, stride);
         p += stride;
     }
     return block;

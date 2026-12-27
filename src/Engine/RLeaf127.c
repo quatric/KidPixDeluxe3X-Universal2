@@ -1,8 +1,12 @@
 #include "RLeaf127.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-uint32_t RLookupChunk(const RGuest70 *g, uint32_t self, uint32_t typeId, uint32_t identifier, uint32_t keyClass, RAssertFail127 assertFail, RMsg113 msg)
+uint32_t RLookupChunk(const RGuest70 *g, uint32_t self, uint32_t typeId, uint32_t identifier, uint32_t keyClass,
+                      RAssertFail127 assertFail, RMsg113 msg)
 {
     if (identifier == 0) assertFail(self, 0xf0);
     uint32_t key = msg(msg(keyClass, "alloc", 0, 0), "initWithType:identifier:", typeId, identifier);
@@ -11,14 +15,16 @@ uint32_t RLookupChunk(const RGuest70 *g, uint32_t self, uint32_t typeId, uint32_
     return 0;
 }
 
-uint32_t REnumerateReadingChunk(const RGuest70 *g, uint32_t self, uint32_t enumerate, RAssertFail127 assertFail, RMsg113 msg)
+uint32_t REnumerateReadingChunk(const RGuest70 *g, uint32_t self, uint32_t enumerate, RAssertFail127 assertFail,
+                                RMsg113 msg)
 {
     if (rb(g, self + 8) == 0) assertFail(self, 0x88);
     if (enumerate == 0) return 0;
     return msg(msg(self, "class", 0, 0), "enumerateChunksAtURL:processor:", g->rd32(self + 4), enumerate);
 }
 
-uint32_t RInitDirectoryReading(const RGuest70 *g, uint32_t self, uint32_t url, RCall8 superInit, RCall8 release, RMsg113 msg)
+uint32_t RInitDirectoryReading(const RGuest70 *g, uint32_t self, uint32_t url, RCall8 superInit, RCall8 release,
+                               RMsg113 msg)
 {
     uint32_t obj = superInit(self, 0, 0, 0, 0, 0, 0, 0);
     if (obj == 0) return 0;
@@ -31,7 +37,8 @@ uint32_t RInitDirectoryReading(const RGuest70 *g, uint32_t self, uint32_t url, R
     return 0;
 }
 
-uint32_t RInitDirectoryWriting(const RGuest70 *g, uint32_t self, uint32_t url, uint32_t managerClass, RCall8 superInit, RCall8 release, RCall8 makeDir, RMsg113 msg)
+uint32_t RInitDirectoryWriting(const RGuest70 *g, uint32_t self, uint32_t url, uint32_t managerClass, RCall8 superInit,
+                               RCall8 release, RCall8 makeDir, RMsg113 msg)
 {
     uint32_t obj = superInit(self, 0, 0, 0, 0, 0, 0, 0);
     if (obj == 0) return 0;
@@ -48,7 +55,8 @@ uint32_t RInitDirectoryWriting(const RGuest70 *g, uint32_t self, uint32_t url, u
     return 0;
 }
 
-uint32_t RInitSubParser(const RGuest70 *g, uint32_t self, uint32_t root, uint32_t name, uint32_t resource, uint32_t builder, uint32_t arrayClass, RAssertFail127 assertFail, RCall8 release, RMsg113 msg)
+uint32_t RInitSubParser(const RGuest70 *g, uint32_t self, uint32_t root, uint32_t name, uint32_t resource,
+                        uint32_t builder, uint32_t arrayClass, RAssertFail127 assertFail, RCall8 release, RMsg113 msg)
 {
     if (name == 0) assertFail(self, 0x2b);
     uint32_t obj = msg(self, "init", 0, 0);
@@ -65,7 +73,9 @@ uint32_t RInitSubParser(const RGuest70 *g, uint32_t self, uint32_t root, uint32_
     return obj;
 }
 
-void RSubParserEnded(const RGuest70 *g, uint32_t self, uint32_t serializer, uint32_t xmlParser, uint32_t name, uint32_t name1, uint32_t name2, uint32_t dictClass, RAssertFail127 assertFail, RIndirect116 builderFn, RMsg113 msg, RMsg3_127 msg3)
+void RSubParserEnded(const RGuest70 *g, uint32_t self, uint32_t serializer, uint32_t xmlParser, uint32_t name,
+                     uint32_t name1, uint32_t name2, uint32_t dictClass, RAssertFail127 assertFail,
+                     RIndirect116 builderFn, RMsg113 msg, RMsg3_127 msg3)
 {
     if (msg(self, "subParserDelegate", 0, 0) != serializer) assertFail(self, 0x18b);
     msg(self, "removeFromElementNameStack:", name, 0);

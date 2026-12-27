@@ -2,22 +2,33 @@
 
 void QDSetRect(QDRect *r, int16_t left, int16_t top, int16_t right, int16_t bottom)
 {
-    r->left = left; r->top = top; r->right = right; r->bottom = bottom;
+    r->left = left;
+    r->top = top;
+    r->right = right;
+    r->bottom = bottom;
 }
 
 void QDOffsetRect(QDRect *r, int16_t dh, int16_t dv)
 {
-    r->left += dh; r->right += dh; r->top += dv; r->bottom += dv;
+    r->left += dh;
+    r->right += dh;
+    r->top += dv;
+    r->bottom += dv;
 }
 
 void QDInsetRect(QDRect *r, int16_t dh, int16_t dv)
 {
-    r->left += dh; r->right -= dh; r->top += dv; r->bottom -= dv;
-    if (QDEmptyRect(r))
-        r->left = r->top = r->right = r->bottom = 0;
+    r->left += dh;
+    r->right -= dh;
+    r->top += dv;
+    r->bottom -= dv;
+    if (QDEmptyRect(r)) r->left = r->top = r->right = r->bottom = 0;
 }
 
-bool QDEmptyRect(const QDRect *r) { return r->bottom <= r->top || r->right <= r->left; }
+bool QDEmptyRect(const QDRect *r)
+{
+    return r->bottom <= r->top || r->right <= r->left;
+}
 
 bool QDEqualRect(const QDRect *a, const QDRect *b)
 {
@@ -50,10 +61,23 @@ bool QDPtInRect(QDPoint p, const QDRect *r)
 
 void QDPt2Rect(QDPoint a, QDPoint b, QDRect *out)
 {
-    out->left = a.h < b.h ? a.h : b.h; out->right = a.h < b.h ? b.h : a.h;
-    out->top = a.v < b.v ? a.v : b.v;  out->bottom = a.v < b.v ? b.v : a.v;
+    out->left = a.h < b.h ? a.h : b.h;
+    out->right = a.h < b.h ? b.h : a.h;
+    out->top = a.v < b.v ? a.v : b.v;
+    out->bottom = a.v < b.v ? b.v : a.v;
 }
 
-void QDAddPt(QDPoint src, QDPoint *dst) { dst->h += src.h; dst->v += src.v; }
-void QDSubPt(QDPoint src, QDPoint *dst) { dst->h -= src.h; dst->v -= src.v; }
-bool QDEqualPt(QDPoint a, QDPoint b) { return a.h == b.h && a.v == b.v; }
+void QDAddPt(QDPoint src, QDPoint *dst)
+{
+    dst->h += src.h;
+    dst->v += src.v;
+}
+void QDSubPt(QDPoint src, QDPoint *dst)
+{
+    dst->h -= src.h;
+    dst->v -= src.v;
+}
+bool QDEqualPt(QDPoint a, QDPoint b)
+{
+    return a.h == b.h && a.v == b.v;
+}

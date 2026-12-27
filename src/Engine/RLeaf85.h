@@ -5,7 +5,10 @@
 #include "RLeaf75.h"
 #include "RLeaf78.h"
 
-/* Eighty-fifth batch: slot forwarders, field setters and the vptr-storing constructors of the 0x200000 classes. Callees are RCall8, virtual calls RVcall75 (slot = byte offset). "vt" is the guest address of the imported vtable symbol; the constructors store vt + 8. "argaddr" is the guest address of the incoming stack argument the decompile passes by address. */
+/* Eighty-fifth batch: slot forwarders, field setters and the vptr-storing constructors of the 0x200000 classes. Callees
+ * are RCall8, virtual calls RVcall75 (slot = byte offset). "vt" is the guest address of the imported vtable symbol; the
+ * constructors store vt + 8. "argaddr" is the guest address of the incoming stack argument the decompile passes by
+ * address. */
 
 /* FUN_00120974 (flag 0) / FUN_00133120 (flag 1): slot 0x50(obj, obj + 0x20, argaddr, b, flag). */
 void RSlot50Fwd(uint32_t obj, uint32_t argaddr, uint32_t b, uint32_t flag, RVcall75 vc);
@@ -57,6 +60,7 @@ void RBaseSaveWordThen(const RGuest70 *g, uint32_t obj, uint32_t global, RCall8 
 void RSetTwoBytesThen(const RGuest70 *g, uint32_t obj, uint8_t b, RCall8 a);
 /* FUN_0007042e: when word +0x54 is set: f(it, argaddr, 4, 0, obj + 0x58). */
 void RCallWithArgAddr(const RGuest70 *g, uint32_t obj, uint32_t argaddr, RCall8 f);
-/* FUN_000665a0: the two longs at the global as four shorts; the first two are decreased and the last two increased by one, repacked into a quadword. */
+/* FUN_000665a0: the two longs at the global as four shorts; the first two are decreased and the last two increased by
+ * one, repacked into a quadword. */
 uint64_t RInflatedRect(const RGuest70 *g, uint32_t global);
 #endif

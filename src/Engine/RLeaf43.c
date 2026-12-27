@@ -1,16 +1,26 @@
 #include "RLeaf43.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static void wr16(uint8_t *o, size_t off, uint16_t v) { memcpy(o + off, &v, 2); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static void wr16(uint8_t *o, size_t off, uint16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
 
 int RCallIfShort84(const uint8_t *obj, void (*call)(void))
 {
     uint16_t s;
     memcpy(&s, obj + 0x84, 2);
-    if (s != 0)
-        call();
+    if (s != 0) call();
     return 0;
 }
 
@@ -19,9 +29,15 @@ int RShortResult4(int16_t (*fn)(int a, int b, int c, int d), int a, int b, int c
     return (int)fn(a, b, c, d);
 }
 
-void RSetU16At94(uint8_t *obj, uint32_t v) { wr16(obj, 0x94, (uint16_t)v); }
+void RSetU16At94(uint8_t *obj, uint32_t v)
+{
+    wr16(obj, 0x94, (uint16_t)v);
+}
 
-void RCallWithSeven(void (*call)(int v)) { call(7); }
+void RCallWithSeven(void (*call)(int v))
+{
+    call(7);
+}
 
 void RFillTwoWords(uint32_t *out, uint32_t (*first)(void), uint32_t (*second)(void))
 {
@@ -44,10 +60,8 @@ void RSetRectIfNonEmpty(uint8_t *obj, const int16_t *rect, void (*apply)(uint32_
 
 void RResetPaneState(uint8_t *obj, void (*release)(uint8_t *obj, uint32_t h))
 {
-    if (rd32(obj, 0xe0) != 0)
-        release(obj, rd32(obj, 0xe0));
-    if (rd32(obj, 0xe8) != 0)
-        release(obj, rd32(obj, 0xe8));
+    if (rd32(obj, 0xe0) != 0) release(obj, rd32(obj, 0xe0));
+    if (rd32(obj, 0xe8) != 0) release(obj, rd32(obj, 0xe8));
     wr32(obj, 0xdc, 0);
     wr32(obj, 0xe0, 0);
     wr32(obj, 0xe8, 0);
@@ -111,11 +125,11 @@ void RReleaseWord11c(uint8_t *obj, uint32_t (*get)(uint32_t h), void (*first)(ui
 void RNotifyOwnerCc(const uint8_t *self, void (*notify)(uint32_t owner))
 {
     uint32_t o = rd32(self, 0xcc);
-    if (o != 0)
-        notify(o);
+    if (o != 0) notify(o);
 }
 
-const uint8_t *RLowerBound24(const uint8_t *b, const uint8_t *e, uint32_t key, char (*less)(uint32_t item, uint32_t key))
+const uint8_t *RLowerBound24(const uint8_t *b, const uint8_t *e, uint32_t key,
+                             char (*less)(uint32_t item, uint32_t key))
 {
     ptrdiff_t n = (e - b) / 0x18;
     while (n > 0) {
@@ -143,7 +157,6 @@ uint32_t RStride24WordAt(const uint8_t *b, const uint8_t *e, uint32_t idx, void 
 {
     sync();
     uint32_t n = (uint32_t)((e - b) / 0x18);
-    if (idx < n)
-        return rd32(b + (size_t)idx * 0x18, 0);
+    if (idx < n) return rd32(b + (size_t)idx * 0x18, 0);
     return 0;
 }

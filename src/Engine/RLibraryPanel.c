@@ -2,12 +2,16 @@
 #include <string.h>
 #include "RLibraryPanel.h"
 
-static int categoryOfCurrentTab(const RLibraryPanel *p) { return p->categoryOfTab[p->list->tab]; }
+static int categoryOfCurrentTab(const RLibraryPanel *p)
+{
+    return p->categoryOfTab[p->list->tab];
+}
 
 int RLibraryPanelRowCount(const RLibraryPanel *p)
 {
     int n = 0;
-    for (int i = 0; i < p->list->count; i++) n += p->list->items[i].category == categoryOfCurrentTab(p);
+    for (int i = 0; i < p->list->count; i++)
+        n += p->list->items[i].category == categoryOfCurrentTab(p);
     return n;
 }
 
@@ -30,22 +34,28 @@ static int rowOfItem(const RLibraryPanel *p, int item)
     return -1;
 }
 
-int RLibraryPanelFirstRow(const RLibraryPanel *p) { return (int)QDGetControlValue(p->scroll); }
+int RLibraryPanelFirstRow(const RLibraryPanel *p)
+{
+    return (int)QDGetControlValue(p->scroll);
+}
 
 static void scrollIntoView(RLibraryPanel *p)
 {
     int row = rowOfItem(p, p->list->selection[p->list->tab]);
     if (row < 0) return;
     int first = RLibraryPanelFirstRow(p);
-    if (row < first) QDSetControlValue(p->scroll, row);
-    else if (row >= first + p->visibleRows) QDSetControlValue(p->scroll, row - p->visibleRows + 1);
+    if (row < first)
+        QDSetControlValue(p->scroll, row);
+    else if (row >= first + p->visibleRows)
+        QDSetControlValue(p->scroll, row - p->visibleRows + 1);
 }
 
 void RLibraryPanelRefresh(RLibraryPanel *p)
 {
     int rows = RLibraryPanelRowCount(p), max = rows > p->visibleRows ? rows - p->visibleRows : 0;
     QDSetControlRange(p->scroll, 0, max);
-    for (int t = 0; t < p->tabCount; t++) QDSetControlValue(p->tabs[t], p->list->tab == t);
+    for (int t = 0; t < p->tabCount; t++)
+        QDSetControlValue(p->tabs[t], p->list->tab == t);
     // a tab whose remembered selection belongs to the other category (nothing chosen yet) starts at its first item
     if (rowOfItem(p, p->list->selection[p->list->tab]) < 0) {
         int first = RLibraryPanelItemAtRow(p, 0);
@@ -61,26 +71,29 @@ int RLibraryPanelTabRows(int tabCount)
 
 void RLibraryPanelTabRect(int tabCount, int width, int tab, QDRect *r)
 {
-    int rows = RLibraryPanelTabRows(tabCount), perRow = (tabCount + rows - 1) / rows, row = tab / perRow, col = tab % perRow;
+    int rows = RLibraryPanelTabRows(tabCount), perRow = (tabCount + rows - 1) / rows, row = tab / perRow,
+        col = tab % perRow;
     int inRow = row == rows - 1 ? tabCount - row * perRow : perRow;
-    QDSetRect(r, (int16_t)(col * width / inRow), (int16_t)(row * RLibraryPanelTabHeight), (int16_t)((col + 1) * width / inRow), (int16_t)((row + 1) * RLibraryPanelTabHeight));
+    QDSetRect(r, (int16_t)(col * width / inRow), (int16_t)(row * RLibraryPanelTabHeight),
+              (int16_t)((col + 1) * width / inRow), (int16_t)((row + 1) * RLibraryPanelTabHeight));
 }
 
-RLibraryPanel *RLibraryPanelNew(RLibraryList *list, const QDRect *content, const char *title, const int categoryOfTab[2],
-                                void (*onChoose)(void *, int), void *user)
+RLibraryPanel *RLibraryPanelNew(RLibraryList *list, const QDRect *content, const char *title,
+                                const int categoryOfTab[2], void (*onChoose)(void *, int), void *user)
 {
     return RLibraryPanelNewTabs(list, content, title, categoryOfTab, 2, onChoose, user);
 }
 
-RLibraryPanel *RLibraryPanelNewTabs(RLibraryList *list, const QDRect *content, const char *title, const int *categoryOfTab, int tabCount,
-                                    void (*onChoose)(void *, int), void *user)
+RLibraryPanel *RLibraryPanelNewTabs(RLibraryList *list, const QDRect *content, const char *title,
+                                    const int *categoryOfTab, int tabCount, void (*onChoose)(void *, int), void *user)
 {
     if (tabCount < 2) tabCount = 2;
     if (tabCount > RLIB_MAX_TABS) tabCount = RLIB_MAX_TABS;
     RLibraryPanel *p = calloc(1, sizeof *p);
     p->list = list;
     p->tabCount = tabCount;
-    for (int t = 0; t < tabCount; t++) p->categoryOfTab[t] = categoryOfTab[t];
+    for (int t = 0; t < tabCount; t++)
+        p->categoryOfTab[t] = categoryOfTab[t];
     p->onChoose = onChoose;
     p->user = user;
     p->lastRow = -1;
@@ -120,7 +133,8 @@ static void press(RLibraryPanel *p, QDPoint local, uint32_t when)
     QDControl *c = NULL;
     int part = QDFindControl(p->controls, local, &c);
     int tab = -1;
-    for (int t = 0; t < p->tabCount; t++) if (c == p->tabs[t]) tab = t;
+    for (int t = 0; t < p->tabCount; t++)
+        if (c == p->tabs[t]) tab = t;
     if (tab >= 0) {
         QDClickControl(p->controls, c, QDInCheckBox, 0);
         RLibraryListSelectTab(p->list, tab);
@@ -133,7 +147,9 @@ static void press(RLibraryPanel *p, QDPoint local, uint32_t when)
         return;
     }
     int row = (local.v - p->topOffset) / RLibraryPanelRowHeight;
-    if (local.v < p->topOffset || local.h >= p->contentWidth - p->handleWidth - RLibraryPanelScrollWidth || row >= p->visibleRows) return;
+    if (local.v < p->topOffset || local.h >= p->contentWidth - p->handleWidth - RLibraryPanelScrollWidth ||
+        row >= p->visibleRows)
+        return;
     int item = RLibraryPanelItemAtRow(p, RLibraryPanelFirstRow(p) + row);
     if (item < 0) return;
     RLibraryListSelect(p->list, item);
@@ -160,11 +176,15 @@ bool RLibraryPanelHandleEvent(RLibraryPanel *p, const QDEventRecord *e)
     if (e->what == QDKeyDown || e->what == QDAutoKey) {
         if (QDFrontWindow() != p->window) return false;
         int c = e->message & 0xff;
-        if (c == 13 || c == 3) { choose(p, p->list->selection[p->list->tab]); return true; }
+        if (c == 13 || c == 3) {
+            choose(p, p->list->selection[p->list->tab]);
+            return true;
+        }
         if (c == 30 || c == 31) {
             int before = p->list->selection[p->list->tab];
             int after = RLibraryListStep(p->list, c == 31 ? 1 : -1);
-            if (p->list->items[after].category != categoryOfCurrentTab(p)) p->list->selection[p->list->tab] = after = before;   // never into the other tab's items
+            if (p->list->items[after].category != categoryOfCurrentTab(p))
+                p->list->selection[p->list->tab] = after = before; // never into the other tab's items
             scrollIntoView(p);
             return true;
         }
@@ -186,11 +206,14 @@ void RLibraryPanelUseHandles(RLibraryPanel *p, int width, int height, int step)
     p->skipTabs = 1;
     p->visibleRows = p->contentHeight / RLibraryPanelRowHeight;
     QDRect r;
-    QDSetRect(&r, (int16_t)(p->contentWidth - width), (int16_t)(RLibraryPanelRowHeight * 0), (int16_t)p->contentWidth, (int16_t)height);
+    QDSetRect(&r, (int16_t)(p->contentWidth - width), (int16_t)(RLibraryPanelRowHeight * 0), (int16_t)p->contentWidth,
+              (int16_t)height);
     QDSetControlBounds(p->tabs[0], &r);
-    QDSetRect(&r, (int16_t)(p->contentWidth - width), (int16_t)step, (int16_t)p->contentWidth, (int16_t)(step + height));
+    QDSetRect(&r, (int16_t)(p->contentWidth - width), (int16_t)step, (int16_t)p->contentWidth,
+              (int16_t)(step + height));
     QDSetControlBounds(p->tabs[1], &r);
-    QDSetRect(&r, (int16_t)(p->contentWidth - width - RLibraryPanelScrollWidth), 0, (int16_t)(p->contentWidth - width), (int16_t)p->contentHeight);
+    QDSetRect(&r, (int16_t)(p->contentWidth - width - RLibraryPanelScrollWidth), 0, (int16_t)(p->contentWidth - width),
+              (int16_t)p->contentHeight);
     QDSetControlBounds(p->scroll, &r);
     RLibraryPanelRefresh(p);
 }

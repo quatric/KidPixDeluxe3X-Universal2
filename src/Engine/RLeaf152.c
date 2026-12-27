@@ -1,6 +1,8 @@
 #include "RLeaf152.h"
 
-uint32_t RInvokeWithParam(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t targetOff, uint32_t vt1, uint32_t vt2, uint32_t gAddr, uint32_t scratch, RCall8 alloc, RCall8 reg, RVcall75 vcall, RCall8 cleanup)
+uint32_t RInvokeWithParam(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t targetOff, uint32_t vt1,
+                          uint32_t vt2, uint32_t gAddr, uint32_t scratch, RCall8 alloc, RCall8 reg, RVcall75 vcall,
+                          RCall8 cleanup)
 {
     g->wr32(scratch, 0);
     g->wr32(scratch + 4, 0);

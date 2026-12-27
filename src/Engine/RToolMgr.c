@@ -4,62 +4,68 @@
 void RToolMgr_HandleMessage(RToolMgr *m, const RMessage *msg)
 {
     switch (msg->code) {
-        case kMsgChange: {
-            const int32_t *s = msg->data;
-            for (int i = 0; i < 5; i++) m->settings[i] = s[i];
-            return;
+    case kMsgChange: {
+        const int32_t *s = msg->data;
+        for (int i = 0; i < 5; i++)
+            m->settings[i] = s[i];
+        return;
+    }
+    case kMsgBorn:
+        m->releaseTool(m);
+        m->tool = (RTool *)msg->data;
+        return;
+    case kMsgKild:
+        m->releaseTool(m);
+        return;
+    case kMsgAccount:
+    case kMsgActivate:
+        if (!m->active) {
+            m->active = 1;
+            if (m->pageActive) *m->pageActive = 1;
         }
-        case kMsgBorn:
-            m->releaseTool(m);
-            m->tool = (RTool *)msg->data;
-            return;
-        case kMsgKild:
-            m->releaseTool(m);
-            return;
-        case kMsgAccount:
-        case kMsgActivate:
-            if (!m->active) {
-                m->active = 1;
-                if (m->pageActive) *m->pageActive = 1;
-            }
-            return;
-        case kMsgToolClick:
-            if (m->tool) m->tool->click(m->tool, msg);
-            return;
-        case kMsgToolUnclick:
-            if (m->tool) m->tool->unclick(m->tool, msg);
-            return;
-        case kMsgToolFirst: {
-            // The handler asks the tool for its rect, invalidates it, then asks again and refreshes: the
-            // original calls through the tool without a null check here.
-            const int32_t *r = m->tool->rect(m->tool);
-            m->invalidate(m, 0, r, 0, 0);
-            m->refresh(m, 0, m->tool->rect(m->tool));
-            return;
+        return;
+    case kMsgToolClick:
+        if (m->tool) m->tool->click(m->tool, msg);
+        return;
+    case kMsgToolUnclick:
+        if (m->tool) m->tool->unclick(m->tool, msg);
+        return;
+    case kMsgToolFirst: {
+        // The handler asks the tool for its rect, invalidates it, then asks again and refreshes: the
+        // original calls through the tool without a null check here.
+        const int32_t *r = m->tool->rect(m->tool);
+        m->invalidate(m, 0, r, 0, 0);
+        m->refresh(m, 0, m->tool->rect(m->tool));
+        return;
+    }
+    case kMsgDeactivate:
+    case kMsgDeactivate2:
+        if (m->active) {
+            if (m->hasStroke) m->refresh(m, 0, NULL); // the page's own rect in the original (FUN_0000f212)
+            m->active = 0;
+            if (m->pageActive) *m->pageActive = 0;
         }
-        case kMsgDeactivate:
-        case kMsgDeactivate2:
-            if (m->active) {
-                if (m->hasStroke)
-                    m->refresh(m, 0, NULL);   // the page's own rect in the original (FUN_0000f212)
-                m->active = 0;
-                if (m->pageActive) *m->pageActive = 0;
-            }
-            return;
-        default:
-            return;
+        return;
+    default:
+        return;
     }
 }
 
-static int16_t px(int32_t point) { return (int16_t)point; }
-static int16_t py(int32_t point) { return (int16_t)((uint32_t)point >> 16); }
+static int16_t px(int32_t point)
+{
+    return (int16_t)point;
+}
+static int16_t py(int32_t point)
+{
+    return (int16_t)((uint32_t)point >> 16);
+}
 
 int RToolMgr_MouseDown(RToolMgr *m, int32_t point, int modifier)
 {
     if (!m->active || !m->tool) return 0;
     RTool *t = m->tool;
     if (px(point) < m->area[0] || px(point) >= m->area[2] || py(point) < m->area[1] || py(point) >= m->area[3]) {
-        m->refresh(m, 0, NULL);          // the original passes the event to its own vtable +0x14
+        m->refresh(m, 0, NULL); // the original passes the event to its own vtable +0x14
     } else {
         if (!m->hasStroke) {
             // a fresh stroke: the tool is asked whether it wants one, and prepares it

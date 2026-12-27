@@ -14,15 +14,18 @@ uint8_t *RCopyRecords16(const uint8_t *first, const uint8_t *last, uint8_t *dst,
 {
     for (long n = (last - first) >> 4; n > 0; n--) {
         copy(dst, first);
-        first += 16; dst += 16;
+        first += 16;
+        dst += 16;
     }
     return dst;
 }
 
-uint8_t *RCopyRecords16Backward(const uint8_t *first, const uint8_t *last, uint8_t *dstEnd, void (*copy)(void *, const void *))
+uint8_t *RCopyRecords16Backward(const uint8_t *first, const uint8_t *last, uint8_t *dstEnd,
+                                void (*copy)(void *, const void *))
 {
     for (long n = (last - first) >> 4; n > 0; n--) {
-        last -= 16; dstEnd -= 16;
+        last -= 16;
+        dstEnd -= 16;
         copy(dstEnd, last);
     }
     return dstEnd;
@@ -43,22 +46,30 @@ uint32_t RWord4OfFound(const uint8_t *f)
 
 uint32_t RSwapWord28(uint8_t *r, uint32_t v)
 {
-    uint32_t old; memcpy(&old, r + 0x28, 4);
+    uint32_t old;
+    memcpy(&old, r + 0x28, 4);
     memcpy(r + 0x28, &v, 4);
     return old;
 }
 
-void RCopyIfSrc(void *dst, const void *src, void (*copy)(void *, const void *)) { if (src) copy(dst, src); }
+void RCopyIfSrc(void *dst, const void *src, void (*copy)(void *, const void *))
+{
+    if (src) copy(dst, src);
+}
 
 void RReplaceReleasing(uint8_t *o, void *nv, void (*release)(void *))
 {
-    void *old; memcpy(&old, o + 0x48, sizeof old);
+    void *old;
+    memcpy(&old, o + 0x48, sizeof old);
     if (old == nv) return;
     if (old) release(old);
     memcpy(o + 0x48, &nv, sizeof nv);
 }
 
-void RCallIfNonNull(uint8_t *owner, uintptr_t v, void (*fn)(uint8_t *, uintptr_t *)) { if (v) fn(owner + 0x10, &v); }
+void RCallIfNonNull(uint8_t *owner, uintptr_t v, void (*fn)(uint8_t *, uintptr_t *))
+{
+    if (v) fn(owner + 0x10, &v);
+}
 
 void RClearTwoThenInit(uint8_t *o, void (*init)(uint8_t *))
 {
@@ -96,9 +107,11 @@ int RSpecialKind(int kind, int flags, uint32_t *out, uint8_t *flag, int (*fallba
 void RResetChain(uint8_t *o, void (*base)(uint8_t *), void (*fn)(uint8_t *, uint8_t *))
 {
     base(o);
-    uint8_t *e; memcpy(&e, o + 0x18c, sizeof e);
+    uint8_t *e;
+    memcpy(&e, o + 0x18c, sizeof e);
     while (e) {
-        uint8_t *next; memcpy(&next, e + 4, sizeof next);
+        uint8_t *next;
+        memcpy(&next, e + 4, sizeof next);
         memset(e + 0x2c, 0, sizeof(void *));
         fn(o, e);
         e = next;

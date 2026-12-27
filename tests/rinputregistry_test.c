@@ -1,9 +1,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "../src/Engine/RInputRegistry.h"
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); exit(1); } } while (0)
-int main(void) {
-    RInputRegistry r; RInputRegistryInit(&r);
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            exit(1);                                                                                                   \
+        }                                                                                                              \
+    } while (0)
+int main(void)
+{
+    RInputRegistry r;
+    RInputRegistryInit(&r);
     int a, b, c;
     CHECK(RInputRegister(&r, &a) && RInputRegister(&r, &b) && RInputRegister(&r, &c));
     CHECK(!RInputRegister(&r, &b));

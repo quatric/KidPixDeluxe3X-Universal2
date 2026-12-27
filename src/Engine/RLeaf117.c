@@ -1,7 +1,10 @@
 #include "RLeaf117.h"
 #include <string.h>
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 void RForEachRun(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, int shift, RFloat2_117 scale, RRunOp117 op)
 {
@@ -30,7 +33,8 @@ void RApplyScaledLimit(const RGuest70 *g, uint32_t p, RCall8 reset, float (*valu
     apply(g->rd32(p + 0x1c), v < lim ? v : lim, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RRefreshScale(const RGuest70 *g, uint32_t p, uint32_t flags, uint32_t c, uint32_t d, uint32_t e, RVcall75 vcall, RFloat2_117 value, RSetFloat117 set, RCall8 run)
+uint32_t RRefreshScale(const RGuest70 *g, uint32_t p, uint32_t flags, uint32_t c, uint32_t d, uint32_t e,
+                       RVcall75 vcall, RFloat2_117 value, RSetFloat117 set, RCall8 run)
 {
     uint32_t o = g->rd32(p + 0x128);
     if ((rb(g, flags) & 0x10) != 0 || o == 0) return 0;
@@ -80,7 +84,10 @@ void RPushScaledEntry(const RGuest70 *g, uint32_t p, double scale, uint32_t scra
 void RTessEdge(const RGuest70 *g, int32_t kind, uint32_t v, uint32_t q, RCall8 begin, RTessVertex117 vertex, RCall8 end)
 {
     uint32_t ctx = g->rd32(g->rd32(q) + 0x2c);
-    if (kind == 4) begin(ctx, 0, 0, 0, 0, 0, 0, 0);
-    else if (kind == 1 || kind == 2) vertex(ctx, (double)(int32_t)g->rd32(v), (double)(int32_t)g->rd32(v + 4), 0.0, v);
-    else if (kind == 5) end(ctx, 0, 0, 0, 0, 0, 0, 0);
+    if (kind == 4)
+        begin(ctx, 0, 0, 0, 0, 0, 0, 0);
+    else if (kind == 1 || kind == 2)
+        vertex(ctx, (double)(int32_t)g->rd32(v), (double)(int32_t)g->rd32(v + 4), 0.0, v);
+    else if (kind == 5)
+        end(ctx, 0, 0, 0, 0, 0, 0, 0);
 }

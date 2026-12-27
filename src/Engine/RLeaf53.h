@@ -3,14 +3,22 @@
 #include <stdint.h>
 #include <stddef.h>
 
-/* Fifty-third batch: nib and window name getters, small predicates, arithmetic one-liners and record initialisers; guest fields use memcpy at the original offsets and callees are passed in. */
+/* Fifty-third batch: nib and window name getters, small predicates, arithmetic one-liners and record initialisers;
+ * guest fields use memcpy at the original offsets and callees are passed in. */
 
-/* Name getters that only return the address of a constant CFString: FUN_0011c0ea (RChooseFileDialogWindow), FUN_001a0dee (VideoRecordingWindow), FUN_001a6e17 (YouTubePublishWindow), FUN_001b06ca (MovieFrameWindow), FUN_001b93fb (SlideShowControlsWindow), FUN_001bcad1 (KPXPrefPanelNib), FUN_001c0de3, FUN_001c0ded, FUN_001c16e6, FUN_001c1ab0, FUN_001c1c97 (RPreferences Drawing, General, Help, SlideShow, Update Page), FUN_001e08ed (ExportAccessoryView), FUN_001e1509 (ImportFromGarageBandAccessoryView), FUN_001e17d0 (ImportGraphicAccessoryView), FUN_001e262a (ImportSoundAccessoryView), FUN_001e2c18 (SaveAsTemplateAccesseryView). RNameFor returns the name for the address or NULL. */
+/* Name getters that only return the address of a constant CFString: FUN_0011c0ea (RChooseFileDialogWindow),
+ * FUN_001a0dee (VideoRecordingWindow), FUN_001a6e17 (YouTubePublishWindow), FUN_001b06ca (MovieFrameWindow),
+ * FUN_001b93fb (SlideShowControlsWindow), FUN_001bcad1 (KPXPrefPanelNib), FUN_001c0de3, FUN_001c0ded, FUN_001c16e6,
+ * FUN_001c1ab0, FUN_001c1c97 (RPreferences Drawing, General, Help, SlideShow, Update Page), FUN_001e08ed
+ * (ExportAccessoryView), FUN_001e1509 (ImportFromGarageBandAccessoryView), FUN_001e17d0 (ImportGraphicAccessoryView),
+ * FUN_001e262a (ImportSoundAccessoryView), FUN_001e2c18 (SaveAsTemplateAccesseryView). RNameFor returns the name for
+ * the address or NULL. */
 const char *RNameFor(uint32_t addr);
 
 /* FUN_001f2fa2: the word at +0x78 is 2. */
 int RWord78IsTwo(const uint8_t *obj);
-/* FUN_001f3dea: the byte at +0xd is zero. FUN_001efa76: 0xffffd59f when it is zero, else 0 (the byte at +0xd of the argument is the same field). */
+/* FUN_001f3dea: the byte at +0xd is zero. FUN_001efa76: 0xffffd59f when it is zero, else 0 (the byte at +0xd of the
+ * argument is the same field). */
 int RByteDIsZero(const uint8_t *obj);
 uint32_t RByteDErr(const uint8_t *obj);
 /* FUN_0021447a: bit 0 of the byte at +0x60. */
@@ -32,7 +40,8 @@ uint32_t RShortCErr(const uint8_t *obj);
 int32_t RMul(double a, int32_t b);
 uint32_t RWordMinus4(const uint32_t *p);
 uint32_t RWordPlus8(const uint32_t *p);
-/* FUN_0020e9d4: (*a - *b) * -0x55555555 (an exact division of the difference by 3, used on word-scaled pointer differences). */
+/* FUN_0020e9d4: (*a - *b) * -0x55555555 (an exact division of the difference by 3, used on word-scaled pointer
+ * differences). */
 uint32_t RDiffDiv24(const uint32_t *a, const uint32_t *b);
 /* FUN_002683dc: byte swap of the 16-bit value read through the guest pointer. */
 uint16_t RByteSwapDeref(uint16_t v);
@@ -53,5 +62,6 @@ void RSetByte10Then(uint8_t *obj, uint8_t v, void (*call)(void));
 /* FUN_0024ade0: stores (short at +0xd4 != 0) as a short at +0x22 and zeroes the shorts at +0xe2, +0xe0 and +0x24. */
 void RResetShortsAde0(uint8_t *obj);
 /* FUN_0026624d: increments the short at +0x2c, runs fn(a, word at +4 of blk, word at +8 of blk, d), decrements it. */
-void RBracketedCount(uint8_t *obj, void (*fn)(uint32_t a, uint32_t b, uint32_t c, uint32_t d), uint32_t a, const uint8_t *blk, uint32_t d);
+void RBracketedCount(uint8_t *obj, void (*fn)(uint32_t a, uint32_t b, uint32_t c, uint32_t d), uint32_t a,
+                     const uint8_t *blk, uint32_t d);
 #endif

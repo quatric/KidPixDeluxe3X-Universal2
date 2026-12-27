@@ -1,12 +1,23 @@
 #include "RLeaf124.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t ld(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
-static int16_t sw(uint16_t u) { return (int16_t)(uint16_t)((u << 8) | (u >> 8)); }
-
-int16_t RSwapHeaderCall(const RGuest70 *g, uint32_t p1, uint32_t src, uint32_t scratch, uint32_t c, uint32_t d, uint32_t e, RCall8 call)
+static uint32_t rb(const RGuest70 *g, uint32_t a)
 {
-    for (uint32_t i = 0; i < 12; i++) g->wr16(scratch + i * 2, sw(ld(g, src + i * 2)));
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
+static int16_t sw(uint16_t u)
+{
+    return (int16_t)(uint16_t)((u << 8) | (u >> 8));
+}
+
+int16_t RSwapHeaderCall(const RGuest70 *g, uint32_t p1, uint32_t src, uint32_t scratch, uint32_t c, uint32_t d,
+                        uint32_t e, RCall8 call)
+{
+    for (uint32_t i = 0; i < 12; i++)
+        g->wr16(scratch + i * 2, sw(ld(g, src + i * 2)));
     g->wr16(scratch + 24, 0);
     g->wr16(scratch + 26, sw(ld(g, src + 0x18)));
     g->wr16(scratch + 28, sw(ld(g, src + 0x1c)));

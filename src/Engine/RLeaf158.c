@@ -1,6 +1,7 @@
 #include "RLeaf158.h"
 
-void RListMergeSort(const RGuest70 *g, uint32_t p, uint32_t cmpTok, uint32_t scratch, RCall8 splice, RCall8 merge, RCall8 swap, RCall8 destroy)
+void RListMergeSort(const RGuest70 *g, uint32_t p, uint32_t cmpTok, uint32_t scratch, RCall8 splice, RCall8 merge,
+                    RCall8 swap, RCall8 destroy)
 {
     uint32_t first = g->rd32(p);
     if (first == p || p == g->rd32(first)) return;
@@ -23,7 +24,8 @@ void RListMergeSort(const RGuest70 *g, uint32_t p, uint32_t cmpTok, uint32_t scr
         if (g->rd32(p) == p) break;
         first = g->rd32(p);
     }
-    for (q = counter + 8; q != fill; q += 8) merge(q, q - 8, cmpTok, 0, 0, 0, 0, 0);
+    for (q = counter + 8; q != fill; q += 8)
+        merge(q, q - 8, cmpTok, 0, 0, 0, 0, 0);
     swap(p, fill - 8, 0, 0, 0, 0, 0, 0);
     q = carry;
     do {

@@ -1,16 +1,25 @@
 #include "RLeaf99.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
-#define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
-#define C3(f, a, b, c) (f)((a), (b), (c), 0, 0, 0, 0, 0)
-#define C4(f, a, b, c, d) (f)((a), (b), (c), (d), 0, 0, 0, 0)
-#define V0(vc, s, sl) (vc)((s), (sl), 0, 0, 0, 0, 0)
-#define V1(vc, s, sl, a) (vc)((s), (sl), (a), 0, 0, 0, 0)
+#define C0(f)               (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)            (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C2(f, a, b)         (f)((a), (b), 0, 0, 0, 0, 0, 0)
+#define C3(f, a, b, c)      (f)((a), (b), (c), 0, 0, 0, 0, 0)
+#define C4(f, a, b, c, d)   (f)((a), (b), (c), (d), 0, 0, 0, 0)
+#define V0(vc, s, sl)       (vc)((s), (sl), 0, 0, 0, 0, 0)
+#define V1(vc, s, sl, a)    (vc)((s), (sl), (a), 0, 0, 0, 0)
 #define V2(vc, s, sl, a, b) (vc)((s), (sl), (a), (b), 0, 0, 0)
-static uint32_t sx(int16_t s) { return (uint32_t)(int32_t)s; }
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint32_t vbase(const RGuest70 *g, uint32_t o) { return o + g->rd32(g->rd32(o) - 0xc); }
+static uint32_t sx(int16_t s)
+{
+    return (uint32_t)(int32_t)s;
+}
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint32_t vbase(const RGuest70 *g, uint32_t o)
+{
+    return o + g->rd32(g->rd32(o) - 0xc);
+}
 
 void RDetachChildren(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 gg, RCall8 hh, RCall8 k, RVcall75 vc)
 {
@@ -99,7 +108,8 @@ void RShowRows(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 gg, RCall8 h, RCa
     g->wr16(p + 0x22a, 0);
 }
 
-void RTickAndDispatch(const RGuest70 *g, uint32_t p, uint32_t global, uint32_t g2, RCall8 f, RCall8 gg, RCall8 get, RVcall75 vc)
+void RTickAndDispatch(const RGuest70 *g, uint32_t p, uint32_t global, uint32_t g2, RCall8 f, RCall8 gg, RCall8 get,
+                      RVcall75 vc)
 {
     if ((int16_t)V0(vc, p, 0x44) != 0) {
         C1(f, 1);
@@ -123,7 +133,8 @@ void RFindActiveEntry(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 gg, RCall8
     for (int32_t n = 1;; n++) {
         uint32_t r = g->rd32(p + 0x3c);
         int32_t cnt = 0;
-        for (uint32_t it = g->rd32(r + 0xc); r + 0xc != it; it = g->rd32(it)) cnt++;
+        for (uint32_t it = g->rd32(r + 0xc); r + 0xc != it; it = g->rd32(it))
+            cnt++;
         if (cnt < n) break;
         uint32_t u = C2(f, r + 8, (uint32_t)n);
         if ((int16_t)C4(gg, u, 0xffffffff, 0xffff, 10) != 0 && g->rd32(C2(h, g->rd32(p + 0x3c), u) + 0xc) != 0) {
@@ -142,7 +153,8 @@ uint32_t RAttachItem(const RGuest70 *g, uint32_t p, uint32_t cb, RCall8 f, RCall
             vc(p, 0x68, 0x17, 0, cb, i, 0);
             uint32_t q = V0(vc, g->rd32(p + 0xec), 8);
             if ((uint8_t)C2(gg, p + 0xf0, q) == 0) {
-                for (uint32_t k = 0; k < 10; k++) g->wr32(p + 0xf0 + k * 4, g->rd32(q + k * 4));
+                for (uint32_t k = 0; k < 10; k++)
+                    g->wr32(p + 0xf0 + k * 4, g->rd32(q + k * 4));
                 C4(hh, p, 8, 1, 0);
             }
         }

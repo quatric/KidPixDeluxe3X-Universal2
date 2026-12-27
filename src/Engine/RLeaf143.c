@@ -5,7 +5,8 @@ void RRecordingStarted(const RGuest70 *g, uint32_t self)
     g->wr32(self + 184, g->rd32(self + 184) | 1);
 }
 
-void RCountDownEnded(const RGuest70 *g, uint32_t self, uint32_t timerSel, uint32_t nowLo, uint32_t nowHi, RMsg113 msg, RMsg3_127 msg3)
+void RCountDownEnded(const RGuest70 *g, uint32_t self, uint32_t timerSel, uint32_t nowLo, uint32_t nowHi, RMsg113 msg,
+                     RMsg3_127 msg3)
 {
     if ((uint8_t)msg(g->rd32(self + 136), "isRunning", 0, 0) == 0) {
         g->wr32(self + 184, g->rd32(self + 184) & 0xfffffff7);

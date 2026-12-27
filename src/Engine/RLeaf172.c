@@ -1,6 +1,7 @@
 #include "RLeaf172.h"
 
-void RParseMilestone(const RGuest70 *g, uint32_t self, uint32_t builderOff, uint32_t name, RMsg113 msg, RVcall75 vcall, RCallPair151 pointFromString, RDoubleCall111 floatValue)
+void RParseMilestone(const RGuest70 *g, uint32_t self, uint32_t builderOff, uint32_t name, RMsg113 msg, RVcall75 vcall,
+                     RCallPair151 pointFromString, RDoubleCall111 floatValue)
 {
     uint32_t builder = g->rd32(self + builderOff);
     if ((uint8_t)msg(name, "isEqualToString:", 0, 0) != 0) {
@@ -19,17 +20,25 @@ void RParseMilestone(const RGuest70 *g, uint32_t self, uint32_t builderOff, uint
         return;
     }
     uint32_t slot;
-    if ((uint8_t)msg(name, "isEqualToString:", 2, 0) != 0) slot = 0x40;
-    else if ((uint8_t)msg(name, "isEqualToString:", 3, 0) != 0) slot = 0x44;
-    else return;
+    if ((uint8_t)msg(name, "isEqualToString:", 2, 0) != 0)
+        slot = 0x40;
+    else if ((uint8_t)msg(name, "isEqualToString:", 3, 0) != 0)
+        slot = 0x44;
+    else
+        return;
     uint32_t cur = msg(self, "currentStringValue", 0, 0);
     float v = (float)floatValue(cur);
-    union { float f; uint32_t u; } c;
+    union
+    {
+        float f;
+        uint32_t u;
+    } c;
     c.f = v;
     vcall(builder, slot, c.u, 0, 0, 0, 0);
 }
 
-void RFontControlHit(const RGuest70 *g, uint32_t ctl, uint32_t index, int32_t part, uint32_t scratch, RCall8 op, RDoubleCall111 timeF, RCreateEvent172 create)
+void RFontControlHit(const RGuest70 *g, uint32_t ctl, uint32_t index, int32_t part, uint32_t scratch, RCall8 op,
+                     RDoubleCall111 timeF, RCreateEvent172 create)
 {
     uint32_t ref = op(1, ctl, 0, 0, 0, 0, 0, 0);
     uint32_t count = 0;

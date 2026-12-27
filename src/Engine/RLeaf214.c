@@ -1,9 +1,16 @@
 #include "RLeaf214.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t u16(const RGuest70 *g, uint32_t a) { return (uint16_t)(rb(g, a) | (rb(g, a + 1) << 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t u16(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)(rb(g, a) | (rb(g, a + 1) << 8));
+}
 
-uint32_t RResourceNameLookup(const RGuest70 *g, uint32_t id, uint32_t h, uint32_t outA, uint32_t outB, uint32_t name, uint8_t maskByte, RCall8 deref, void (*setErr)(uint32_t code))
+uint32_t RResourceNameLookup(const RGuest70 *g, uint32_t id, uint32_t h, uint32_t outA, uint32_t outB, uint32_t name,
+                             uint8_t maskByte, RCall8 deref, void (*setErr)(uint32_t code))
 {
     uint32_t rec = h != 0 ? deref(h, 0, 0, 0, 0, 0, 0, 0) : 0;
     if (h == 0 || g->rd32(rec) != 0x524d4150 || (rb(g, rec + (uint32_t)(uint16_t)id * 0x1e + 0x3d) & maskByte) != 0) {
@@ -26,8 +33,10 @@ uint32_t RResourceNameLookup(const RGuest70 *g, uint32_t id, uint32_t h, uint32_
                     if ((uint16_t)id == u16(g, g2 + (k2 * 2u + 2) * 2)) {
                         uint32_t src = t + u16(g, g2 + (k2 * 2u + 1) * 2) + u16(g, t);
                         uint32_t i = 0;
-                        for (; i < 0x20 && rb(g, src + i) != 0; i++) g->wr8(name + i, rb(g, src + i));
-                        for (; i < 0x20; i++) g->wr8(name + i, 0);
+                        for (; i < 0x20 && rb(g, src + i) != 0; i++)
+                            g->wr8(name + i, rb(g, src + i));
+                        for (; i < 0x20; i++)
+                            g->wr8(name + i, 0);
                         g->wr8(name + 0x1f, 0);
                         break;
                     }
@@ -41,7 +50,8 @@ uint32_t RResourceNameLookup(const RGuest70 *g, uint32_t id, uint32_t h, uint32_
     return 0x28a3;
 }
 
-void RWalkDescriptors(const RGuest70 *g, uint32_t param1, RCall8 cb, uint32_t list, uint32_t ctx, uint32_t buf, RCall8 xlat)
+void RWalkDescriptors(const RGuest70 *g, uint32_t param1, RCall8 cb, uint32_t list, uint32_t ctx, uint32_t buf,
+                      RCall8 xlat)
 {
     int first = 0;
     for (uint32_t node = g->rd32(list + 8); node != 0; node = g->rd32(node)) {

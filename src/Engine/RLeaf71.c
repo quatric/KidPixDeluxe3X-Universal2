@@ -33,7 +33,8 @@ void RLinkOwner(const RGuest70 *g, uint32_t obj, uint32_t item, void (*call)(voi
     call();
 }
 
-uint32_t RPushOwnerChain(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t (*read)(uint32_t, uint32_t), uint32_t (*fail)(void))
+uint32_t RPushOwnerChain(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t (*read)(uint32_t, uint32_t),
+                         uint32_t (*fail)(void))
 {
     if (read(item, obj + 0x1c) != 0) return fail();
     uint32_t o = g->rd32(obj + 8);
@@ -65,8 +66,10 @@ void RAppendNode(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, uint32
     g->wr32(n, a);
     g->wr32(n + 8, b);
     uint32_t tail = g->rd32(obj + 0x70);
-    if (tail == 0) g->wr32(obj + 0x6c, n);
-    else g->wr32(tail + 4, n);
+    if (tail == 0)
+        g->wr32(obj + 0x6c, n);
+    else
+        g->wr32(tail + 4, n);
     g->wr32(obj + 0x70, n);
 }
 
@@ -76,8 +79,10 @@ void RIncRefAtZero(const RGuest70 *g, uint32_t obj, void (*plain)(void), void (*
     g->wr32(obj + 0x5c, v);
     if (v == 0) {
         uint32_t f = g->rd32(obj + 0x60);
-        if ((f & 1) == 0 || (f & 2) == 0) plain();
-        else both();
+        if ((f & 1) == 0 || (f & 2) == 0)
+            plain();
+        else
+            both();
     }
 }
 
@@ -97,7 +102,10 @@ int RInstallDefault1(const RGuest70 *g, uint32_t obj, int (*base)(uint32_t), int
     return 1;
 }
 
-int RForeignPid(int32_t v, int32_t pid) { return (uint32_t)(v + 1) > 1 && v != pid; }
+int RForeignPid(int32_t v, int32_t pid)
+{
+    return (uint32_t)(v + 1) > 1 && v != pid;
+}
 
 void RCopyRecord10(uint32_t *dst, const uint32_t *src, uint32_t p, void (*refresh)(uint32_t *))
 {
@@ -112,7 +120,11 @@ void RCopyRecord10(uint32_t *dst, const uint32_t *src, uint32_t p, void (*refres
 void RInitSpan(uint8_t *s, int want, uint32_t size, void (*grow)(void))
 {
     uint32_t z = 0;
-    memcpy(s, &z, 4); memcpy(s + 4, &z, 4); memcpy(s + 8, &z, 4); memcpy(s + 0xc, &z, 4); memcpy(s + 0x14, &z, 4);
+    memcpy(s, &z, 4);
+    memcpy(s + 4, &z, 4);
+    memcpy(s + 8, &z, 4);
+    memcpy(s + 0xc, &z, 4);
+    memcpy(s + 0x14, &z, 4);
     memcpy(s + 0x1c, &size, 4);
     if (want) grow();
 }

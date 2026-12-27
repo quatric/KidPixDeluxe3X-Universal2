@@ -1,8 +1,18 @@
 #include "RLeaf120.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t ld(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
-static void swp(const RGuest70 *g, uint32_t a) { uint16_t u = ld(g, a); g->wr16(a, (int16_t)(uint16_t)((u << 8) | (u >> 8))); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
+static void swp(const RGuest70 *g, uint32_t a)
+{
+    uint16_t u = ld(g, a);
+    g->wr16(a, (int16_t)(uint16_t)((u << 8) | (u >> 8)));
+}
 
 void RSwapRecordTableOut(const RGuest70 *g, uint32_t p, RCall8 swap)
 {
@@ -50,7 +60,8 @@ void RSwapRecordTableIn(const RGuest70 *g, uint32_t p, RCall8 swap)
     }
 }
 
-uint32_t RPutRecordsA(const RGuest70 *g, uint32_t p, uint32_t rec, int32_t n, uint32_t scratch, RCall8 put, RCall8 put8, RCall8 put20)
+uint32_t RPutRecordsA(const RGuest70 *g, uint32_t p, uint32_t rec, int32_t n, uint32_t scratch, RCall8 put, RCall8 put8,
+                      RCall8 put20)
 {
     for (;;) {
         g->wr16(scratch, (int16_t)((ld(g, scratch) & 0xff00) | rb(g, rec)));
@@ -60,7 +71,8 @@ uint32_t RPutRecordsA(const RGuest70 *g, uint32_t p, uint32_t rec, int32_t n, ui
             if (put(p, 2, scratch, 0, 0, 0, 0, 0) != 0) break;
             g->wr16(scratch, g->rd16(rec + 4));
             if (put(p, 2, scratch, 0, 0, 0, 0, 0) != 0 || put8(p, rec + 8, 0, 0, 0, 0, 0, 0) != 0 ||
-                (n > 1 && put20(p, rec + 0x20, 1, 0, 0, 0, 0, 0) != 0)) break;
+                (n > 1 && put20(p, rec + 0x20, 1, 0, 0, 0, 0, 0) != 0))
+                break;
         }
         uint32_t bits = g->rd32(p + 8) * 8 + g->rd32(p + 12);
         if ((bits & 7) != 0) bits = (bits + 8) - (bits & 7);

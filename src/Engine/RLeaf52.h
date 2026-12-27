@@ -3,7 +3,8 @@
 #include <stdint.h>
 #include <stddef.h>
 
-/* Fifty-second batch: field getters and setters, output zeroing and short post-processing; guest fields use memcpy at the original offsets and callees are passed in. */
+/* Fifty-second batch: field getters and setters, output zeroing and short post-processing; guest fields use memcpy at
+ * the original offsets and callees are passed in. */
 
 /* Word setters: FUN_00034010 (+0x7c), FUN_0007edfe (+0x54), FUN_000b6fa4 (+0x80): store v at the offset. */
 void RSetWordAt(uint8_t *obj, size_t off, uint32_t v);

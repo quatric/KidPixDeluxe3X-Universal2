@@ -6,17 +6,61 @@
 #include "../src/Engine/RToolNames.h"
 static int fails;
 static int lastEnabledOld = -1;
-static void enabledSpy(RToolBase *self, int16_t old) { (void)self; lastEnabledOld = old; }
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+static void enabledSpy(RToolBase *self, int16_t old)
+{
+    (void)self;
+    lastEnabledOld = old;
+}
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            fails++;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 
-typedef struct { int n, dx[64], dy[64], saves, restores, recenters, sizeCalls, started, lastIndex; int32_t lastCenter; int drawingDuring; RToolBase *tool; } Log;
+typedef struct {
+    int n, dx[64], dy[64], saves, restores, recenters, sizeCalls, started, lastIndex;
+    int32_t lastCenter;
+    int drawingDuring;
+    RToolBase *tool;
+} Log;
 static Log L;
-static void segment(RToolBase *t, int16_t dx, int16_t dy, void *arg) { (void)t; (void)arg; L.dx[L.n] = dx; L.dy[L.n] = dy; L.n++; }
-static void recenter(RToolBase *t, int32_t p) { (void)t; L.recenters++; L.lastCenter = p; }
-static void clipSave(RToolBase *t) { L.saves++; L.drawingDuring = t->drawing; }
-static void clipRestore(RToolBase *t) { (void)t; L.restores++; }
-static void started(RToolBase *t) { (void)t; L.started++; }
-static void sizeIndex(RToolBase *t, uint16_t i) { (void)t; L.sizeCalls++; L.lastIndex = i; }
+static void segment(RToolBase *t, int16_t dx, int16_t dy, void *arg)
+{
+    (void)t;
+    (void)arg;
+    L.dx[L.n] = dx;
+    L.dy[L.n] = dy;
+    L.n++;
+}
+static void recenter(RToolBase *t, int32_t p)
+{
+    (void)t;
+    L.recenters++;
+    L.lastCenter = p;
+}
+static void clipSave(RToolBase *t)
+{
+    L.saves++;
+    L.drawingDuring = t->drawing;
+}
+static void clipRestore(RToolBase *t)
+{
+    (void)t;
+    L.restores++;
+}
+static void started(RToolBase *t)
+{
+    (void)t;
+    L.started++;
+}
+static void sizeIndex(RToolBase *t, uint16_t i)
+{
+    (void)t;
+    L.sizeCalls++;
+    L.lastIndex = i;
+}
 
 static RToolBaseOps ops;
 static void fresh(RToolBase *t, int spacing)
@@ -24,14 +68,29 @@ static void fresh(RToolBase *t, int spacing)
     memset(&L, 0, sizeof L);
     RToolBaseInit(t);
     ops = kRToolBaseOps;
-    ops.segment = segment; ops.recenter = recenter; ops.clipSave = clipSave; ops.clipRestore = clipRestore;
+    ops.segment = segment;
+    ops.recenter = recenter;
+    ops.clipSave = clipSave;
+    ops.clipRestore = clipRestore;
     t->ops = &ops;
     t->spacing = (uint16_t)spacing;
 }
-static void totals(int *sx, int *sy) { *sx = *sy = 0; for (int i = 0; i < L.n; i++) { *sx += L.dx[i]; *sy += L.dy[i]; } }
+static void totals(int *sx, int *sy)
+{
+    *sx = *sy = 0;
+    for (int i = 0; i < L.n; i++) {
+        *sx += L.dx[i];
+        *sy += L.dy[i];
+    }
+}
 
 static int made[14], madeN;
-static void *makeSound(RToolBase *t, int16_t id) { (void)t; made[madeN++] = id; return (void *)(intptr_t)id; }
+static void *makeSound(RToolBase *t, int16_t id)
+{
+    (void)t;
+    made[madeN++] = id;
+    return (void *)(intptr_t)id;
+}
 
 static void soundTests(void)
 {
@@ -49,21 +108,27 @@ static void soundTests(void)
     CHECK(RToolBaseLoadSoundSettings(&t, cfg, "Madona") == 0x378);
     CHECK(t.continuous == 1 && t.lingers == 0);
     CHECK(t.soundId[0] == 0 && t.soundId[1] == 7375 && t.soundId[2] == 7374);
-    CHECK(t.soundId[12] == 9000 && t.soundId[13] == 0);       // 70000 does not fit 16 bits: not stored
+    CHECK(t.soundId[12] == 9000 && t.soundId[13] == 0); // 70000 does not fit 16 bits: not stored
     CHECK(madeN == 3 && made[0] == 7375 && made[1] == 7374 && made[2] == 9000);
     CHECK(t.sound[1] == (void *)(intptr_t)7375 && t.sound[0] == NULL && t.sound[12] == (void *)(intptr_t)9000);
     // yes/no words: only the beginning counts, case does not
-    RToolBaseInit(&t); t.ops = &ops;
+    RToolBaseInit(&t);
+    t.ops = &ops;
     RToolBaseLoadSoundSettings(&t, cfg, "Flags");
     CHECK(t.continuous == 1 && t.lingers == 1);
-    RToolBaseInit(&t); t.ops = &ops;
+    RToolBaseInit(&t);
+    t.ops = &ops;
     RToolBaseLoadSoundSettings(&t, cfg, "Off");
     CHECK(t.continuous == 1 && t.lingers == 0);
-    RToolBaseInit(&t); t.ops = &ops;
+    RToolBaseInit(&t);
+    t.ops = &ops;
     RToolBaseLoadSoundSettings(&t, cfg, "Odd");
     CHECK(t.continuous == 0 && t.lingers == 0);
     // a tool with no section keeps what it had
-    RToolBaseInit(&t); t.ops = &ops; t.continuous = 1; t.soundId[3] = 5;
+    RToolBaseInit(&t);
+    t.ops = &ops;
+    t.continuous = 1;
+    t.soundId[3] = 5;
     RToolBaseLoadSoundSettings(&t, cfg, "Nothing");
     CHECK(t.continuous == 1 && t.soundId[3] == 5);
     KPConfigFree(cfg);
@@ -88,7 +153,8 @@ static void realFileTests(void)
         RToolBaseLoadSoundSettings(&t, cfg, name);
         with++;
         continuous += t.continuous;
-        for (int k = 0; k < 14; k++) ids += t.soundId[k] != 0;
+        for (int k = 0; k < 14; k++)
+            ids += t.soundId[k] != 0;
     }
     CHECK(with == 128 && continuous == 22 && ids == 234);
     KPConfigFree(cfg);
@@ -109,7 +175,8 @@ static void moveTests(void)
     RToolBaseMoveTo(&t, (int32_t)((uint16_t)11 | ((uint32_t)21 << 16)), 0);
     CHECK(L.n == 2 && t.lastY == 21);
     // slot 1: maxMovement
-    KPConfig *cfg = KPConfigCreateWithText("[Fast]\nmaxMovement = 300\n[Huge]\nmaxMovement = 99999\n[Neg]\nmaxMovement = -5\n[Word]\nmaxMovement = lots\n");
+    KPConfig *cfg = KPConfigCreateWithText(
+        "[Fast]\nmaxMovement = 300\n[Huge]\nmaxMovement = 99999\n[Neg]\nmaxMovement = -5\n[Word]\nmaxMovement = lots\n");
     RToolBaseInit(&t);
     CHECK(RToolBaseLoadMaxMovement(&t, cfg, "Fast") == 0x378 && t.maxMovement == 300);
     RToolBaseLoadMaxMovement(&t, cfg, "Huge");
@@ -125,20 +192,28 @@ static void moveTests(void)
 }
 
 static int prepared, settingsFor = -2;
-static void prep(RToolBase *t) { prepared++; t->prepared = 1; }
-static void load(RToolBase *t, int32_t id) { (void)t; settingsFor = id; }
+static void prep(RToolBase *t)
+{
+    prepared++;
+    t->prepared = 1;
+}
+static void load(RToolBase *t, int32_t id)
+{
+    (void)t;
+    settingsFor = id;
+}
 
 static void regionTests(void)
 {
     RToolBase t;
-    QDRect r = {10, 20, 30, 50};           // top, left, bottom, right
+    QDRect r = {10, 20, 30, 50}; // top, left, bottom, right
     QDRegion *src = QDNewRgn();
     QDRectRgn(src, &r);
     // FUN_0013ba52: the region is a copy, its bounds are kept as top, left, bottom, right
     RToolBaseInit(&t);
     CHECK(!RToolBaseSetRegion(&t, src) && t.region && t.region != src);
     CHECK(t.bTop == 10 && t.bLeft == 20 && t.bBottom == 30 && t.bRight == 50);
-    QDOffsetRgn(src, 100, 100);                 // the source moves; the tool's copy does not
+    QDOffsetRgn(src, 100, 100); // the source moves; the tool's copy does not
     CHECK(t.bLeft == 20 && QDPtInRgn((QDPoint){15, 25}, t.region));
     // a second call replaces it
     QDRect r2 = {0, 0, 4, 4};
@@ -158,13 +233,15 @@ static void regionTests(void)
     // slot 5
     RToolBaseInit(&t);
     ops = kRToolBaseOps;
-    ops.prepare = prep; ops.loadSettings = load;
+    ops.prepare = prep;
+    ops.loadSettings = load;
     t.ops = &ops;
     t.toolId = 12;
-    prepared = 0; settingsFor = -2;
+    prepared = 0;
+    settingsFor = -2;
     CHECK(RToolBaseInitialize(&t, -1, src2) == 0x378);
     CHECK(t.owner == 0 && t.region && t.work && prepared == 1 && settingsFor == 12);
-    CHECK(RToolBaseInitialize(&t, 5, src2) == 0x378 && t.owner == 5 && prepared == 1);      // already prepared
+    CHECK(RToolBaseInitialize(&t, 5, src2) == 0x378 && t.owner == 5 && prepared == 1); // already prepared
     CHECK(RToolBaseInitialize(&t, 5, NULL) == 0x379 && t.region == NULL);
     // an id of -1 loads no settings
     RToolBaseInit(&t);
@@ -184,16 +261,39 @@ static void regionTests(void)
     QDDisposeRgn(src2);
 }
 
-typedef struct { int playing, plays, stops; } Snd;
+typedef struct {
+    int playing, plays, stops;
+} Snd;
 static Snd snd[14];
 static int enabled;
 static uint32_t clockNow;
-static bool sPlaying(void *s) { return ((Snd *)s)->playing; }
-static void sPlay(void *s) { ((Snd *)s)->playing = 1; ((Snd *)s)->plays++; }
-static void sStop(void *s) { ((Snd *)s)->playing = 0; ((Snd *)s)->stops++; }
-static int sEnabled(RToolBase *t) { (void)t; return enabled; }
-static uint32_t sNow(void) { return clockNow; }
-static int32_t pt(int x, int y) { return (int32_t)((uint16_t)(int16_t)x | ((uint32_t)(uint16_t)(int16_t)y << 16)); }
+static bool sPlaying(void *s)
+{
+    return ((Snd *)s)->playing;
+}
+static void sPlay(void *s)
+{
+    ((Snd *)s)->playing = 1;
+    ((Snd *)s)->plays++;
+}
+static void sStop(void *s)
+{
+    ((Snd *)s)->playing = 0;
+    ((Snd *)s)->stops++;
+}
+static int sEnabled(RToolBase *t)
+{
+    (void)t;
+    return enabled;
+}
+static uint32_t sNow(void)
+{
+    return clockNow;
+}
+static int32_t pt(int x, int y)
+{
+    return (int32_t)((uint16_t)(int16_t)x | ((uint32_t)(uint16_t)(int16_t)y << 16));
+}
 
 static void soundDriverTests(void)
 {
@@ -202,23 +302,31 @@ static void soundDriverTests(void)
     memset(snd, 0, sizeof snd);
     RToolBaseInit(&t);
     ops = kRToolBaseOps;
-    ops.soundPlaying = sPlaying; ops.soundPlay = sPlay; ops.soundStop = sStop; ops.soundSwitch = sEnabled; ops.now = sNow;
+    ops.soundPlaying = sPlaying;
+    ops.soundPlay = sPlay;
+    ops.soundStop = sStop;
+    ops.soundSwitch = sEnabled;
+    ops.now = sNow;
     t.ops = &ops;
-    for (int i = 0; i < 8; i++) t.sound[i] = &snd[i];
-    enabled = 1; clockNow = 1000;
+    for (int i = 0; i < 8; i++)
+        t.sound[i] = &snd[i];
+    enabled = 1;
+    clockNow = 1000;
     RToolBaseResetSoundClock();
 
     // not continuous: the loop starts when the point moves, once
-    t.lastX = 0; t.lastY = 0;
+    t.lastX = 0;
+    t.lastY = 0;
     RToolBaseUpdateSounds(&t, pt(5, 0));
     CHECK(snd[kLoop].plays == 1 && snd[kLoop].playing && t.soundStopped == 0);
     CHECK(t.moveDx == 5 && t.moveDy == 0);
     RToolBaseUpdateSounds(&t, pt(9, 0));
-    CHECK(snd[kLoop].plays == 1);                          // already playing: not started again
+    CHECK(snd[kLoop].plays == 1); // already playing: not started again
     // east: dx > 0 and the larger step plays the east sound once, and notes it
     CHECK(snd[kE].plays == 1 && t.dirX == 5);
     // standing still for 50 ticks or less does not stop the loop; more does
-    t.lastX = 9; t.lastY = 0;
+    t.lastX = 9;
+    t.lastY = 0;
     clockNow = 1040;
     RToolBaseUpdateSounds(&t, pt(9, 0));
     CHECK(snd[kLoop].playing && !t.soundStopped);
@@ -226,7 +334,7 @@ static void soundDriverTests(void)
     RToolBaseUpdateSounds(&t, pt(9, 0));
     CHECK(!snd[kLoop].playing && t.soundStopped == 1 && snd[kLoop].stops == 1);
     RToolBaseUpdateSounds(&t, pt(9, 0));
-    CHECK(snd[kLoop].stops == 1);                          // stopped already
+    CHECK(snd[kLoop].stops == 1); // stopped already
     // moving again starts it again and clears the flag
     RToolBaseUpdateSounds(&t, pt(12, 0));
     CHECK(snd[kLoop].plays == 2 && snd[kLoop].playing && t.soundStopped == 0);
@@ -235,14 +343,16 @@ static void soundDriverTests(void)
     RToolBaseUpdateSounds(&t, pt(2, 5));
     CHECK(snd[kW].plays == 1 && t.dirX == 7 && snd[kE].stops == 1 && !snd[kE].playing);
     // vertical: the larger step is dy
-    t.lastX = 2; t.lastY = 5;
+    t.lastX = 2;
+    t.lastY = 5;
     RToolBaseUpdateSounds(&t, pt(3, 30));
     CHECK(snd[kN].plays == 1 && t.dirY == 4 && snd[kW].stops == 1);
-    t.lastX = 3; t.lastY = 30;
+    t.lastX = 3;
+    t.lastY = 30;
     RToolBaseUpdateSounds(&t, pt(3, 20));
     CHECK(snd[kS].plays == 1 && t.dirY == 6 && snd[kN].stops == 1);
     RToolBaseUpdateSounds(&t, pt(3, 10));
-    CHECK(snd[kS].plays == 1);                            // the same direction is not started again
+    CHECK(snd[kS].plays == 1); // the same direction is not started again
     // a stop sound that is playing is stopped
     snd[kStop].playing = 1;
     RToolBaseUpdateSounds(&t, pt(3, 10));
@@ -257,8 +367,10 @@ static void soundDriverTests(void)
 
     // continuous: the loop plays whether or not the point moves
     memset(snd, 0, sizeof snd);
-    RToolBaseInit(&t); t.ops = &ops;
-    for (int i = 0; i < 8; i++) t.sound[i] = &snd[i];
+    RToolBaseInit(&t);
+    t.ops = &ops;
+    for (int i = 0; i < 8; i++)
+        t.sound[i] = &snd[i];
     t.continuous = 1;
     RToolBaseUpdateSounds(&t, pt(0, 0));
     CHECK(snd[kLoop].plays == 1);
@@ -266,12 +378,14 @@ static void soundDriverTests(void)
     CHECK(snd[kLoop].plays == 1);
     clockNow += 1000;
     RToolBaseUpdateSounds(&t, pt(0, 0));
-    CHECK(snd[kLoop].playing && snd[kLoop].stops == 0);    // never stopped for stillness
+    CHECK(snd[kLoop].playing && snd[kLoop].stops == 0); // never stopped for stillness
 
     // sounds switched off: nothing plays and no direction is noted
     memset(snd, 0, sizeof snd);
-    RToolBaseInit(&t); t.ops = &ops;
-    for (int i = 0; i < 8; i++) t.sound[i] = &snd[i];
+    RToolBaseInit(&t);
+    t.ops = &ops;
+    for (int i = 0; i < 8; i++)
+        t.sound[i] = &snd[i];
     enabled = 0;
     RToolBaseUpdateSounds(&t, pt(20, 0));
     CHECK(snd[kLoop].plays == 0 && snd[kE].plays == 0 && t.dirX == 0 && t.moveDx == 20);
@@ -279,8 +393,10 @@ static void soundDriverTests(void)
 
     // no loop sound: only the step and the direction sounds
     memset(snd, 0, sizeof snd);
-    RToolBaseInit(&t); t.ops = &ops;
-    for (int i = 0; i < 8; i++) t.sound[i] = &snd[i];
+    RToolBaseInit(&t);
+    t.ops = &ops;
+    for (int i = 0; i < 8; i++)
+        t.sound[i] = &snd[i];
     t.sound[kLoop] = NULL;
     RToolBaseUpdateSounds(&t, pt(0, -15));
     CHECK(t.moveDy == -15 && snd[kS].plays == 1 && t.dirY == 6);
@@ -293,14 +409,22 @@ static void startStopTests(void)
     memset(snd, 0, sizeof snd);
     RToolBaseInit(&t);
     ops = kRToolBaseOps;
-    ops.soundPlaying = sPlaying; ops.soundPlay = sPlay; ops.soundStop = sStop; ops.soundSwitch = sEnabled; ops.now = sNow;
+    ops.soundPlaying = sPlaying;
+    ops.soundPlay = sPlay;
+    ops.soundStop = sStop;
+    ops.soundSwitch = sEnabled;
+    ops.now = sNow;
     t.ops = &ops;
-    for (int i = 0; i < 8; i++) t.sound[i] = &snd[i];
+    for (int i = 0; i < 8; i++)
+        t.sound[i] = &snd[i];
     enabled = 1;
     // slot 22: the loop and special sounds are quietened and the start sound plays
-    snd[kLoop].playing = 1; snd[kSpecial].playing = 1; t.soundStopped = 1;
+    snd[kLoop].playing = 1;
+    snd[kSpecial].playing = 1;
+    t.soundStopped = 1;
     RToolBaseStartSound(&t);
-    CHECK(!snd[kLoop].playing && t.soundStopped == 0 && !snd[kSpecial].playing && snd[kStart].plays == 1 && snd[kStart].playing);
+    CHECK(!snd[kLoop].playing && t.soundStopped == 0 && !snd[kSpecial].playing && snd[kStart].plays == 1 &&
+          snd[kStart].playing);
     // a playing stop sound stops the start sound (which then plays again straight away)
     snd[kStop].playing = 1;
     RToolBaseStartSound(&t);
@@ -322,11 +446,15 @@ static void startStopTests(void)
 
     // slot 23: everything stops, the stop sound plays
     memset(snd, 0, sizeof snd);
-    RToolBaseInit(&t); t.ops = &ops;
-    for (int i = 0; i < 8; i++) t.sound[i] = &snd[i];
-    for (int i = 0; i < 8; i++) if (i != kStop) snd[i].playing = 1;
+    RToolBaseInit(&t);
+    t.ops = &ops;
+    for (int i = 0; i < 8; i++)
+        t.sound[i] = &snd[i];
+    for (int i = 0; i < 8; i++)
+        if (i != kStop) snd[i].playing = 1;
     RToolBaseStopSounds(&t);
-    for (int i = 0; i < 8; i++) if (i != kStop) CHECK(!snd[i].playing);
+    for (int i = 0; i < 8; i++)
+        if (i != kStop) CHECK(!snd[i].playing);
     CHECK(snd[kStop].plays == 1);
     // the special sound is stopped even when it is not playing; others only when playing
     CHECK(snd[kSpecial].stops == 1 && snd[kStart].stops == 1);
@@ -377,7 +505,8 @@ int main(void)
     RToolBaseStrokeLine(&t, e, f, 0, 0);
     totals(&sx, &sy);
     CHECK(sx == 6 && sy == 3 && L.n == 6);
-    for (int i = 0; i < L.n; i++) CHECK(L.dx[i] == 1 && (L.dy[i] == 0 || L.dy[i] == 1));
+    for (int i = 0; i < L.n; i++)
+        CHECK(L.dx[i] == 1 && (L.dy[i] == 0 || L.dy[i] == 1));
     // backwards
     fresh(&t, 4);
     int16_t g[2] = {10, 5}, h[2] = {0, 2};
@@ -405,7 +534,8 @@ int main(void)
 
     // slot 8: a stroke start, once
     fresh(&t, 1);
-    ops.setSizeIndex = sizeIndex; ops.started = started;
+    ops.setSizeIndex = sizeIndex;
+    ops.started = started;
     float settings[5] = {3.9f, 11, 12, 13, 14};
     CHECK(RToolBaseBegin(&t, 77, settings));
     CHECK(t.active == 1 && t.lastX == 77 && t.lastY == 0 && t.params[0] == 3 && t.params[4] == 14);
@@ -426,7 +556,10 @@ int main(void)
 
     // slot 21: the centre moves to the point
     RToolBaseInit(&t);
-    t.left = 10; t.top = 20; t.right = 30; t.bottom = 50;       // centre (20, 35)
+    t.left = 10;
+    t.top = 20;
+    t.right = 30;
+    t.bottom = 50; // centre (20, 35)
     RToolBaseRecenter(&t, (int32_t)((uint16_t)100 | ((uint32_t)200 << 16)));
     CHECK(t.left == 90 && t.right == 110 && t.top == 185 && t.bottom == 215);
 
@@ -436,7 +569,10 @@ int main(void)
 
     // FUN_0013b262: the dirty rectangle grows by the tool's rectangle and a pixel
     RToolBaseInit(&t);
-    t.left = 10; t.top = 20; t.right = 30; t.bottom = 40;
+    t.left = 10;
+    t.top = 20;
+    t.right = 30;
+    t.bottom = 40;
     int16_t dirty[4] = {50, 50, 0, 0};
     RToolBaseGrowDirty(&t, dirty);
     CHECK(dirty[0] == 9 && dirty[1] == 19 && dirty[2] == 31 && dirty[3] == 41);
@@ -457,7 +593,8 @@ int main(void)
     CHECK(RToolBaseEnabled(&t) == 0);
     RToolBaseSetUserData(&t, 0x12345678);
     CHECK(RToolBaseUserData(&t) == 0x12345678);
-    t.field6 = -3; t.maxMovement = 40;
+    t.field6 = -3;
+    t.maxMovement = 40;
     RToolBaseSetField4(&t, 9);
     CHECK(RToolBaseField6(&t) == -3 && t.field4 == 9 && RToolBaseMaxMovement(&t) == 40 && RToolBaseSlot33() == 1);
 

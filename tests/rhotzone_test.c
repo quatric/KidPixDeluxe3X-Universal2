@@ -1,8 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "../src/Engine/RHotZone.h"
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); exit(1); } } while (0)
-int main(void) {
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            exit(1);                                                                                                   \
+        }                                                                                                              \
+    } while (0)
+int main(void)
+{
     RHotBox b = {10, 20, 50, 60};
     CHECK(RHotBoxContains(&b, 1, 1, (20u << 16) | 10));
     CHECK(!RHotBoxContains(&b, 1, 1, (20u << 16) | 50));

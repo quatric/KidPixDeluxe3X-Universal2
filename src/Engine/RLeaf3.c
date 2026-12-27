@@ -21,13 +21,19 @@ int RParseFloatTuple(RFloatTuple *out, const char *text)
         float a = 0, b = 1, c = 1;
         unsigned n = 1;
         if (sscanf(text, "%f,%f,%u,%f,", &a, &b, &n, &c) == 4) {
-            out->a = a; out->b = b; out->n = (uint16_t)n; out->c = c;
+            out->a = a;
+            out->b = b;
+            out->n = (uint16_t)n;
+            out->c = c;
         }
     }
     return 0;
 }
 
-static int hasVelocity(const RVelocity *v) { return v->vx != 0.0f || v->vx != v->vx || v->vy != 0.0f; }
+static int hasVelocity(const RVelocity *v)
+{
+    return v->vx != 0.0f || v->vx != v->vx || v->vy != 0.0f;
+}
 
 void RVelocityLimitSqrt(RVelocity *v)
 {
@@ -36,7 +42,10 @@ void RVelocityLimitSqrt(RVelocity *v)
     v->angle = atan2f(v->vy, v->vx);
     speed = sqrtf(speed * v->max);
     v->speed = speed;
-    if (speed < v->max) { v->vx = cosf(v->angle) * speed; v->vy = speed * sinf(v->angle); }
+    if (speed < v->max) {
+        v->vx = cosf(v->angle) * speed;
+        v->vy = speed * sinf(v->angle);
+    }
 }
 
 void RVelocityLimitSquare(RVelocity *v)
@@ -48,7 +57,8 @@ void RVelocityLimitSquare(RVelocity *v)
     if (speed < v->max) {
         speed = speed * speed / v->max;
         v->speed = speed;
-        v->vx = cosf(v->angle) * speed; v->vy = speed * sinf(v->angle);
+        v->vx = cosf(v->angle) * speed;
+        v->vy = speed * sinf(v->angle);
     }
 }
 
@@ -60,15 +70,19 @@ void RVelocityTurn(RVelocity *v, int16_t n, int16_t cw)
     float angle = atan2f(v->vy, v->vx);
     float turn = ((sqrtf(speed * v->max) / speed) * 3.1415927f) / (6.0f / (float)n);
     v->angle = cw == 0 ? turn + angle : angle - turn;
-    v->vx = cosf(v->angle) * v->speed; v->vy = v->speed * sinf(v->angle);
+    v->vx = cosf(v->angle) * v->speed;
+    v->vy = v->speed * sinf(v->angle);
 }
 
 uint8_t RToggleFlag(uint8_t *flag, int16_t command, void (*changed)(void *ctx), void *ctx)
 {
     uint8_t before = *flag;
-    if (command == 0) *flag = 0;
-    else if ((uint16_t)(command + 2) < 2) *flag = before == 0;
-    else return *flag ? 0x81 : 0;
+    if (command == 0)
+        *flag = 0;
+    else if ((uint16_t)(command + 2) < 2)
+        *flag = before == 0;
+    else
+        return *flag ? 0x81 : 0;
     if (*flag != before && changed) changed(ctx);
     return *flag ? 0x81 : 0;
 }
@@ -87,7 +101,9 @@ void RSendCodeEvent(uint32_t code, void (*send)(void *ctx, const RCodeEvent *ev)
 {
     RCodeEvent ev;
     memset(&ev, 0, sizeof ev);
-    ev.minus1 = -1; ev.code = code; ev.codeEnd = code;
+    ev.minus1 = -1;
+    ev.code = code;
+    ev.codeEnd = code;
     send(ctx, &ev);
 }
 
@@ -96,7 +112,8 @@ int RPointInRect16(const RRect16 *r, const int16_t pt[2])
     return r->top <= pt[0] && pt[0] < r->bottom && r->left <= pt[1] && pt[1] < r->right;
 }
 
-int16_t RTwoButtonsHit(const RTwoButtons *c, const int16_t pt[2], void (*select)(void *, int16_t, int16_t), void (*refresh)(void *), void *ctx)
+int16_t RTwoButtonsHit(const RTwoButtons *c, const int16_t pt[2], void (*select)(void *, int16_t, int16_t),
+                       void (*refresh)(void *), void *ctx)
 {
     if (!c->enabled) return 0;
     if (RPointInRect16(c->first, pt)) return 4;
@@ -136,12 +153,15 @@ int16_t RTrimSpaces(char *s)
 {
     char *end = s;
     int16_t any = 0;
-    for (; *end; end++) if (*end != ' ') any = 1;
+    for (; *end; end++)
+        if (*end != ' ') any = 1;
     if (!any) return 0;
     char *start = s;
-    while (*start == ' ') start++;
+    while (*start == ' ')
+        start++;
     char *last = end;
-    while (*--last == ' ') ;
+    while (*--last == ' ')
+        ;
     size_t len = (size_t)(int16_t)(((int16_t)strlen(s) - (int16_t)(start - s)) - (int16_t)(end - (last + 1)));
     strncpy(s, start, len);
     s[len] = '\0';
@@ -155,8 +175,15 @@ int RCellIterNext(RCellIter *it, int cellsPerRow)
         it->cur = it->first;
         return 1;
     }
-    if (--it->cellsLeft >= 0) { it->cur += 4; return 1; }
-    if (--it->rowsLeft < 0) { it->first = NULL; it->cur = NULL; return 0; }
+    if (--it->cellsLeft >= 0) {
+        it->cur += 4;
+        return 1;
+    }
+    if (--it->rowsLeft < 0) {
+        it->first = NULL;
+        it->cur = NULL;
+        return 0;
+    }
     it->cellsLeft = (int16_t)cellsPerRow - 1;
     it->first += it->rowBytes;
     it->cur = it->first;
@@ -174,11 +201,15 @@ int RColumnFromPoint(int16_t h, int16_t left, int16_t width, uint32_t count, voi
 void RRecenterColumn(RRect16 *obj, RRect16 *dst, const RRect16 *target, int16_t selfLeft, int16_t width, int16_t col)
 {
     int16_t dx = selfLeft - obj->left;
-    int16_t dy = (int16_t)(((int)target->top + (int)target->bottom) / 2) - (int16_t)(((int)obj->top + (int)obj->bottom) / 2);
-    obj->top += dy; obj->bottom += dy;
-    obj->left += dx; obj->right += dx;
+    int16_t dy =
+        (int16_t)(((int)target->top + (int)target->bottom) / 2) - (int16_t)(((int)obj->top + (int)obj->bottom) / 2);
+    obj->top += dy;
+    obj->bottom += dy;
+    obj->left += dx;
+    obj->right += dx;
     int16_t shift = (int16_t)(-width * col);
-    obj->left += shift; obj->right += shift;
+    obj->left += shift;
+    obj->right += shift;
     *dst = *obj;
     dst->right = dst->left + width;
 }
@@ -208,8 +239,13 @@ int16_t RNextObjectId(const RObjList *l, uint32_t type)
 int RPlayIfMedia(RTypedObj *o, void (*play)(void *, RTypedObj *), void *ctx)
 {
     switch (o->type) {
-    case RTAG('t', 'M', 'O', 'V'): case RTAG('t', 'B', 'M', 'P'): case RTAG('t', 'M', 'B', 'M'): case RTAG('t', '3', 'D', 'A'):
-    case RTAG('t', 'T', 'X', 'T'): case RTAG('t', 'W', 'A', 'V'): case RTAG('t', 'S', 'W', 'F'):
+    case RTAG('t', 'M', 'O', 'V'):
+    case RTAG('t', 'B', 'M', 'P'):
+    case RTAG('t', 'M', 'B', 'M'):
+    case RTAG('t', '3', 'D', 'A'):
+    case RTAG('t', 'T', 'X', 'T'):
+    case RTAG('t', 'W', 'A', 'V'):
+    case RTAG('t', 'S', 'W', 'F'):
         play(ctx, o);
         return 1;
     }
@@ -220,7 +256,10 @@ int RNextObjectOfType(const RObjList *l, int16_t *pos, RTypedObj **out, uint32_t
 {
     RTypedObj *o;
     do {
-        if ((int)l->count <= *pos) { *out = NULL; return 0; }
+        if ((int)l->count <= *pos) {
+            *out = NULL;
+            return 0;
+        }
         o = l->items[(*pos)++];
         *out = o;
     } while (type != RTAG_ANY && o && type != o->type);
@@ -254,7 +293,10 @@ int32_t RStripStep(int16_t base, int16_t pos)
 int RStripKppSuffix(char *name)
 {
     size_t n = strlen(name);
-    if (n > 4 && strcasecmp(name + n - 4, ".kpp") == 0) { name[n - 4] = '\0'; return 1; }
+    if (n > 4 && strcasecmp(name + n - 4, ".kpp") == 0) {
+        name[n - 4] = '\0';
+        return 1;
+    }
     return 0;
 }
 
@@ -265,7 +307,8 @@ uint16_t RClampOrRandom30(uint16_t v, int (*rnd)(void))
 
 void RSetChildShorts(RChildShorts *kids, int16_t count, int16_t value)
 {
-    for (int16_t i = 0; i < count; i++) *kids[i].a = *kids[i].b = value;
+    for (int16_t i = 0; i < count; i++)
+        *kids[i].a = *kids[i].b = value;
 }
 
 void RSwapOwned(void **slot, void *obj, void (*release)(void *))

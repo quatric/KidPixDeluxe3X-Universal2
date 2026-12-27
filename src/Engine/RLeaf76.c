@@ -98,7 +98,8 @@ void RDefaultFromLink(const RGuest70 *g, uint32_t obj, uint32_t link)
     if (g->rd32(obj + 0x58) == 0) g->wr32(obj + 0x58, g->rd32(link + 4));
 }
 
-void RDropGlobalAndClear(const RGuest70 *g, uint32_t *h, uint32_t obj, void (*first)(uint32_t), void (*second)(uint32_t))
+void RDropGlobalAndClear(const RGuest70 *g, uint32_t *h, uint32_t obj, void (*first)(uint32_t),
+                         void (*second)(uint32_t))
 {
     first(*h);
     second(*h);

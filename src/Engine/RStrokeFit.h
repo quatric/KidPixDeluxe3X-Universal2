@@ -6,9 +6,18 @@
    a working run; a least-squares line is fitted through the run and as soon as one of its points is
    further than the tolerance from that line, the run is cut at the previous point and a new run
    starts. `vertices` holds the cut points that make up the simplified stroke. */
-typedef struct { float x, y; } RPt;
-typedef struct { RPt *p; size_t count, capacity; } RPtList;
-typedef struct { RPtList vertices; RPtList run; float tolerance; } RStrokeFit;
+typedef struct {
+    float x, y;
+} RPt;
+typedef struct {
+    RPt *p;
+    size_t count, capacity;
+} RPtList;
+typedef struct {
+    RPtList vertices;
+    RPtList run;
+    float tolerance;
+} RStrokeFit;
 
 void RStrokeFitInit(RStrokeFit *f, float tolerance);
 void RStrokeFitFree(RStrokeFit *f);

@@ -14,8 +14,18 @@ void RAppendLinked(RHead51 *h, RNode51 *node)
     node->next = NULL;
 }
 
-static int16_t rd16(const uint8_t *o, size_t off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
+static int16_t rd16(const uint8_t *o, size_t off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
 
 void RMapPointScaled(const uint8_t *blk, int16_t *pt, int16_t (*scale)(int32_t v, uint32_t factor))
 {
@@ -31,24 +41,20 @@ void RMapPointScaled(const uint8_t *blk, int16_t *pt, int16_t (*scale)(int32_t v
 
 static void signExtend(int32_t *v, uint32_t bits)
 {
-    if (((*v >> ((bits - 1) & 0x1f)) & 1) != 0)
-        *v = (int32_t)(((uint32_t)-1 << (bits & 0x1f)) | (uint32_t)*v);
+    if (((*v >> ((bits - 1) & 0x1f)) & 1) != 0) *v = (int32_t)(((uint32_t)-1 << (bits & 0x1f)) | (uint32_t)*v);
 }
 
 int32_t RReadSignedQuad(int32_t *state, int32_t (*read)(uint32_t bits, int32_t *out), int32_t *q)
 {
     int32_t w = 0;
     int32_t r = read(5, &w);
-    if (r != 0)
-        return *state;
+    if (r != 0) return *state;
     static const int order[4] = {0, 2, 1, 3};
     uint32_t bits = (uint32_t)w;
     for (int i = 0; i < 4; i++) {
         r = read(bits, &q[order[i]]);
-        if (r == 0)
-            signExtend(&q[order[i]], bits);
-        if (*state != 0)
-            return *state;
+        if (r == 0) signExtend(&q[order[i]], bits);
+        if (*state != 0) return *state;
     }
     *state = 0;
     return 0;

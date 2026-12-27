@@ -14,7 +14,9 @@ uint32_t RRoundedRectPath(uint32_t self, float x, float y, float w, float h, flo
     return path;
 }
 
-void RUploadProgress(const RGuest70 *g, uint32_t self, uint64_t delivered, uint64_t total, uint32_t bundleClass, uint32_t keyPublishing, uint32_t emptyString, RSetDouble129 setMax, RSetDouble129 setValue, RMsg113 msg, RMsg3_127 msg3)
+void RUploadProgress(const RGuest70 *g, uint32_t self, uint64_t delivered, uint64_t total, uint32_t bundleClass,
+                     uint32_t keyPublishing, uint32_t emptyString, RSetDouble129 setMax, RSetDouble129 setValue,
+                     RMsg113 msg, RMsg3_127 msg3)
 {
     uint32_t ind = g->rd32(self + 88);
     msg(ind, "setIndeterminate:", 0, 0);

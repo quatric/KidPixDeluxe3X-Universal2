@@ -5,14 +5,17 @@
 
 /* Twelfth batch: template instances and small functions built on ported callees. */
 
-/* FUN_00209304 (stride 0xc), FUN_0020963a (0x20), FUN_0020a74a (0x18): uninitialized_copy of fixed size records: copies [first, last) record by record with the element copy
-   function and returns the end of the destination. */
-uint8_t *RUninitCopyStride(const uint8_t *first, const uint8_t *last, uint8_t *dst, size_t stride, void (*copy)(void *dst, const void *src));
+/* FUN_00209304 (stride 0xc), FUN_0020963a (0x20), FUN_0020a74a (0x18): uninitialized_copy of fixed size records: copies
+   [first, last) record by record with the element copy function and returns the end of the destination. */
+uint8_t *RUninitCopyStride(const uint8_t *first, const uint8_t *last, uint8_t *dst, size_t stride,
+                           void (*copy)(void *dst, const void *src));
 /* FUN_0020d1f8: calls fn(self, self + 4, item) for every item in [first, last) (stride 4). */
-void RForEachWithSelf(uint8_t *self, const uint8_t *first, const uint8_t *last, size_t stride, void (*fn)(void *self, void *self4, const void *item));
-/* FUN_00009ebe, FUN_002029da, FUN_002059e6, FUN_00206c1c, FUN_00209388, FUN_0020bce0, FUN_0020cf2e, FUN_0020d2be: build a temporary of the value (with make), run
-   use(self, temp, count) on it, destroy it (with destroy). */
-void RWithTemp(void *self, uintptr_t count, uintptr_t value, void (*make)(void *tmp, uintptr_t v), void (*use)(void *self, void *tmp, uintptr_t count), void (*destroy)(void *tmp));
+void RForEachWithSelf(uint8_t *self, const uint8_t *first, const uint8_t *last, size_t stride,
+                      void (*fn)(void *self, void *self4, const void *item));
+/* FUN_00009ebe, FUN_002029da, FUN_002059e6, FUN_00206c1c, FUN_00209388, FUN_0020bce0, FUN_0020cf2e, FUN_0020d2be: build
+   a temporary of the value (with make), run use(self, temp, count) on it, destroy it (with destroy). */
+void RWithTemp(void *self, uintptr_t count, uintptr_t value, void (*make)(void *tmp, uintptr_t v),
+               void (*use)(void *self, void *tmp, uintptr_t count), void (*destroy)(void *tmp));
 /* FUN_001b660e: fills [first, last) with successive results of next(ctx). */
 void RFillFromGenerator(uint32_t *first, uint32_t *last, uint32_t (*next)(void *ctx), void *ctx);
 /* FUN_00153ed2: a character class: '/' ':' and tab give 4, anything else the fallback class. */

@@ -1,6 +1,9 @@
 #include "RLeaf77.h"
 
-static uint8_t rd8(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> (8 * (a & 3))); }
+static uint8_t rd8(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> (8 * (a & 3)));
+}
 
 void RCallIfHandleAt(const RGuest70 *g, uint32_t obj, uint32_t off, void (*call)(uint32_t))
 {
@@ -14,7 +17,8 @@ uint32_t RCallIfHandleRet(const RGuest70 *g, uint32_t obj, uint32_t (*call)(uint
     return h != 0 ? call(h) : 0;
 }
 
-uint32_t RTrackIfHandle(const RGuest70 *g, uint32_t obj, const uint32_t *p, uint32_t q, uint32_t (*call)(uint32_t, uint32_t, uint32_t))
+uint32_t RTrackIfHandle(const RGuest70 *g, uint32_t obj, const uint32_t *p, uint32_t q,
+                        uint32_t (*call)(uint32_t, uint32_t, uint32_t))
 {
     uint32_t h = g->rd32(obj + 4);
     return h != 0 ? call(h, *p, q) : 0;
@@ -35,12 +39,14 @@ uint32_t RLazyZeroed77(const RGuest70 *g, uint32_t *gl, uint32_t size, uint32_t 
     if (*gl == 0) {
         uint32_t p = alloc(size);
         *gl = p;
-        for (uint32_t i = 0; i < size; i += 4) g->wr32(p + i, 0);
+        for (uint32_t i = 0; i < size; i += 4)
+            g->wr32(p + i, 0);
     }
     return *gl;
 }
 
-uint32_t RLazyMember(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t base, uint32_t link, uint32_t (*alloc)(uint32_t), void (*init)(uint32_t, uint32_t, uint32_t))
+uint32_t RLazyMember(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t base, uint32_t link,
+                     uint32_t (*alloc)(uint32_t), void (*init)(uint32_t, uint32_t, uint32_t))
 {
     if (g->rd32(obj + off) == 0) {
         uint32_t p = alloc(0x58);
@@ -150,7 +156,8 @@ void RShowHideAndClear(const RGuest70 *g, uint32_t obj, void (*show)(uint32_t, u
     }
 }
 
-uint32_t RBaseThenSlotOnChange(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, RVcall75 vc, uint32_t (*base)(uint32_t, uint32_t, uint32_t))
+uint32_t RBaseThenSlotOnChange(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, RVcall75 vc,
+                               uint32_t (*base)(uint32_t, uint32_t, uint32_t))
 {
     int16_t before = (int16_t)g->rd32(obj + 0xec);
     uint32_t r = base(obj, a, b);

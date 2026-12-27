@@ -62,7 +62,8 @@ void RSlotThenBase(uint32_t obj, uint32_t a, uint32_t b, RVcall75 vc, void (*bas
     base();
 }
 
-void RBaseThenTwoSlots(uint32_t obj, uint32_t a, uint32_t b, uint32_t c, RVcall75 vc, void (*base)(uint32_t, uint32_t, uint32_t, uint32_t))
+void RBaseThenTwoSlots(uint32_t obj, uint32_t a, uint32_t b, uint32_t c, RVcall75 vc,
+                       void (*base)(uint32_t, uint32_t, uint32_t, uint32_t))
 {
     base(obj, a, b, c);
     vc(obj, 0x80, 0, 0, 0, 0, 0);
@@ -75,7 +76,8 @@ void RCloseEmbedded(uint32_t obj, RVcall75 vc)
     vc(obj + 0x28, 0x2c, 0, 0, 0, 0, 0);
 }
 
-void RBracketedBase(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, uint32_t c, RVcall75 vc, void (*base)(uint32_t, uint32_t, uint32_t, uint32_t))
+void RBracketedBase(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, uint32_t c, RVcall75 vc,
+                    void (*base)(uint32_t, uint32_t, uint32_t, uint32_t))
 {
     uint32_t t = g->rd32(obj + 0x114);
     vc(t, 0xbc, 1, 0, 0, 0, 0);
@@ -83,7 +85,8 @@ void RBracketedBase(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, uin
     vc(g->rd32(obj + 0x114), 0xbc, 0, 0, 0, 0, 0);
 }
 
-uint32_t RSlotThenReturnBase(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, RVcall75 vc, uint32_t (*base)(uint32_t, uint32_t, uint32_t))
+uint32_t RSlotThenReturnBase(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, RVcall75 vc,
+                             uint32_t (*base)(uint32_t, uint32_t, uint32_t))
 {
     vc(g->rd32(obj + 0x108), 0x24, 1, 0, 0, 0, 0);
     return base(obj, a, b);
@@ -112,7 +115,8 @@ int RSlotFive(uint32_t target, uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
     return 0;
 }
 
-int RSlotThenCopyWord(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t pOut, RVcall75 vc)
+int RSlotThenCopyWord(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t pOut,
+                      RVcall75 vc)
 {
     vc(obj, 0x1c, a, b, c, d, 0);
     g->wr32(pOut, g->rd32(b));

@@ -1,7 +1,10 @@
 #include "RLeaf35.h"
 #include <string.h>
 
-void RSetVtableThunk(void **dst, const void *vtable) { *dst = (void *)vtable; }
+void RSetVtableThunk(void **dst, const void *vtable)
+{
+    *dst = (void *)vtable;
+}
 
 void RSetVtableThen(void **dst, const void *vtable, void (*base)(void))
 {
@@ -27,11 +30,13 @@ void RPostCommandRec(void *obj, uint32_t code, int16_t (*get)(void *), void (*po
 
 uint8_t *RSkipRangeBy(uint8_t *first, uint8_t *last, size_t stride, char (*next)(uint8_t **, uint8_t **))
 {
-    while (next(&first, &last) != 0) first += stride;
+    while (next(&first, &last) != 0)
+        first += stride;
     return first;
 }
 
-uint8_t *RInsertAt4(RVec3 *v, uint8_t *pos, const uint32_t *item, void (*insertGeneric)(RVec3 *, uint8_t *, const uint32_t *))
+uint8_t *RInsertAt4(RVec3 *v, uint8_t *pos, const uint32_t *item,
+                    void (*insertGeneric)(RVec3 *, uint8_t *, const uint32_t *))
 {
     uint8_t *oldBegin = v->begin;
     if (v->end == v->cap || v->end != pos) {
@@ -47,12 +52,14 @@ void RWalkAndFinish(RVecSE *v, size_t stride, void (*a)(uint8_t *, RVecSE *), vo
 {
     uint8_t scratch[1];
     a(scratch, v);
-    for (uint8_t *p = v->begin; p != v->end; p += stride) { }
+    for (uint8_t *p = v->begin; p != v->end; p += stride) {
+    }
     b(scratch);
     c(v);
 }
 
-int RVectorReserveWith(RVec3 *v, size_t n, size_t stride, size_t max, uint8_t *(*relocate)(RVec3 *, size_t, uint8_t *, uint8_t *), void (*release)(uint8_t *))
+int RVectorReserveWith(RVec3 *v, size_t n, size_t stride, size_t max,
+                       uint8_t *(*relocate)(RVec3 *, size_t, uint8_t *, uint8_t *), void (*release)(uint8_t *))
 {
     if (n > max) return -1;
     if ((size_t)(v->cap - v->begin) / stride < n) {
@@ -66,7 +73,8 @@ int RVectorReserveWith(RVec3 *v, size_t n, size_t stride, size_t max, uint8_t *(
     return 0;
 }
 
-void RDestroyOwned(void *obj, void **member, void (*releaseMember)(void *), void (*base)(void *), void (*freeObj)(void *))
+void RDestroyOwned(void *obj, void **member, void (*releaseMember)(void *), void (*base)(void *),
+                   void (*freeObj)(void *))
 {
     if (*member != NULL) releaseMember(*member);
     base(obj);

@@ -36,12 +36,13 @@ void RChoosePrintResolution(const RGuest70 *g, uint32_t settings, uint32_t scrat
                 }
             }
         }
-        if (rd64(g, best) == 0.0)
-            ops->setResolution(settings, best, 0, 0, 0, 0, 0, 0);
+        if (rd64(g, best) == 0.0) ops->setResolution(settings, best, 0, 0, 0, 0, 0, 0);
     }
 }
 
-void RDirAppendEntry(const RGuest70 *g, uint32_t dir, uint32_t name, uint32_t a, uint32_t dataPtr, uint32_t size, uint32_t c, uint32_t d, uint32_t maxEntries, uint32_t maxBytes, uint32_t entryScratch, uint32_t nameScratch, const RDirAppendOps *ops)
+void RDirAppendEntry(const RGuest70 *g, uint32_t dir, uint32_t name, uint32_t a, uint32_t dataPtr, uint32_t size,
+                     uint32_t c, uint32_t d, uint32_t maxEntries, uint32_t maxBytes, uint32_t entryScratch,
+                     uint32_t nameScratch, const RDirAppendOps *ops)
 {
     if (name == 0 || dataPtr == 0 || size == 0) return;
     for (uint32_t p = name;; p++) {

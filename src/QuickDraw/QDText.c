@@ -7,14 +7,33 @@
 static char gFont[128] = "Helvetica";
 static double gSize = 12;
 
-void QDTextFont(const char *name) { strncpy(gFont, name, sizeof gFont - 1); gFont[sizeof gFont - 1] = 0; }
-void QDTextSize(double points) { gSize = points; }
+void QDTextFont(const char *name)
+{
+    strncpy(gFont, name, sizeof gFont - 1);
+    gFont[sizeof gFont - 1] = 0;
+}
+void QDTextSize(double points)
+{
+    gSize = points;
+}
 static int gFace = 0;
-void QDTextFace(int face) { gFace = face & 7; }
-int QDTextGetFace(void) { return gFace; }
+void QDTextFace(int face)
+{
+    gFace = face & 7;
+}
+int QDTextGetFace(void)
+{
+    return gFace;
+}
 
-const char *QDTextGetFont(void) { return gFont; }
-double QDTextGetSize(void) { return gSize; }
+const char *QDTextGetFont(void)
+{
+    return gFont;
+}
+double QDTextGetSize(void)
+{
+    return gSize;
+}
 
 static CTFontRef makeFont(void)
 {
@@ -22,9 +41,12 @@ static CTFontRef makeFont(void)
     CTFontRef font = CTFontCreateWithName(name, gSize, NULL);
     CFRelease(name);
     CTFontSymbolicTraits traits = (gFace & 1 ? kCTFontTraitBold : 0) | (gFace & 2 ? kCTFontTraitItalic : 0);
-    if (traits) {   // a font with no such variant stays as it is
+    if (traits) { // a font with no such variant stays as it is
         CTFontRef styled = CTFontCreateCopyWithSymbolicTraits(font, gSize, NULL, traits, traits);
-        if (styled) { CFRelease(font); font = styled; }
+        if (styled) {
+            CFRelease(font);
+            font = styled;
+        }
     }
     return font;
 }
@@ -47,12 +69,26 @@ int16_t QDStringWidth(const char *s)
     CFAttributedStringRef a = attributed(s, font, NULL);
     CTLineRef line = CTLineCreateWithAttributedString(a);
     double w = CTLineGetTypographicBounds(line, NULL, NULL, NULL);
-    CFRelease(line); CFRelease(a); CFRelease(font);
+    CFRelease(line);
+    CFRelease(a);
+    CFRelease(font);
     return (int16_t)lround(w);
 }
 
-int16_t QDFontAscent(void) { CTFontRef f = makeFont(); int16_t v = (int16_t)lround(CTFontGetAscent(f)); CFRelease(f); return v; }
-int16_t QDFontDescent(void) { CTFontRef f = makeFont(); int16_t v = (int16_t)lround(CTFontGetDescent(f)); CFRelease(f); return v; }
+int16_t QDFontAscent(void)
+{
+    CTFontRef f = makeFont();
+    int16_t v = (int16_t)lround(CTFontGetAscent(f));
+    CFRelease(f);
+    return v;
+}
+int16_t QDFontDescent(void)
+{
+    CTFontRef f = makeFont();
+    int16_t v = (int16_t)lround(CTFontGetDescent(f));
+    CFRelease(f);
+    return v;
+}
 
 void QDDrawString(QDGrafPort *port, const char *s)
 {
@@ -61,7 +97,8 @@ void QDDrawString(QDGrafPort *port, const char *s)
     // Render the text white-on-clear into a scratch bitmap, then lay it onto the map as coverage so the clip
     // region and pen colour are honoured and the pen mode applies per pixel.
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
-    CGContextRef ctx = CGBitmapContextCreate(NULL, w, h, 8, (size_t)w * 4, space, kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little);
+    CGContextRef ctx = CGBitmapContextCreate(NULL, w, h, 8, (size_t)w * 4, space,
+                                             kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little);
     CGColorSpaceRelease(space);
     if (!ctx) return;
     CGColorRef white = CGColorCreateGenericRGB(1, 1, 1, 1);
@@ -84,13 +121,25 @@ void QDDrawString(QDGrafPort *port, const char *s)
             if (port->clip && !QDPtInRgn((QDPoint){py, px}, port->clip)) continue;
             uint32_t *d = QDPixelAddr(pm, px, py);
             switch (port->penMode & 3) {
-                case QDSrcCopy: *d = port->foreColor; break;
-                case QDSrcOr: *d |= port->foreColor; break;
-                case QDSrcXor: *d ^= port->foreColor; break;
-                default: *d &= ~port->foreColor; break;
+            case QDSrcCopy:
+                *d = port->foreColor;
+                break;
+            case QDSrcOr:
+                *d |= port->foreColor;
+                break;
+            case QDSrcXor:
+                *d ^= port->foreColor;
+                break;
+            default:
+                *d &= ~port->foreColor;
+                break;
             }
         }
     double width = CTLineGetTypographicBounds(line, NULL, NULL, NULL);
     port->penLoc.h += (int16_t)lround(width);
-    CFRelease(line); CFRelease(a); CFRelease(font); CGColorRelease(white); CGContextRelease(ctx);
+    CFRelease(line);
+    CFRelease(a);
+    CFRelease(font);
+    CGColorRelease(white);
+    CGContextRelease(ctx);
 }

@@ -2,10 +2,26 @@
 #include <stdlib.h>
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static int16_t rd16(const uint8_t *o, size_t off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void wr16(uint8_t *o, size_t off, int16_t v) { memcpy(o + off, &v, 2); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static int16_t rd16(const uint8_t *o, size_t off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void wr16(uint8_t *o, size_t off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
 
 void RDropRef67(RRef67 *r, void (*release)(uint32_t, uint32_t))
 {
@@ -35,7 +51,10 @@ static uint32_t recCount(const uint8_t *obj, void (*prepare)(const uint8_t *))
     return (rd32(obj, 0x4c) - rd32(obj, 0x48)) / 0x18;
 }
 
-uint32_t RRecCount24(const uint8_t *obj, void (*prepare)(const uint8_t *)) { return recCount(obj, prepare); }
+uint32_t RRecCount24(const uint8_t *obj, void (*prepare)(const uint8_t *))
+{
+    return recCount(obj, prepare);
+}
 
 uint32_t RRecWordAt(const uint8_t *obj, uint32_t idx, void (*prepare)(const uint8_t *), uint32_t (*rd)(uint32_t))
 {
@@ -61,7 +80,8 @@ uint32_t RMoveFromOffset(int start, size_t n, void *dst, const uint8_t *const *b
     return 0;
 }
 
-void RStorePairNotify(uint8_t *obj, const uint32_t pt[2], size_t notifyOff, uint32_t (*getter)(void), void (*notify)(uint32_t, uint32_t, const uint32_t *))
+void RStorePairNotify(uint8_t *obj, const uint32_t pt[2], size_t notifyOff, uint32_t (*getter)(void),
+                      void (*notify)(uint32_t, uint32_t, const uint32_t *))
 {
     wr32(obj, 0x20, pt[0]);
     wr32(obj, 0x24, pt[1]);

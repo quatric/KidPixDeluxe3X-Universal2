@@ -18,8 +18,7 @@ int RFillBufferSizes(uint32_t *table, uint32_t total)
     uint32_t *e = p + table[0] * 3;
     for (; p != e; p += 3) {
         if (p[0] == 0) {
-            if (p[1] == 0 || p[2] == 0)
-                return 0;
+            if (p[1] == 0 || p[2] == 0) return 0;
             p[0] = total / table[0];
         }
     }
@@ -32,23 +31,20 @@ uint32_t RSetProp1a(uint8_t *obj, int sel, const uint32_t *in, uint32_t (*fallba
         memcpy(obj + 300, in, 4);
         return 0;
     }
-    if (sel != 0x1d)
-        return fallback();
+    if (sel != 0x1d) return fallback();
     return 0xffffd58f;
 }
 
 uint32_t RGetProp1a(const uint8_t *obj, int sel, uint32_t *out, uint32_t (*fallback)(void))
 {
-    if (sel != 0x1a)
-        return fallback();
+    if (sel != 0x1a) return fallback();
     memcpy(out, obj + 300, 4);
     return 0;
 }
 
 uint32_t RGetPropFa01(const uint8_t *obj, uint32_t sel, uint32_t kind, uint32_t *out, uint32_t (*fallback)(void))
 {
-    if (sel != 0xfa01 || kind != 1)
-        return fallback();
+    if (sel != 0xfa01 || kind != 1) return fallback();
     uint32_t v;
     memcpy(&v, obj + 0x1a4, 4);
     *out = v;

@@ -2,9 +2,23 @@
 #include <stdlib.h>
 #include <string.h>
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static float rf(const RGuest70 *g, uint32_t a) { uint32_t w = g->rd32(a); float f; memcpy(&f, &w, 4); return f; }
-static void wf(const RGuest70 *g, uint32_t a, float f) { uint32_t w; memcpy(&w, &f, 4); g->wr32(a, w); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static float rf(const RGuest70 *g, uint32_t a)
+{
+    uint32_t w = g->rd32(a);
+    float f;
+    memcpy(&f, &w, 4);
+    return f;
+}
+static void wf(const RGuest70 *g, uint32_t a, float f)
+{
+    uint32_t w;
+    memcpy(&w, &f, 4);
+    g->wr32(a, w);
+}
 
 void RAccumulateNudge(const RGuest70 *g, uint32_t p, int32_t n, uint32_t buf, RCall8 node, RCall8 set, RCall8 refresh)
 {
@@ -24,13 +38,16 @@ void RInitGlobalRect(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t gb, uin
 {
     if (a != 1 || b != 0xffff) return;
     static const uint32_t v[8] = {0, 0, 0x44480000, 0x44160000, 0xbf800000, 0xbf800000, 0x40000000, 0x40000000};
-    for (int i = 0; i < 8; i++) g->wr32(gb + 4 * i, v[i]);
+    for (int i = 0; i < 8; i++)
+        g->wr32(gb + 4 * i, v[i]);
     uint32_t n = alloc(0x10, 0, 0, 0, 0, 0, 0, 0);
     g->wr32(gptr, n);
-    for (int i = 0; i < 4; i++) g->wr32(n + 4 * i, g->rd32(gb + 4 * i));
+    for (int i = 0; i < 4; i++)
+        g->wr32(n + 4 * i, g->rd32(gb + 4 * i));
 }
 
-void RApplyPaletteColor(const RGuest70 *g, uint32_t p, uint32_t table, uint32_t buf, uint32_t out, RCall8 mk, RCall8 apply)
+void RApplyPaletteColor(const RGuest70 *g, uint32_t p, uint32_t table, uint32_t buf, uint32_t out, RCall8 mk,
+                        RCall8 apply)
 {
     uint32_t o = g->rd32(p + 200);
     if (o == 0) return;
@@ -48,7 +65,10 @@ void RCopyCenter(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f1, RCall8 re
     g->wr16(p + 0x10, g->rd16(q + 0xc));
     uint32_t u = f1(g->rd32(p + 8), q, 0, 0, 0, 0, 0, 0);
     uint32_t old = g->rd32(p + 0x14);
-    if (old != 0) { rel(old, 0, 0, 0, 0, 0, 0, 0); del(old, 0, 0, 0, 0, 0, 0, 0); }
+    if (old != 0) {
+        rel(old, 0, 0, 0, 0, 0, 0, 0);
+        del(old, 0, 0, 0, 0, 0, 0, 0);
+    }
     g->wr32(p + 0x14, f3(u, 0, 0, 0, 0, 0, 0, 0));
     int32_t w20 = (int32_t)g->rd32(q + 0x20), w24 = (int32_t)g->rd32(q + 0x24);
     int16_t hi = (int16_t)(((w20 >> 16) + (w24 >> 16)) / 2);
@@ -63,12 +83,16 @@ void RSetArraySlot(const RGuest70 *g, uint32_t p, uint32_t v, int16_t index, RCa
     uint32_t base = g->rd32(p + 0x260);
     if (u >= (uint32_t)(((int32_t)(g->rd32(p + 0x264) - base)) >> 2)) return;
     uint32_t old = g->rd32(base + u * 4);
-    if (old != 0) { del(old, 0, 0, 0, 0, 0, 0, 0); base = g->rd32(p + 0x260); }
+    if (old != 0) {
+        del(old, 0, 0, 0, 0, 0, 0, 0);
+        base = g->rd32(p + 0x260);
+    }
     g->wr32(base + u * 4, g->rd32(g->rd32(v)));
     if (g->rd32(p + 0xb50) != 0) refresh(g->rd32(p + 0xb50), 0, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RGuardedHookOut(const RGuest70 *g, uint32_t flagAddr, uint32_t hookAddr, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t scratch, uint32_t out, RCall8 init, RCall8 hook)
+uint32_t RGuardedHookOut(const RGuest70 *g, uint32_t flagAddr, uint32_t hookAddr, uint32_t a, uint32_t b, uint32_t c,
+                         uint32_t d, uint32_t e, uint32_t scratch, uint32_t out, RCall8 init, RCall8 hook)
 {
     if (rb(g, flagAddr) == 0) {
         g->wr8(flagAddr, 1);
@@ -95,7 +119,8 @@ void RSetThreadDeadline(const RGuest70 *g, uint32_t p, uint32_t v, uint8_t flag,
     policy(thr(g->rd32(p + 4)), 3, &d, 1);
 }
 
-void RSetThreadTimeConstraint(const RGuest70 *g, uint32_t p, int32_t a, uint32_t b, uint32_t c, uint8_t d, RThread108 thr, RPolicy108 policy)
+void RSetThreadTimeConstraint(const RGuest70 *g, uint32_t p, int32_t a, uint32_t b, uint32_t c, uint8_t d,
+                              RThread108 thr, RPolicy108 policy)
 {
     g->wr32(p + 0x18, (uint32_t)a);
     g->wr32(p + 0x1c, b);

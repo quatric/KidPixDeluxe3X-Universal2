@@ -16,7 +16,9 @@ static void wd(const RGuest70 *g, uint32_t a, double d)
     g->wr32(a + 4, (uint32_t)(u >> 32));
 }
 
-void RDestroyCustomWindow(const RGuest70 *g, uint32_t p, uint32_t vt0, uint32_t vt4, uint32_t scratch, RCall8 removeNotify, RCall8 freeObj, RCall8 removeTimer, RCall8 disposeRgn, RCall8 base, RCall8 deleteP)
+void RDestroyCustomWindow(const RGuest70 *g, uint32_t p, uint32_t vt0, uint32_t vt4, uint32_t scratch,
+                          RCall8 removeNotify, RCall8 freeObj, RCall8 removeTimer, RCall8 disposeRgn, RCall8 base,
+                          RCall8 deleteP)
 {
     g->wr32(p, vt0);
     g->wr32(p + 4, vt4);
@@ -37,7 +39,8 @@ void RDestroyCustomWindow(const RGuest70 *g, uint32_t p, uint32_t vt0, uint32_t 
     deleteP(p, 0, 0, 0, 0, 0, 0, 0);
 }
 
-int32_t RLabelExtraWidth(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 save, RCall8 restore, RCall8 bounds, RCall8 layout, RCall8 themeDims)
+int32_t RLabelExtraWidth(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 save, RCall8 restore, RCall8 bounds,
+                         RCall8 layout, RCall8 themeDims)
 {
     if (g->rd32(p + 0x1c) == 0) return 0;
     save(0, 0, 0, 0, 0, 0, 0, 0);
@@ -54,7 +57,8 @@ int32_t RLabelExtraWidth(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8
     return r;
 }
 
-uint32_t RCountedStreamRead(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, RCall8 check, RVcall75 vcall, RCall8 fail)
+uint32_t RCountedStreamRead(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, RCall8 check,
+                            RVcall75 vcall, RCall8 fail)
 {
     uint32_t s = g->rd32(p1 + 0xa8);
     if (s == 0) {

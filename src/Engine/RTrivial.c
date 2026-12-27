@@ -40,16 +40,16 @@ const RVptrInit kRVptrInits[] = {
 const unsigned kRVptrInitCount = sizeof kRVptrInits / sizeof kRVptrInits[0];
 
 const RForwardAccessor kRForwardAccessors[] = {
-    {0x001fd540, "_player", 0x1fde9e, 0, 1, 0}, /* FUN_001fd540 */
-    {0x001fd56c, "_player", 0x8, 1, 0, 0}, /* FUN_001fd56c */
-    {0x001fd592, "_player", 0x9, 1, 0, 0}, /* FUN_001fd592 */
-    {0x001fd5ea, "_player", 0x3, 1, 1, 0}, /* FUN_001fd5ea */
-    {0x001fd66e, "_player", 0x1fc196, 0, 1, 0}, /* FUN_001fd66e */
-    {0x001fd824, "_player", 0x1fde9e, 0, 1, 0}, /* FUN_001fd824 */
-    {0x001fd850, "_player", 0x8, 1, 0, 0}, /* FUN_001fd850 */
-    {0x001fd876, "_player", 0x9, 1, 0, 0}, /* FUN_001fd876 */
-    {0x001fd8ce, "_player", 0x3, 1, 1, 0}, /* FUN_001fd8ce */
-    {0x001fd952, "_player", 0x1fc196, 0, 1, 0}, /* FUN_001fd952 */
+    {0x001fd540, "_player", 0x1fde9e, 0, 1, 0},           /* FUN_001fd540 */
+    {0x001fd56c, "_player", 0x8, 1, 0, 0},                /* FUN_001fd56c */
+    {0x001fd592, "_player", 0x9, 1, 0, 0},                /* FUN_001fd592 */
+    {0x001fd5ea, "_player", 0x3, 1, 1, 0},                /* FUN_001fd5ea */
+    {0x001fd66e, "_player", 0x1fc196, 0, 1, 0},           /* FUN_001fd66e */
+    {0x001fd824, "_player", 0x1fde9e, 0, 1, 0},           /* FUN_001fd824 */
+    {0x001fd850, "_player", 0x8, 1, 0, 0},                /* FUN_001fd850 */
+    {0x001fd876, "_player", 0x9, 1, 0, 0},                /* FUN_001fd876 */
+    {0x001fd8ce, "_player", 0x3, 1, 1, 0},                /* FUN_001fd8ce */
+    {0x001fd952, "_player", 0x1fc196, 0, 1, 0},           /* FUN_001fd952 */
     {0x00200cc6, "_privateAudioData", 0x201a92, 0, 0, 0}, /* FUN_00200cc6 */
     {0x00200d02, "_privateAudioData", 0x201992, 0, 0, 0}, /* FUN_00200d02 */
     {0x00200d28, "_privateAudioData", 0x201b5c, 0, 0, 0}, /* FUN_00200d28 */
@@ -58,7 +58,10 @@ const RForwardAccessor kRForwardAccessors[] = {
 };
 const unsigned kRForwardAccessorCount = sizeof kRForwardAccessors / sizeof kRForwardAccessors[0];
 
-static uint32_t cut(uint32_t v, int width) { return width == 1 ? (v & 0xff) : width == 2 ? (v & 0xffff) : v; }
+static uint32_t cut(uint32_t v, int width)
+{
+    return width == 1 ? (v & 0xff) : width == 2 ? (v & 0xffff) : v;
+}
 
 uint32_t RGlobalRun(RPropBag *globals, uint32_t address, uint32_t arg, int *found)
 {
@@ -67,7 +70,8 @@ uint32_t RGlobalRun(RPropBag *globals, uint32_t address, uint32_t arg, int *foun
         if (a->address != address) continue;
         char key[16];
         static const char hex[] = "0123456789abcdef";
-        for (int k = 0; k < 8; k++) key[k] = hex[(a->data >> (28 - 4 * k)) & 15];
+        for (int k = 0; k < 8; k++)
+            key[k] = hex[(a->data >> (28 - 4 * k)) & 15];
         key[8] = 0;
         if (found) *found = 1;
         if (a->kind == RGLOBAL_ADDRESS) return a->data;
@@ -103,14 +107,20 @@ uint32_t RForwardRun(const RPropBag *bag, uint32_t address, uint32_t arg, RForwa
     return 0;
 }
 
-uint32_t RPropGetKey(const RPropBag *bag, const char *key) { return RPropGet(bag, key); }
+uint32_t RPropGetKey(const RPropBag *bag, const char *key)
+{
+    return RPropGet(bag, key);
+}
 void RPropSetKey(RPropBag *bag, const char *key, uint32_t v)
 {
     /* the bag keeps the key pointer, so keys are copied into a small pool */
     static char pool[64][9];
     static unsigned used;
     for (unsigned i = 0; i < bag->count; i++)
-        if (strcmp(bag->names[i], key) == 0) { bag->values[i] = v; return; }
+        if (strcmp(bag->names[i], key) == 0) {
+            bag->values[i] = v;
+            return;
+        }
     if (used < 64 && bag->count < 64) {
         strcpy(pool[used], key);
         RPropSet(bag, pool[used++], v);

@@ -1,6 +1,15 @@
 #include "RLeaf154.h"
 
-static float bitsf(uint32_t u) { union { uint32_t u; float f; } c; c.u = u; return c.f; }
+static float bitsf(uint32_t u)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.u = u;
+    return c.f;
+}
 static uint32_t toUint(float f)
 {
     if (f <= 0.0f) f = 0.0f;
@@ -9,7 +18,8 @@ static uint32_t toUint(float f)
     return (uint32_t)(int32_t)f;
 }
 
-uint32_t RColorComponentsString(const RGuest70 *g, uint32_t self, uint32_t cls, uint32_t fmt, uint32_t scratch, RMsg113 msg, RMsgFmt5_154 msgFmt, float (*roundf_)(float))
+uint32_t RColorComponentsString(const RGuest70 *g, uint32_t self, uint32_t cls, uint32_t fmt, uint32_t scratch,
+                                RMsg113 msg, RMsgFmt5_154 msgFmt, float (*roundf_)(float))
 {
     msg(self, "getComponents:", scratch, 0);
     uint32_t a = toUint(roundf_(bitsf(g->rd32(scratch + 12)) * 100.0f));
@@ -19,7 +29,8 @@ uint32_t RColorComponentsString(const RGuest70 *g, uint32_t self, uint32_t cls, 
     return msgFmt(cls, "stringWithFormat:", fmt, d, c, b, a);
 }
 
-int32_t RRunPublishSheet(const RGuest70 *g, uint32_t self, uint32_t app, uint32_t emptyStr, uint32_t cls, uint32_t scratch, RCall8 curDoc, RCall8 fallbackDoc, RCall8 fill, RMsg113 msg)
+int32_t RRunPublishSheet(const RGuest70 *g, uint32_t self, uint32_t app, uint32_t emptyStr, uint32_t cls,
+                         uint32_t scratch, RCall8 curDoc, RCall8 fallbackDoc, RCall8 fill, RMsg113 msg)
 {
     uint32_t win = msg(self, "window", 0, 0);
     if (win == 0) return -0x3e9;
@@ -40,7 +51,8 @@ int32_t RRunPublishSheet(const RGuest70 *g, uint32_t self, uint32_t app, uint32_
     return (int32_t)msg(app, "runModalForWindow:", win, 0);
 }
 
-uint32_t RSizedOpen(const RGuest70 *g, uint32_t p1, uint32_t p2, RCall8 make, RCall8 drop, uint32_t p5, uint32_t scratch, RCall8 size, RCall8 funopen, RCall8 close, RCall8 release)
+uint32_t RSizedOpen(const RGuest70 *g, uint32_t p1, uint32_t p2, RCall8 make, RCall8 drop, uint32_t p5,
+                    uint32_t scratch, RCall8 size, RCall8 funopen, RCall8 close, RCall8 release)
 {
     uint32_t data = 0;
     if (p1 == 0) return 0;

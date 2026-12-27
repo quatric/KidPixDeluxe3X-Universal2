@@ -1,6 +1,7 @@
 #include "RLeaf198.h"
 
-uint32_t RBackgroundFileName(const RGuest70 *g, uint32_t arg, uint32_t userTab, uint32_t commonTab, RCall8 cast, RCall8 badCast)
+uint32_t RBackgroundFileName(const RGuest70 *g, uint32_t arg, uint32_t userTab, uint32_t commonTab, RCall8 cast,
+                             RCall8 badCast)
 {
     uint32_t o = cast(g->rd32(arg), 0, 0, 0, 0, 0, 0, 0);
     uint32_t idx;
@@ -13,7 +14,8 @@ uint32_t RBackgroundFileName(const RGuest70 *g, uint32_t arg, uint32_t userTab, 
     return g->rd32(userTab + idx * 4);
 }
 
-uint32_t RBackgroundDirName(const RGuest70 *g, uint32_t arg, uint32_t userTab, uint32_t commonTab, uint32_t nonLocalTab, RCall8 cast, RCall8 badCast)
+uint32_t RBackgroundDirName(const RGuest70 *g, uint32_t arg, uint32_t userTab, uint32_t commonTab, uint32_t nonLocalTab,
+                            RCall8 cast, RCall8 badCast)
 {
     uint32_t o = cast(g->rd32(arg), 0, 0, 0, 0, 0, 0, 0);
     uint32_t idx;
@@ -30,11 +32,14 @@ uint32_t RBackgroundDirName(const RGuest70 *g, uint32_t arg, uint32_t userTab, u
     return g->rd32(userTab + idx * 4);
 }
 
-uint32_t RDispatchCounted(const RGuest70 *g, uint32_t self, uint32_t arg, uint32_t extra, uint32_t objSlot, RCall8 cast, RCall8 badCast, RCall8 send, RVcall75 vc)
+uint32_t RDispatchCounted(const RGuest70 *g, uint32_t self, uint32_t arg, uint32_t extra, uint32_t objSlot, RCall8 cast,
+                          RCall8 badCast, RCall8 send, RVcall75 vc)
 {
     uint32_t o = cast(g->rd32(arg), 0, 0, 0, 0, 0, 0, 0);
-    if (o == 0) o = badCast(0, 0, 0, 0, 0, 0, 0, 0);
-    else if ((int32_t)g->rd32(o + 8) < 4) return 0;
+    if (o == 0)
+        o = badCast(0, 0, 0, 0, 0, 0, 0, 0);
+    else if ((int32_t)g->rd32(o + 8) < 4)
+        return 0;
     g->wr32(objSlot, o);
     g->wr32(o + 4, g->rd32(o + 4) + 1);
     send(self, objSlot, extra, 0, 0, 0, 0, 0);
@@ -45,7 +50,8 @@ uint32_t RDispatchCounted(const RGuest70 *g, uint32_t self, uint32_t arg, uint32
     return 1;
 }
 
-uint32_t RQueryRange(const RGuest70 *g, uint32_t self, uint32_t out, uint32_t defaultAddr, uint32_t errSlot, uint64_t (*query)(uint32_t errSlot))
+uint32_t RQueryRange(const RGuest70 *g, uint32_t self, uint32_t out, uint32_t defaultAddr, uint32_t errSlot,
+                     uint64_t (*query)(uint32_t errSlot))
 {
     if (out != 0) {
         g->wr32(out, g->rd32(defaultAddr));

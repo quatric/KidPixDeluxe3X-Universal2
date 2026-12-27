@@ -1,8 +1,12 @@
 #include "RLeaf142.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-void RInsertReturn(const RGuest70 *g, uint32_t ctl, uint32_t scratch, RCall8 sizeOf, RCall8 alloc, RCall8 getData, RCall8 setData, RCall8 release)
+void RInsertReturn(const RGuest70 *g, uint32_t ctl, uint32_t scratch, RCall8 sizeOf, RCall8 alloc, RCall8 getData,
+                   RCall8 setData, RCall8 release)
 {
     uint32_t h2 = scratch, h1 = scratch + 8, size = scratch + 16, sel = scratch + 20;
     g->wr32(sel, 0);
@@ -15,11 +19,13 @@ void RInsertReturn(const RGuest70 *g, uint32_t ctl, uint32_t scratch, RCall8 siz
     uint32_t src = g->rd32(h1 + 4), dst = g->rd32(h2 + 4);
     int32_t s0 = (int16_t)g->rd16(sel), e0 = (int16_t)g->rd16(sel + 2), n = (int32_t)g->rd32(size);
     if (s0 > 0)
-        for (int32_t i = 0; i < s0; i++) g->wr8(dst + (uint32_t)i, rb(g, src + (uint32_t)i));
+        for (int32_t i = 0; i < s0; i++)
+            g->wr8(dst + (uint32_t)i, rb(g, src + (uint32_t)i));
     g->wr8(dst + (uint32_t)(int32_t)(int16_t)s0, 0xd);
     int32_t cnt = n - e0;
     if (cnt > 0)
-        for (int32_t i = 0; i < cnt; i++) g->wr8(dst + (uint32_t)(s0 + 1 + i), rb(g, src + (uint32_t)(e0 + i)));
+        for (int32_t i = 0; i < cnt; i++)
+            g->wr8(dst + (uint32_t)(s0 + 1 + i), rb(g, src + (uint32_t)(e0 + i)));
     setData(ctl, 5, 0x74657874, (uint32_t)((n + 1) - (e0 - s0)), dst, 0, 0, 0);
     uint16_t c = (uint16_t)(s0 + 1);
     g->wr32(sel, ((uint32_t)c << 16) | c);
@@ -28,7 +34,10 @@ void RInsertReturn(const RGuest70 *g, uint32_t ctl, uint32_t scratch, RCall8 siz
     release(h1, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void RCreateIndicatorWindow(const RGuest70 *g, uint32_t p, int16_t idx, uint32_t tabAddr, uint32_t counterAddr, uint32_t tokA, uint32_t tokB, uint32_t scratch, RCall8 dispose, RCall8 make, RCall8 lookup, RCall8 setName, RVcall75 vcall, RCall8 curObj, RCall8 hide, RCall8 show, RCall8 after1, RCall8 after2)
+void RCreateIndicatorWindow(const RGuest70 *g, uint32_t p, int16_t idx, uint32_t tabAddr, uint32_t counterAddr,
+                            uint32_t tokA, uint32_t tokB, uint32_t scratch, RCall8 dispose, RCall8 make, RCall8 lookup,
+                            RCall8 setName, RVcall75 vcall, RCall8 curObj, RCall8 hide, RCall8 show, RCall8 after1,
+                            RCall8 after2)
 {
     uint32_t w = g->rd32(p + 0xb58);
     if (w != 0) {

@@ -6,16 +6,34 @@
 static double rd(const RGuest70 *g, uint32_t a)
 {
     uint64_t v = (uint64_t)g->rd32(a) | (uint64_t)g->rd32(a + 4) << 32;
-    double d; memcpy(&d, &v, 8); return d;
+    double d;
+    memcpy(&d, &v, 8);
+    return d;
 }
 static void wd(const RGuest70 *g, uint32_t a, double d)
 {
-    uint64_t v; memcpy(&v, &d, 8);
-    g->wr32(a, (uint32_t)v); g->wr32(a + 4, (uint32_t)(v >> 32));
+    uint64_t v;
+    memcpy(&v, &d, 8);
+    g->wr32(a, (uint32_t)v);
+    g->wr32(a + 4, (uint32_t)(v >> 32));
 }
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint32_t fbits(float f) { uint32_t w; memcpy(&w, &f, 4); return w; }
-static float rf(const RGuest70 *g, uint32_t a) { uint32_t w = g->rd32(a); float f; memcpy(&f, &w, 4); return f; }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint32_t fbits(float f)
+{
+    uint32_t w;
+    memcpy(&w, &f, 4);
+    return w;
+}
+static float rf(const RGuest70 *g, uint32_t a)
+{
+    uint32_t w = g->rd32(a);
+    float f;
+    memcpy(&f, &w, 4);
+    return f;
+}
 
 void RScaleByRatio(const RGuest70 *g, uint32_t p, uint32_t q, RVcall75 vc, RFloatVcall111 vf)
 {
@@ -29,8 +47,10 @@ uint32_t RSeekSeconds(const RGuest70 *g, uint32_t p, int32_t n, RFloatCall111 ge
 {
     uint32_t o = g->rd32(p + 0x3c);
     float f;
-    if (n == -1) f = getF(o);
-    else f = (float)(((double)(uint32_t)n) * 0.001 * rd(g, o + g->rd32(g->rd32(o) - 0xc) + 100));
+    if (n == -1)
+        f = getF(o);
+    else
+        f = (float)(((double)(uint32_t)n) * 0.001 * rd(g, o + g->rd32(g->rd32(o) - 0xc) + 100));
     set(o, fbits(f), 0, 0, 0, 0, 0, 0);
     return 0;
 }
@@ -87,10 +107,12 @@ int RBelowLimit111(const RGuest70 *g, uint32_t p, uint32_t scratch, uint32_t fAd
 {
     uint32_t u = RClampedFromPair(g, p, scratch, f);
     uint32_t w = g->rd32(p + 0x18);
-    return (float)(u >> 16) * 65536.0f + (float)(u & 0xffff) < ((float)(w >> 16) * 65536.0f + (float)(w & 0xffff)) * rf(g, fAddr);
+    return (float)(u >> 16) * 65536.0f + (float)(u & 0xffff) <
+           ((float)(w >> 16) * 65536.0f + (float)(w & 0xffff)) * rf(g, fAddr);
 }
 
-uint32_t RRateHook(const RGuest70 *g, uint32_t p, uint32_t tp, uint8_t flags, RFloatCall111 getF, int16_t (*hook)(uint32_t, double, uint32_t))
+uint32_t RRateHook(const RGuest70 *g, uint32_t p, uint32_t tp, uint8_t flags, RFloatCall111 getF,
+                   int16_t (*hook)(uint32_t, double, uint32_t))
 {
     double t = rd(g, tp);
     float f = getF(p);
@@ -101,7 +123,8 @@ uint32_t RRateHook(const RGuest70 *g, uint32_t p, uint32_t tp, uint8_t flags, RF
     return (flags & 4) ? 0xffffffd9 : 0;
 }
 
-float RReadDefaultLevel(const RGuest70 *g, uint32_t p, uint32_t (*lookup)(uint32_t, uint32_t), double (*toD)(uint32_t), RCall8 rel)
+float RReadDefaultLevel(const RGuest70 *g, uint32_t p, uint32_t (*lookup)(uint32_t, uint32_t), double (*toD)(uint32_t),
+                        RCall8 rel)
 {
     uint32_t h = g->rd32(p + 0x870);
     if (h != 0) {

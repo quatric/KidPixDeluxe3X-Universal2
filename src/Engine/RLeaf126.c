@@ -1,14 +1,23 @@
 #include "RLeaf126.h"
 #include <string.h>
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static void wf(const RGuest70 *g, uint32_t a, float f) { uint32_t w; memcpy(&w, &f, 4); g->wr32(a, w); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static void wf(const RGuest70 *g, uint32_t a, float f)
+{
+    uint32_t w;
+    memcpy(&w, &f, 4);
+    g->wr32(a, w);
+}
 static int16_t shortOf(RMsg113 msg, uint32_t options, uint32_t key)
 {
     return (int16_t)msg(msg(options, "objectForKey:", key, 0), "shortValue", 0, 0);
 }
 
-void RSetCanvasFromOptions(const RGuest70 *g, uint32_t self, uint32_t options, uint32_t keyW, uint32_t keyH, uint32_t keyX, uint32_t keyY, uint32_t keyRef, RMsg113 msg)
+void RSetCanvasFromOptions(const RGuest70 *g, uint32_t self, uint32_t options, uint32_t keyW, uint32_t keyH,
+                           uint32_t keyX, uint32_t keyY, uint32_t keyRef, RMsg113 msg)
 {
     int16_t w = shortOf(msg, options, keyW);
     if (!(0.0f < (float)(int)w)) return;
@@ -22,7 +31,8 @@ void RSetCanvasFromOptions(const RGuest70 *g, uint32_t self, uint32_t options, u
     g->wr32(self + 52, g->rd32(bytes));
 }
 
-void RAudioDeviceListChanged(const RGuest70 *g, uint32_t self, uint32_t note, uint32_t keyIndex, uint32_t keyAttr, RMsg113 msg)
+void RAudioDeviceListChanged(const RGuest70 *g, uint32_t self, uint32_t note, uint32_t keyIndex, uint32_t keyAttr,
+                             RMsg113 msg)
 {
     uint32_t info = msg(note, "userInfo", 0, 0);
     uint32_t idx = msg(info, "objectForKey:", keyIndex, 0);
@@ -39,11 +49,14 @@ void RAudioDeviceListChanged(const RGuest70 *g, uint32_t self, uint32_t note, ui
         uint32_t attr = msg(dev, "attributeForKey:", keyAttr, 0);
         if ((msg(attr, "boolValue", 0, 0) & 0xff) == 0) return;
     }
-    if ((rb(g, self + 184) & 8) == 0) msg(g->rd32(self + 100), "stopRun", 0, 0);
-    else msg(self, "RVideoRecordingWindowController_finishRecord", 0, 0);
+    if ((rb(g, self + 184) & 8) == 0)
+        msg(g->rd32(self + 100), "stopRun", 0, 0);
+    else
+        msg(self, "RVideoRecordingWindowController_finishRecord", 0, 0);
 }
 
-void RSignInSheetEnded(const RGuest70 *g, uint32_t self, uint32_t sheet, int32_t returnCode, uint32_t global, RMsg113 msg)
+void RSignInSheetEnded(const RGuest70 *g, uint32_t self, uint32_t sheet, int32_t returnCode, uint32_t global,
+                       RMsg113 msg)
 {
     g->wr32(self + 152, g->rd32(self + 152) | 1);
     msg(sheet, "orderOut:", self, 0);

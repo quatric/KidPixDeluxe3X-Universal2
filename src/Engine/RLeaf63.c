@@ -2,8 +2,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
 
 uint32_t RSwapCurrent(uint8_t *obj, uint32_t item, uint32_t (*rd)(uint32_t), void (*release)(uint32_t, int, int))
 {
@@ -28,7 +36,8 @@ uint32_t RReleaseAllSlots(const uint8_t *obj, uint32_t (*rd)(uint32_t), void (*r
 void RDestroyWordVec(RWordVec63 *v, void (*destroy)(uint32_t), void (*fin)(RWordVec63 *))
 {
     if (!v) return;
-    for (uint32_t *p = v->begin; p != v->end; p++) destroy(*p);
+    for (uint32_t *p = v->begin; p != v->end; p++)
+        destroy(*p);
     fin(v);
     free(v);
 }
@@ -44,7 +53,8 @@ void RFreeList(RNode63 *head, void (*destroy)(void *))
     }
 }
 
-void RWithTempList(uint32_t a, uint32_t b, uint32_t c, uint32_t d, void (*build)(RNode63 *, uint32_t, uint32_t), void (*use)(uint32_t, uint32_t, RNode63 *))
+void RWithTempList(uint32_t a, uint32_t b, uint32_t c, uint32_t d, void (*build)(RNode63 *, uint32_t, uint32_t),
+                   void (*use)(uint32_t, uint32_t, RNode63 *))
 {
     RNode63 list = {&list, &list};
     build(&list, c, d);

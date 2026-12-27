@@ -1,6 +1,7 @@
 #include "RLeaf79.h"
 
-void RDeletingDtor(const RGuest70 *g, uint32_t obj, uint32_t vptr, uint32_t member, RCall8 release, RCall8 base, RCall8 del)
+void RDeletingDtor(const RGuest70 *g, uint32_t obj, uint32_t vptr, uint32_t member, RCall8 release, RCall8 base,
+                   RCall8 del)
 {
     g->wr32(obj, vptr);
     uint32_t m = g->rd32(obj + member * 4);

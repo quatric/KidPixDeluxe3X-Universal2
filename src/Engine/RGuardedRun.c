@@ -5,12 +5,16 @@ const RGuarded *RGuardedFind(uint32_t addr)
     unsigned lo = 0, hi = kRGuardedCount;
     while (lo < hi) {
         unsigned mid = (lo + hi) / 2;
-        if (kRGuarded[mid].addr < addr) lo = mid + 1; else hi = mid;
+        if (kRGuarded[mid].addr < addr)
+            lo = mid + 1;
+        else
+            hi = mid;
     }
     return lo < kRGuardedCount && kRGuarded[lo].addr == addr ? &kRGuarded[lo] : 0;
 }
 
-intptr_t RGuardedRun(const RGuarded *g, const intptr_t *params, intptr_t (*do_call)(uint32_t, const intptr_t *, int, void *), void *ctx)
+intptr_t RGuardedRun(const RGuarded *g, const intptr_t *params,
+                     intptr_t (*do_call)(uint32_t, const intptr_t *, int, void *), void *ctx)
 {
     int same = (int32_t)params[g->param] == g->value;
     int pass = g->notEqual ? !same : same;

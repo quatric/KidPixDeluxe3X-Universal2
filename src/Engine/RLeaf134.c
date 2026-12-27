@@ -1,7 +1,13 @@
 #include "RLeaf134.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t ld(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
 
 uint32_t RRowLookupMax(const RGuest70 *g, uint32_t p1, uint32_t out, uint32_t gAddr)
 {
@@ -36,7 +42,8 @@ uint32_t RRowLookupMax(const RGuest70 *g, uint32_t p1, uint32_t out, uint32_t gA
     return g->rd32(g->rd32(gAddr) + 0x1790 + (uint32_t)((int32_t)acc * 4));
 }
 
-uint32_t RParseResourceList(const RGuest70 *g, uint32_t p1, uint32_t gAddr, uint32_t scratch, RCall64_134 make64, RCall8 fix, RCall8 onList, RCall8 onItem, RCall8 done)
+uint32_t RParseResourceList(const RGuest70 *g, uint32_t p1, uint32_t gAddr, uint32_t scratch, RCall64_134 make64,
+                            RCall8 fix, RCall8 onList, RCall8 onItem, RCall8 done)
 {
     int16_t id = (int16_t)(g->rd16(p1 + 4) - 20000);
     if (id < 0) return 0;

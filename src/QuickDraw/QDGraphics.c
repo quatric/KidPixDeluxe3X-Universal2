@@ -36,7 +36,10 @@ static QDGraphicsImporter *fromSource(CGImageSourceRef src)
 {
     if (!src) return NULL;
     CGImageRef image = CGImageSourceGetCount(src) ? CGImageSourceCreateImageAtIndex(src, 0, NULL) : NULL;
-    if (!image) { CFRelease(src); return NULL; }
+    if (!image) {
+        CFRelease(src);
+        return NULL;
+    }
     QDGraphicsImporter *imp = calloc(1, sizeof *imp);
     imp->image = image;
     imp->codecType = codecOf(src);
@@ -169,7 +172,10 @@ QDGraphicsExporter *QDGraphicsExportNew(void)
     return e;
 }
 
-void QDGraphicsExportClose(QDGraphicsExporter *e) { free(e); }
+void QDGraphicsExportClose(QDGraphicsExporter *e)
+{
+    free(e);
+}
 
 int QDGraphicsExportSetInputGWorld(QDGraphicsExporter *e, QDGWorld *world)
 {
@@ -188,8 +194,10 @@ int QDGraphicsExportSetOutputFile(QDGraphicsExporter *e, const char *path)
 int QDGraphicsExportSetOutputType(QDGraphicsExporter *e, uint32_t type)
 {
     if (!e) return QDGraphicsParamErr;
-    if (type != QD_FOURCC('P', 'N', 'G', 'f') && type != QD_FOURCC('J', 'P', 'E', 'G') && type != QD_FOURCC('T', 'I', 'F', 'F') &&
-        type != QD_FOURCC('B', 'M', 'P', 'f') && type != QD_FOURCC('G', 'I', 'F', 'f')) return QDGraphicsParamErr;
+    if (type != QD_FOURCC('P', 'N', 'G', 'f') && type != QD_FOURCC('J', 'P', 'E', 'G') &&
+        type != QD_FOURCC('T', 'I', 'F', 'F') && type != QD_FOURCC('B', 'M', 'P', 'f') &&
+        type != QD_FOURCC('G', 'I', 'F', 'f'))
+        return QDGraphicsParamErr;
     e->type = type;
     return QDGraphicsNoErr;
 }
@@ -210,10 +218,13 @@ int QDGraphicsExportDoExport(QDGraphicsExporter *e, size_t *writtenSize)
     CGImageRef image = CGBitmapContextCreateImage(c);
     CGContextRelease(c);
     if (!image) return QDGraphicsIOErr;
-    CFStringRef uti = e->type == QD_FOURCC('J', 'P', 'E', 'G') ? CFSTR("public.jpeg") : e->type == QD_FOURCC('T', 'I', 'F', 'F') ? CFSTR("public.tiff")
-                    : e->type == QD_FOURCC('B', 'M', 'P', 'f') ? CFSTR("com.microsoft.bmp") : e->type == QD_FOURCC('G', 'I', 'F', 'f') ? CFSTR("com.compuserve.gif")
-                    : CFSTR("public.png");
-    CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)e->path, (CFIndex)strlen(e->path), false);
+    CFStringRef uti = e->type == QD_FOURCC('J', 'P', 'E', 'G')   ? CFSTR("public.jpeg")
+                      : e->type == QD_FOURCC('T', 'I', 'F', 'F') ? CFSTR("public.tiff")
+                      : e->type == QD_FOURCC('B', 'M', 'P', 'f') ? CFSTR("com.microsoft.bmp")
+                      : e->type == QD_FOURCC('G', 'I', 'F', 'f') ? CFSTR("com.compuserve.gif")
+                                                                 : CFSTR("public.png");
+    CFURLRef url =
+        CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)e->path, (CFIndex)strlen(e->path), false);
     CGImageDestinationRef dest = CGImageDestinationCreateWithURL(url, uti, 1, NULL);
     CFRelease(url);
     int err = QDGraphicsIOErr;
@@ -221,7 +232,8 @@ int QDGraphicsExportDoExport(QDGraphicsExporter *e, size_t *writtenSize)
         float q = (float)e->quality / (float)QDCodecMaxQuality;
         CFNumberRef quality = CFNumberCreate(NULL, kCFNumberFloatType, &q);
         const void *keys[1] = {kCGImageDestinationLossyCompressionQuality}, *values[1] = {quality};
-        CFDictionaryRef options = CFDictionaryCreate(NULL, keys, values, 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+        CFDictionaryRef options =
+            CFDictionaryCreate(NULL, keys, values, 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
         CGImageDestinationAddImage(dest, image, options);
         if (CGImageDestinationFinalize(dest)) {
             err = QDGraphicsNoErr;

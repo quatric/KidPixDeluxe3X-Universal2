@@ -6,8 +6,7 @@
 void KPWarpPoint(KPWarp warp, int strength, int alternate, float radius, float *x, float *y)
 {
     float px = *x, py = *y;
-    if (px == 0 && py == 0)
-        return;
+    if (px == 0 && py == 0) return;
     float r = sqrtf(px * px + py * py);
     float angle = atan2f(py, px);
     switch (warp) {
@@ -29,8 +28,7 @@ void KPWarpPoint(KPWarp warp, int strength, int alternate, float radius, float *
         }
         break;
     case KPWarpRipple:
-        if (!strength)
-            break;
+        if (!strength) break;
         if (!alternate) {
             float period = (8.0f / (float)strength) * KP_PI;
             float nx = cosf(py / period) * KP_PI + px;
@@ -39,15 +37,15 @@ void KPWarpPoint(KPWarp warp, int strength, int alternate, float radius, float *
         } else {
             float period = (float)strength * 5.0f;
             float v = py / period;
-            float nx = sinf(v) * period + cosf(v) * period + sinf(px / period) * period + cosf(px / period) * period + px;
+            float nx =
+                sinf(v) * period + cosf(v) * period + sinf(px / period) * period + cosf(px / period) * period + px;
             *x = nx;
             float w = nx / period;
             *y = py + (cosf(w) * period + sinf(v) * period + cosf(v) * period + sinf(w) * period);
         }
         break;
     case KPWarpWhirl: {
-        if (!strength)
-            break;
+        if (!strength) break;
         // The twist grows towards the centre: sqrt(r * radius) / r * pi / (6 / strength).
         float twist = ((sqrtf(r * radius) / r) * KP_PI) / (6.0f / (float)strength);
         float turned = alternate ? angle - twist : angle + twist;
@@ -59,8 +57,7 @@ void KPWarpPoint(KPWarp warp, int strength, int alternate, float radius, float *
         // RBubbles (FUN_00015b9a): y moves by 4 n sin(y / n) cos(x / n); in the alternate mode with p = 4 n it
         // moves by 4 p sin(y / p) cos(x / p). x stays. (The engine divides by n = 0 into NaN; a zero strength
         // leaves the point alone here.)
-        if (!strength)
-            break;
+        if (!strength) break;
         float n = (float)strength;
         if (!alternate)
             *y = py + (n * 4.0f) * sinf(py / n) * cosf(px / n);
@@ -86,7 +83,8 @@ void KPWarpPoint(KPWarp warp, int strength, int alternate, float radius, float *
         // RWavelet (FUN_0001bf30): inside the radius the angle is turned by n sin(2 pi r / R) / (2 pi), the
         // other way in the alternate mode; the distance stays.
         if (r < radius) {
-            float turned = angle + (float)strength * (sinf((r * 6.2831855f) / radius) / (alternate ? -6.2831855f : 6.2831855f));
+            float turned =
+                angle + (float)strength * (sinf((r * 6.2831855f) / radius) / (alternate ? -6.2831855f : 6.2831855f));
             *x = cosf(turned) * r;
             *y = r * sinf(turned);
         }
@@ -94,7 +92,8 @@ void KPWarpPoint(KPWarp warp, int strength, int alternate, float radius, float *
     }
     case KPWarpKaleidoscope: {
         // The angle is multiplied by 2n, the distance divided by n pi / 2 (alternate: n pi / 3), and the
-        // point is read from the rotated-and-scaled direction (cos + sin, sin - cos) (alternate: (cos - sin, sin + cos)).
+        // point is read from the rotated-and-scaled direction (cos + sin, sin - cos) (alternate: (cos - sin, sin +
+        // cos)).
         float n = (float)strength;
         float phi = angle * n + angle * n;
         float scaled = alternate ? r / ((n * KP_PI) / 3.0f) : r / (n * KP_PI * 0.5f);
@@ -112,8 +111,7 @@ void KPWarpPoint(KPWarp warp, int strength, int alternate, float radius, float *
         // Wavy bands: x moves by pi * cos(y / (x pi / k)), then y by pi * sin(x' / (y pi / k)), with k = 10 n
         // (alternate 100 n). Points on the vertical axis stay; a zero y makes the second step undefined,
         // and the engine then reads from the centre row.
-        if (px == 0)
-            break;
+        if (px == 0) break;
         float k = (float)strength * (alternate ? 100.0f : 10.0f);
         float nx = cosf(py / ((px * KP_PI) / k)) * KP_PI + px;
         *x = nx;
@@ -131,8 +129,8 @@ static int shortOf(float f)
     return (int16_t)i;
 }
 
-void KPWarpImage(const uint32_t *src, uint32_t *dst, int width, int height, size_t rowWords,
-                 KPWarp warp, int strength, int alternate, int cx, int cy, uint32_t outside)
+void KPWarpImage(const uint32_t *src, uint32_t *dst, int width, int height, size_t rowWords, KPWarp warp, int strength,
+                 int alternate, int cx, int cy, uint32_t outside)
 {
     int side = width > height ? width : height;
     float radius = (float)(side >> 1);
@@ -149,16 +147,15 @@ void KPWarpImage(const uint32_t *src, uint32_t *dst, int width, int height, size
     }
 }
 
-void KPShearImage(const uint32_t *src, uint32_t *dst, int width, int height, size_t rowWords,
-                  int strength, int alternate, double (*random01)(void))
+void KPShearImage(const uint32_t *src, uint32_t *dst, int width, int height, size_t rowWords, int strength,
+                  int alternate, double (*random01)(void))
 {
     int reach = strength * (alternate ? 12 : 3);
     for (int y = 0; y < height; y++) {
         int shift = (int)((float)(2 * reach) * (float)random01() + 0.5f) - reach;
         for (int x = 0; x < width; x++) {
             int target = x + shift;
-            if (target >= 0 && target < width)
-                dst[(size_t)y * rowWords + target] = src[(size_t)y * rowWords + x];
+            if (target >= 0 && target < width) dst[(size_t)y * rowWords + target] = src[(size_t)y * rowWords + x];
         }
     }
 }

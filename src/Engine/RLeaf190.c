@@ -1,17 +1,26 @@
 #include "RLeaf190.h"
 
-static int16_t s16(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
-static uint16_t sw(uint16_t v) { return (uint16_t)(v << 8 | v >> 8); }
+static int16_t s16(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
+static uint16_t sw(uint16_t v)
+{
+    return (uint16_t)(v << 8 | v >> 8);
+}
 
-uint32_t RArchiveChunkLookup(const RGuest70 *g, uint32_t self, uint32_t typeId, uint32_t identifier, uint32_t scratch, RMsg113 msg, RMsg3_127 msg3, RCall8 fmt, RCall8 find)
+uint32_t RArchiveChunkLookup(const RGuest70 *g, uint32_t self, uint32_t typeId, uint32_t identifier, uint32_t scratch,
+                             RMsg113 msg, RMsg3_127 msg3, RCall8 fmt, RCall8 find)
 {
     uint32_t archive = g->rd32(self + 4);
     if (archive == 0 || ((g->rd32((self + 8) & ~3u) >> (((self + 8) & 3u) * 8)) & 0xff) == 0) return 0;
-    uint32_t name = fmt(identifier, (uint32_t)((int32_t)typeId >> 24), (uint32_t)(int32_t)(int8_t)(typeId >> 16), (uint32_t)(int32_t)(int8_t)(typeId >> 8), (uint32_t)(int32_t)(int8_t)typeId, 0, 0, 0);
+    uint32_t name = fmt(identifier, (uint32_t)((int32_t)typeId >> 24), (uint32_t)(int32_t)(int8_t)(typeId >> 16),
+                        (uint32_t)(int32_t)(int8_t)(typeId >> 8), (uint32_t)(int32_t)(int8_t)typeId, 0, 0, 0);
     uint32_t key = msg(name, "UTF8String", 0, 0);
     find(scratch, archive, key, 0, 0, 0, 0, 0);
     if (g->rd32(scratch) != 0 && g->rd32(scratch + 12) != 0)
-        return msg3(0, "chunkWithBytesNoCopy:length:bytesOwner:", g->rd32(scratch), g->rd32(scratch + 8), g->rd32(scratch + 4));
+        return msg3(0, "chunkWithBytesNoCopy:length:bytesOwner:", g->rd32(scratch), g->rd32(scratch + 8),
+                    g->rd32(scratch + 4));
     return 0;
 }
 

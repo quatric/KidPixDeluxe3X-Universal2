@@ -13,7 +13,7 @@ extern "C" {
 
 typedef struct {
     int width, height;
-    const uint8_t *coverage;   // width * height bytes, row by row, top down; valid while the archive stays open
+    const uint8_t *coverage; // width * height bytes, row by row, top down; valid while the archive stays open
 } KPPad;
 
 // Opens Brushes.MHK (the path of the file). Returns 0 on success.

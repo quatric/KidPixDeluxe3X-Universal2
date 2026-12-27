@@ -1,11 +1,29 @@
 #include "RLeaf146.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static float bitsf(uint32_t u) { union { uint32_t u; float f; } c; c.u = u; return c.f; }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static float bitsf(uint32_t u)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.u = u;
+    return c.f;
+}
 
-void RForwardFloat(uint32_t p, RDoubleCall111 get, RSetFloat146 set) { set(p, (float)get(p), 0); }
+void RForwardFloat(uint32_t p, RDoubleCall111 get, RSetFloat146 set)
+{
+    set(p, (float)get(p), 0);
+}
 
-void RForwardFloatExtra(uint32_t p, uint32_t extra, RDoubleCall111 get, RSetFloat146 set) { set(p, (float)get(p), extra); }
+void RForwardFloatExtra(uint32_t p, uint32_t extra, RDoubleCall111 get, RSetFloat146 set)
+{
+    set(p, (float)get(p), extra);
+}
 
 double RFloatOrFn(const RGuest70 *g, uint32_t p, RDoubleCall111 fn)
 {
@@ -13,7 +31,8 @@ double RFloatOrFn(const RGuest70 *g, uint32_t p, RDoubleCall111 fn)
     return fn(p);
 }
 
-void RFirstUseStart(const RGuest70 *g, uint32_t p, RVcall75 vcall, RDoubleCall111 get, RSetFloat146 set, void (*after)(void))
+void RFirstUseStart(const RGuest70 *g, uint32_t p, RVcall75 vcall, RDoubleCall111 get, RSetFloat146 set,
+                    void (*after)(void))
 {
     if (rb(g, p + 0x30) != 0) return;
     uint32_t base = p + g->rd32(g->rd32(p) - 0xc);
@@ -41,7 +60,8 @@ void RScaleRecords(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, RDoubl
     }
 }
 
-void RArmDelayTimer(const RGuest70 *g, uint32_t p, uint32_t callback, uint32_t modeAddr, uint32_t scratch, double (*now)(void), RTimerCreate118 create, uint32_t (*current)(void), RCall8 add)
+void RArmDelayTimer(const RGuest70 *g, uint32_t p, uint32_t callback, uint32_t modeAddr, uint32_t scratch,
+                    double (*now)(void), RTimerCreate118 create, uint32_t (*current)(void), RCall8 add)
 {
     if (g->rd32(p + 0x24) != 0) return;
     g->wr32(scratch, 0);
@@ -54,7 +74,9 @@ void RArmDelayTimer(const RGuest70 *g, uint32_t p, uint32_t callback, uint32_t m
     if (t != 0) add(current(), t, g->rd32(modeAddr), 0, 0, 0, 0, 0);
 }
 
-int RArmFrameTimer(const RGuest70 *g, uint32_t p, uint32_t cbA, uint32_t cbB, uint32_t callback, uint32_t allocAddr, uint32_t modeAddr, uint32_t scratch, double (*now)(void), RTimerCreate118 create, uint32_t (*current)(void), RCall8 add)
+int RArmFrameTimer(const RGuest70 *g, uint32_t p, uint32_t cbA, uint32_t cbB, uint32_t callback, uint32_t allocAddr,
+                   uint32_t modeAddr, uint32_t scratch, double (*now)(void), RTimerCreate118 create,
+                   uint32_t (*current)(void), RCall8 add)
 {
     g->wr32(scratch, 0);
     g->wr32(scratch + 4, p);

@@ -1,17 +1,23 @@
 #include "RLeaf197.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 static void memmoveG(const RGuest70 *g, uint32_t dst, uint32_t src, uint32_t n)
 {
     if (dst < src) {
-        for (uint32_t i = 0; i < n; i++) g->wr8(dst + i, rb(g, src + i));
+        for (uint32_t i = 0; i < n; i++)
+            g->wr8(dst + i, rb(g, src + i));
     } else {
-        for (uint32_t i = n; i > 0; i--) g->wr8(dst + i - 1, rb(g, src + i - 1));
+        for (uint32_t i = n; i > 0; i--)
+            g->wr8(dst + i - 1, rb(g, src + i - 1));
     }
 }
 
-void RVectorRangeInsert(const RGuest70 *g, uint32_t vec, uint32_t pos, uint32_t first, uint32_t last, RCall8 alloc, RCall8 copyRange, RCall8 copyBack, RCall8 del, RCall8 lengthError)
+void RVectorRangeInsert(const RGuest70 *g, uint32_t vec, uint32_t pos, uint32_t first, uint32_t last, RCall8 alloc,
+                        RCall8 copyRange, RCall8 copyBack, RCall8 del, RCall8 lengthError)
 {
     if (last == first) return;
     uint32_t bytes = last - first;

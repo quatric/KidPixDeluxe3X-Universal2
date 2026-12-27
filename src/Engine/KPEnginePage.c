@@ -2,15 +2,36 @@
 #include <string.h>
 #include "KPEnginePage.h"
 
-static void noInvalidate(RToolMgr *m, int32_t k, const int32_t *r, int32_t e, int32_t f) { (void)m; (void)k; (void)r; (void)e; (void)f; }
-static void noRefresh(RToolMgr *m, int32_t k, const int32_t *r) { (void)m; (void)k; (void)r; }
-static void releaseTool(RToolMgr *m) { m->tool = NULL; }
-static int32_t pack(int x, int y) { return (int32_t)((uint16_t)x | ((uint32_t)(uint16_t)y << 16)); }
+static void noInvalidate(RToolMgr *m, int32_t k, const int32_t *r, int32_t e, int32_t f)
+{
+    (void)m;
+    (void)k;
+    (void)r;
+    (void)e;
+    (void)f;
+}
+static void noRefresh(RToolMgr *m, int32_t k, const int32_t *r)
+{
+    (void)m;
+    (void)k;
+    (void)r;
+}
+static void releaseTool(RToolMgr *m)
+{
+    m->tool = NULL;
+}
+static int32_t pack(int x, int y)
+{
+    return (int32_t)((uint16_t)x | ((uint32_t)(uint16_t)y << 16));
+}
 
 void KPEnginePageInit(KPEnginePage *p, uint8_t *pixels, int width, int height, size_t rowBytes)
 {
     memset(p, 0, sizeof *p);
-    p->pixels = pixels; p->width = width; p->height = height; p->rowBytes = rowBytes;
+    p->pixels = pixels;
+    p->width = width;
+    p->height = height;
+    p->rowBytes = rowBytes;
     p->manager.invalidate = noInvalidate;
     p->manager.refresh = noRefresh;
     p->manager.releaseTool = releaseTool;
@@ -28,7 +49,8 @@ void KPEnginePageFree(KPEnginePage *p)
     p->pad = p->padOriginal = NULL;
 }
 
-void KPEnginePageSetRealBrush(KPEnginePage *p, const uint8_t *pad, int pw, int ph, const KPRealBrushSettings *s, const uint8_t rgb[3], double (*random01)(void))
+void KPEnginePageSetRealBrush(KPEnginePage *p, const uint8_t *pad, int pw, int ph, const KPRealBrushSettings *s,
+                              const uint8_t rgb[3], double (*random01)(void))
 {
     KPEnginePageFree(p);
     size_t n = (size_t)pw * (size_t)ph;
@@ -63,7 +85,8 @@ void KPEnginePageSetNeighborFx(KPEnginePage *p, KPNeighborEffect effect, int rad
     RPixelFxToolSetNeighbor(&p->pixelFx, effect);
 }
 
-void KPEnginePageSetWarp(KPEnginePage *p, RWarpKind kind, KPWarp warp, int strength, int alternate, double (*random01)(void))
+void KPEnginePageSetWarp(KPEnginePage *p, RWarpKind kind, KPWarp warp, int strength, int alternate,
+                         double (*random01)(void))
 {
     KPEnginePageFree(p);
     RWarpToolInit(&p->warp, kind, warp, strength, alternate, p->pixels, p->width, p->height, p->rowBytes, random01);
@@ -84,18 +107,28 @@ void KPEnginePageSetPath(KPEnginePage *p, void (*commit)(RPathTool *tool, void *
     p->manager.tool = &p->path.rtool;
 }
 
-void KPEnginePageSetPathStep(KPEnginePage *p, void (*step)(RPathTool *tool, void *context)) { p->path.step = step; }
+void KPEnginePageSetPathStep(KPEnginePage *p, void (*step)(RPathTool *tool, void *context))
+{
+    p->path.step = step;
+}
 
-void KPEnginePageSetTimer(KPEnginePage *p, void (*start)(void *, int, int), void (*tick)(void *), void (*stop)(void *), void *context)
+void KPEnginePageSetTimer(KPEnginePage *p, void (*start)(void *, int, int), void (*tick)(void *), void (*stop)(void *),
+                          void *context)
 {
     KPEnginePageFree(p);
     RTimerToolInit(&p->timer, start, tick, stop, context);
     p->manager.tool = &p->timer.rtool;
 }
 
-void KPEnginePageSetLingers(KPEnginePage *p, bool (*lingers)(void *context)) { p->timer.lingers = lingers; }
+void KPEnginePageSetLingers(KPEnginePage *p, bool (*lingers)(void *context))
+{
+    p->timer.lingers = lingers;
+}
 
-void KPEnginePageIdle(KPEnginePage *p) { RToolMgr_Idle(&p->manager); }
+void KPEnginePageIdle(KPEnginePage *p)
+{
+    RToolMgr_Idle(&p->manager);
+}
 
 void KPEnginePageMouseDown(KPEnginePage *p, int x, int y)
 {
@@ -104,5 +137,11 @@ void KPEnginePageMouseDown(KPEnginePage *p, int x, int y)
     RToolMgr_MouseDown(&p->manager, pack(x, y), 0);
 }
 
-void KPEnginePageMouseDragged(KPEnginePage *p, int x, int y) { RToolMgr_MouseDragged(&p->manager, pack(x, y)); }
-void KPEnginePageMouseUp(KPEnginePage *p, int x, int y) { RToolMgr_MouseUp(&p->manager, pack(x, y)); }
+void KPEnginePageMouseDragged(KPEnginePage *p, int x, int y)
+{
+    RToolMgr_MouseDragged(&p->manager, pack(x, y));
+}
+void KPEnginePageMouseUp(KPEnginePage *p, int x, int y)
+{
+    RToolMgr_MouseUp(&p->manager, pack(x, y));
+}

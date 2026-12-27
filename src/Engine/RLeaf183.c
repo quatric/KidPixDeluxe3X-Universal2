@@ -1,6 +1,7 @@
 #include "RLeaf183.h"
 
-void RAnimStartElement(const RGuest70 *g, uint32_t self, uint32_t builderOff, uint32_t element, RMsg113 msg, RVcall75 vcall)
+void RAnimStartElement(const RGuest70 *g, uint32_t self, uint32_t builderOff, uint32_t element, RMsg113 msg,
+                       RVcall75 vcall)
 {
     uint32_t builder = g->rd32(self + builderOff);
     uint32_t top = msg(self, "topElementName", 0, 0);

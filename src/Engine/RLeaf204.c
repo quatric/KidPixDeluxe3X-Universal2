@@ -1,9 +1,13 @@
 #include "RLeaf204.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 static uint32_t rd32u(const RGuest70 *g, uint32_t a)
 {
-    return (uint32_t)rb(g, a) | ((uint32_t)rb(g, a + 1) << 8) | ((uint32_t)rb(g, a + 2) << 16) | ((uint32_t)rb(g, a + 3) << 24);
+    return (uint32_t)rb(g, a) | ((uint32_t)rb(g, a + 1) << 8) | ((uint32_t)rb(g, a + 2) << 16) |
+           ((uint32_t)rb(g, a + 3) << 24);
 }
 
 void RExpandIndexedPixels(const RGuest70 *g, uint32_t p, RCall8 alloc, RCall8 release)

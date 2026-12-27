@@ -7,11 +7,16 @@ int RLoadCarbonKit(int (*load)(uint32_t, const char *, intptr_t), intptr_t arg, 
     return (int16_t)load(0x802020, trimmed ? full + 2 : full, arg);
 }
 
-int RCallThenZero(void (*base)(void)) { base(); return 0; }
+int RCallThenZero(void (*base)(void))
+{
+    base();
+    return 0;
+}
 
 void RResetPair(uint8_t *o, void (*release)(uint8_t *, uint32_t))
 {
-    uint32_t w; memcpy(&w, o + 0x268, 4);
+    uint32_t w;
+    memcpy(&w, o + 0x268, 4);
     release(o + 0x30, w);
     release(o + 0x14c, w);
     memset(o + 0x26c, 0, 4);
@@ -54,7 +59,8 @@ int RReleaseIfSet(void *object, void *arg, void (*release)(void *, void *))
     return 0;
 }
 
-void RCopyPairRecord(uint8_t *d, const uint8_t *s, void (*copyBase)(uint8_t *, const uint8_t *), void (*copySub)(uint8_t *, const uint8_t *))
+void RCopyPairRecord(uint8_t *d, const uint8_t *s, void (*copyBase)(uint8_t *, const uint8_t *),
+                     void (*copySub)(uint8_t *, const uint8_t *))
 {
     copyBase(d, s);
     memcpy(d + 8, s + 8, 4);

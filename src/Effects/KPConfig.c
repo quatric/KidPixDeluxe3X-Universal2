@@ -4,21 +4,31 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { char *section, *key, *value; } Entry;
-struct KPConfig { Entry *entries; size_t count, capacity; char **sections; size_t sectionCount; };
+typedef struct {
+    char *section, *key, *value;
+} Entry;
+struct KPConfig {
+    Entry *entries;
+    size_t count, capacity;
+    char **sections;
+    size_t sectionCount;
+};
 
 static int equalNoCase(const char *a, const char *b)
 {
     for (; *a && *b; a++, b++)
-        if (tolower((unsigned char)*a) != tolower((unsigned char)*b))
-            return 0;
+        if (tolower((unsigned char)*a) != tolower((unsigned char)*b)) return 0;
     return *a == *b;
 }
 
 static char *trimmedCopy(const char *s, size_t length)
 {
-    while (length && isspace((unsigned char)*s)) { s++; length--; }
-    while (length && isspace((unsigned char)s[length - 1])) length--;
+    while (length && isspace((unsigned char)*s)) {
+        s++;
+        length--;
+    }
+    while (length && isspace((unsigned char)s[length - 1]))
+        length--;
     char *out = malloc(length + 1);
     memcpy(out, s, length);
     out[length] = 0;
@@ -35,9 +45,11 @@ KPConfig *KPConfigCreateWithText(const char *text)
         size_t length = end ? (size_t)(end - p) : strlen(p);
         const char *line = p;
         p = end ? end + 1 : p + length;
-        while (length && isspace((unsigned char)*line)) { line++; length--; }
-        if (!length || *line == ';' || (length > 1 && line[0] == '/' && line[1] == '/'))
-            continue;
+        while (length && isspace((unsigned char)*line)) {
+            line++;
+            length--;
+        }
+        if (!length || *line == ';' || (length > 1 && line[0] == '/' && line[1] == '/')) continue;
         if (*line == '[') {
             const char *close = memchr(line, ']', length);
             if (!close) continue;
@@ -60,7 +72,10 @@ KPConfig *KPConfigCreateWithText(const char *text)
         size_t vlen = length - (size_t)(eq + 1 - line);
         const char *comment = NULL;
         for (size_t i = 0; i + 1 < vlen; i++)
-            if (eq[1 + i] == '/' && eq[2 + i] == '/') { comment = eq + 1 + i; break; }
+            if (eq[1 + i] == '/' && eq[2 + i] == '/') {
+                comment = eq + 1 + i;
+                break;
+            }
         if (comment) vlen = (size_t)(comment - (eq + 1));
         e->value = trimmedCopy(eq + 1, vlen);
     }
@@ -87,9 +102,16 @@ KPConfig *KPConfigCreateWithFile(const char *path)
 void KPConfigFree(KPConfig *c)
 {
     if (!c) return;
-    for (size_t i = 0; i < c->count; i++) { free(c->entries[i].section); free(c->entries[i].key); free(c->entries[i].value); }
-    for (size_t i = 0; i < c->sectionCount; i++) free(c->sections[i]);
-    free(c->entries); free(c->sections); free(c);
+    for (size_t i = 0; i < c->count; i++) {
+        free(c->entries[i].section);
+        free(c->entries[i].key);
+        free(c->entries[i].value);
+    }
+    for (size_t i = 0; i < c->sectionCount; i++)
+        free(c->sections[i]);
+    free(c->entries);
+    free(c->sections);
+    free(c);
 }
 
 int KPConfigGetString(const KPConfig *c, const char *section, const char *key, const char **value)
@@ -111,7 +133,8 @@ int KPConfigGetInt(const KPConfig *c, const char *section, const char *key, int 
     return end == v ? fallback : (int)n;
 }
 
-// FUN_00217fe9: whether the value begins with the word, ignoring case (the original compares with the case bit masked off).
+// FUN_00217fe9: whether the value begins with the word, ignoring case (the original compares with the case bit masked
+// off).
 static int beginsWith(const char *value, const char *word)
 {
     for (; *word; word++, value++)

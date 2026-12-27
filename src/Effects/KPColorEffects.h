@@ -24,7 +24,7 @@ typedef enum {
     KPEffectLighten,
     KPEffectPointilize,
     KPEffectColorize,
-    KPEffectStripColor,   // RStripColor: saturation to 0, or (alternate) down by 1
+    KPEffectStripColor, // RStripColor: saturation to 0, or (alternate) down by 1
 } KPEffect;
 
 // Applies an effect to one pixel. alternate is the brush's second mode: posterize
@@ -57,7 +57,8 @@ typedef enum {
 // grey level written to r, g and b. Emboss gives the pixel's value plus 127 minus
 // the neighbour's, clamped; edge folds that around the middle and doubles it, so
 // flat areas come out light and changes dark.
-void KPApplyNeighborEffect(KPNeighborEffect effect, uint8_t nr, uint8_t ng, uint8_t nb, uint8_t *r, uint8_t *g, uint8_t *b);
+void KPApplyNeighborEffect(KPNeighborEffect effect, uint8_t nr, uint8_t ng, uint8_t nb, uint8_t *r, uint8_t *g,
+                           uint8_t *b);
 
 #ifdef __cplusplus
 }

@@ -1,7 +1,8 @@
 #include "RLeaf12.h"
 #include <string.h>
 
-uint8_t *RUninitCopyStride(const uint8_t *first, const uint8_t *last, uint8_t *dst, size_t stride, void (*copy)(void *, const void *))
+uint8_t *RUninitCopyStride(const uint8_t *first, const uint8_t *last, uint8_t *dst, size_t stride,
+                           void (*copy)(void *, const void *))
 {
     for (; first != last; first += stride) {
         copy(dst, first);
@@ -10,12 +11,15 @@ uint8_t *RUninitCopyStride(const uint8_t *first, const uint8_t *last, uint8_t *d
     return dst;
 }
 
-void RForEachWithSelf(uint8_t *self, const uint8_t *first, const uint8_t *last, size_t stride, void (*fn)(void *, void *, const void *))
+void RForEachWithSelf(uint8_t *self, const uint8_t *first, const uint8_t *last, size_t stride,
+                      void (*fn)(void *, void *, const void *))
 {
-    for (; first != last; first += stride) fn(self, self + 4, first);
+    for (; first != last; first += stride)
+        fn(self, self + 4, first);
 }
 
-void RWithTemp(void *self, uintptr_t count, uintptr_t value, void (*make)(void *, uintptr_t), void (*use)(void *, void *, uintptr_t), void (*destroy)(void *))
+void RWithTemp(void *self, uintptr_t count, uintptr_t value, void (*make)(void *, uintptr_t),
+               void (*use)(void *, void *, uintptr_t), void (*destroy)(void *))
 {
     uint8_t tmp[16];
     make(tmp, value);
@@ -25,7 +29,8 @@ void RWithTemp(void *self, uintptr_t count, uintptr_t value, void (*make)(void *
 
 void RFillFromGenerator(uint32_t *first, uint32_t *last, uint32_t (*next)(void *), void *ctx)
 {
-    for (; first < last; first++) *first = next(ctx);
+    for (; first < last; first++)
+        *first = next(ctx);
 }
 
 int RCharClassOr4(int c, int (*fallback)(void))
@@ -57,11 +62,15 @@ int RNotifyIfSet(void *obj, void (*fn)(void *, int))
 int RHasNonzero78(const uint8_t *found)
 {
     if (!found) return 0;
-    uint32_t w; memcpy(&w, found + 0x78, 4);
+    uint32_t w;
+    memcpy(&w, found + 0x78, 4);
     return w != 0;
 }
 
-int RByteNotZeroOrFour(uint8_t b) { return b != 0 && b != 4; }
+int RByteNotZeroOrFour(uint8_t b)
+{
+    return b != 0 && b != 4;
+}
 
 void RSetDefaults131eb4(uint8_t *o)
 {
@@ -77,4 +86,8 @@ void RClearTail1e7736(uint8_t *o)
     memcpy(o + 0x108, &z, 4);
 }
 
-void RSwapPair(const uint32_t in[2], uint32_t out[2]) { out[0] = in[1]; out[1] = in[0]; }
+void RSwapPair(const uint32_t in[2], uint32_t out[2])
+{
+    out[0] = in[1];
+    out[1] = in[0];
+}

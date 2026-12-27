@@ -1,8 +1,16 @@
 #include "RLeaf192.h"
 #include <string.h>
 
-static float bitsf(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static float bitsf(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 static void putD(const RGuest70 *g, uint32_t a, double d)
 {
     uint32_t w[2];
@@ -11,7 +19,8 @@ static void putD(const RGuest70 *g, uint32_t a, double d)
     g->wr32(a + 4, w[1]);
 }
 
-void RLoadStartSounds(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 open, RCall8 get, RCall8 alloc, RCall8 ctor, RVcall75 vcall, RCall8 close)
+void RLoadStartSounds(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 open, RCall8 get, RCall8 alloc,
+                      RCall8 ctor, RVcall75 vcall, RCall8 close)
 {
     open(scratch, 0, 0, 0, 0, 0, 0, 0);
     uint32_t cfg = g->rd32(scratch);
@@ -29,7 +38,8 @@ void RLoadStartSounds(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 op
     close(cfg, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void RSetFloatWithRange(const RGuest70 *g, uint32_t p, uint32_t fBits, uint32_t u, uint32_t scratch, RVcall75 vcall, RCall8 inRange, RCall8 pre, RCall8 set, RCall8 clearRange, RCall8 post)
+void RSetFloatWithRange(const RGuest70 *g, uint32_t p, uint32_t fBits, uint32_t u, uint32_t scratch, RVcall75 vcall,
+                        RCall8 inRange, RCall8 pre, RCall8 set, RCall8 clearRange, RCall8 post)
 {
     float f = bitsf(fBits);
     if (f == bitsf(g->rd32(p + 0x104))) return;

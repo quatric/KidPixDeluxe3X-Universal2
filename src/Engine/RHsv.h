@@ -15,6 +15,9 @@ void RRgbToHsv(uint8_t r, uint8_t g, uint8_t b, int16_t *hue, int16_t *saturatio
 /* FUN_0012677e (11 tool classes): the rainbow pen. After more than ten strokes the current colour
    is turned into HSV, its hue is advanced by two degrees (mod 360) at full saturation and value,
    and the counter restarts. Returns the colour to draw with. */
-typedef struct { uint8_t r, g, b; uint32_t counter; } RRainbowPen;
+typedef struct {
+    uint8_t r, g, b;
+    uint32_t counter;
+} RRainbowPen;
 void RRainbowStep(RRainbowPen *pen, uint8_t *r, uint8_t *g, uint8_t *b);
 #endif

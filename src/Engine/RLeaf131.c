@@ -1,6 +1,7 @@
 #include "RLeaf131.h"
 
-void RResizeObjects(const RGuest70 *g, uint32_t p, uint32_t n, uint32_t scratch, RCall8 size, RCall8 grow, RCall8 push, RCall8 back, RIndirect3_131 make, RVcall75 vcall)
+void RResizeObjects(const RGuest70 *g, uint32_t p, uint32_t n, uint32_t scratch, RCall8 size, RCall8 grow, RCall8 push,
+                    RCall8 back, RIndirect3_131 make, RVcall75 vcall)
 {
     uint32_t v = p + 8;
     uint32_t cur = size(v, 0, 0, 0, 0, 0, 0, 0);
@@ -49,7 +50,9 @@ void RInsertionSort(const RGuest70 *g, uint32_t first, uint32_t last, uint32_t s
     }
 }
 
-uint32_t RGetAudioBuffer(const RGuest70 *g, uint32_t p, uint32_t size, uint32_t scratch, RCall8 alloc, RCall8 lock, RCall8 dataSize, RLog131 logf, RCall8 free1, RCall8 free2, RCall8 hookA, RCall8 hookB, RCall8 push)
+uint32_t RGetAudioBuffer(const RGuest70 *g, uint32_t p, uint32_t size, uint32_t scratch, RCall8 alloc, RCall8 lock,
+                         RCall8 dataSize, RLog131 logf, RCall8 free1, RCall8 free2, RCall8 hookA, RCall8 hookB,
+                         RCall8 push)
 {
     uint32_t h = alloc(0x20, 0, 0, 0, 0, 0, 0, 0);
     if (h == 0) {
@@ -57,7 +60,8 @@ uint32_t RGetAudioBuffer(const RGuest70 *g, uint32_t p, uint32_t size, uint32_t 
         return 1;
     }
     uint32_t hdr = lock(h, 0, 0, 0, 0, 0, 0, 0);
-    for (uint32_t i = 0; i < 8; i++) g->wr32(hdr + i * 4, 0);
+    for (uint32_t i = 0; i < 8; i++)
+        g->wr32(hdr + i * 4, 0);
     uint32_t dh = alloc(size, 0, 0, 0, 0, 0, 0, 0);
     if (dh == 0) {
         logf("memAllocHandle FAILED for data in GetBuffer()");
@@ -68,7 +72,8 @@ uint32_t RGetAudioBuffer(const RGuest70 *g, uint32_t p, uint32_t size, uint32_t 
     g->wr32(hdr, lock(dh, 0, 0, 0, 0, 0, 0, 0));
     g->wr32(hdr + 4, dataSize(dh, 0, 0, 0, 0, 0, 0, 0));
     uint32_t data = g->rd32(hdr), len = g->rd32(hdr + 4);
-    for (uint32_t i = 0; i < len; i++) g->wr8(data + i, 0);
+    for (uint32_t i = 0; i < len; i++)
+        g->wr8(data + i, 0);
     hookA(p, hdr, 0, 0, 0, 0, 0, 0);
     hookB(p, hdr, 0, 0, 0, 0, 0, 0);
     g->wr32(scratch, hdr);

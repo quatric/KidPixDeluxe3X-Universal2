@@ -6,7 +6,10 @@
 /* Sound file chunk helpers of the engine (WAV and AIFF validators). The engine keeps two
    globals for the last file looked at: 0x37a7f0 (channel count) and 0x37a7f2 (set when the
    sample size is not 16 bits). */
-typedef struct { int16_t channels; int16_t notSixteenBit; } RSoundFileGlobals;
+typedef struct {
+    int16_t channels;
+    int16_t notSixteenBit;
+} RSoundFileGlobals;
 
 /* FUN_001555b3: finds a four-character chunk id, scanning from offset 12 while offset < length - 3.
    Returns the offset, or 0 when absent. */

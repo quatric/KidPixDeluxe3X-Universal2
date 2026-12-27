@@ -1,8 +1,13 @@
 #include "RLeaf157.h"
 
-static int16_t ld(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
+static int16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
 
-void RDeleteMenuEntry(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 find, RCall8 menuObj, RVcall75 vcall, RCall8 getMenuId, RCall8 deleteMenu, RCall8 deleteItem, RCall8 destroy, RCall8 freeFn, RCall8 drawBar)
+void RDeleteMenuEntry(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 find, RCall8 menuObj,
+                      RVcall75 vcall, RCall8 getMenuId, RCall8 deleteMenu, RCall8 deleteItem, RCall8 destroy,
+                      RCall8 freeFn, RCall8 drawBar)
 {
     g->wr32(scratch, 0);
     g->wr32(scratch + 4, 0);
@@ -26,7 +31,9 @@ void RDeleteMenuEntry(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scra
     drawBar(0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RInvokeWithStr(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t vt1, uint32_t vt2, uint32_t gAddr, uint32_t scratch, RCall8 conv, RCall8 alloc, RCall8 reg, RVcall75 vcall, RCall8 dropStr, RCall8 cleanup)
+uint32_t RInvokeWithStr(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t vt1, uint32_t vt2,
+                        uint32_t gAddr, uint32_t scratch, RCall8 conv, RCall8 alloc, RCall8 reg, RVcall75 vcall,
+                        RCall8 dropStr, RCall8 cleanup)
 {
     g->wr32(scratch, 0);
     g->wr32(scratch + 4, 0);
@@ -56,7 +63,8 @@ uint32_t RInvokeWithStr(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3
     return r & 0xff;
 }
 
-uint32_t RInvokeWithNew(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t vt, uint32_t gAddr, uint32_t scratch, RCall8 alloc, RCall8 ctor, RVcall75 vcall, RCall8 cleanup)
+uint32_t RInvokeWithNew(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t vt,
+                        uint32_t gAddr, uint32_t scratch, RCall8 alloc, RCall8 ctor, RVcall75 vcall, RCall8 cleanup)
 {
     g->wr32(scratch, 0);
     g->wr32(scratch + 4, 0);
@@ -79,7 +87,9 @@ uint32_t RInvokeWithNew(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3
     return p1;
 }
 
-uint32_t RInvokeLocalRecord(const RGuest70 *g, uint32_t p1, uint32_t vt1, uint32_t vt2, uint32_t gAddr, uint32_t shortAddr, uint32_t wordA, uint32_t wordB, uint32_t scratch, RCall8 alloc, RCall8 reg, RVcall75 vcall, RCall8 check, RCall8 send, RCall8 dropRec)
+uint32_t RInvokeLocalRecord(const RGuest70 *g, uint32_t p1, uint32_t vt1, uint32_t vt2, uint32_t gAddr,
+                            uint32_t shortAddr, uint32_t wordA, uint32_t wordB, uint32_t scratch, RCall8 alloc,
+                            RCall8 reg, RVcall75 vcall, RCall8 check, RCall8 send, RCall8 dropRec)
 {
     uint32_t slot = scratch + 16, holder = scratch + 20;
     uint32_t o = alloc(0xc, 0, 0, 0, 0, 0, 0, 0);

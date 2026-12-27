@@ -2,11 +2,18 @@
 #include <stdio.h>
 #include <string.h>
 static int fails;
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            fails++;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 int main(void)
 {
     CHECK(kRWrapperCount >= 50);
-    for (unsigned i = 1; i < kRWrapperCount; i++) CHECK(kRWrappers[i - 1].addr < kRWrappers[i].addr);
+    for (unsigned i = 1; i < kRWrapperCount; i++)
+        CHECK(kRWrappers[i - 1].addr < kRWrappers[i].addr);
     const RWrapper *w = RWrapperFind(0x0011d270);
     CHECK(w && w->target == 0x0011ccbe && w->nargs == 4 && w->mode == 0);
     intptr_t params[3] = {10, 20, 30}, out[6];

@@ -1,8 +1,16 @@
 #include "RLeaf64.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
 
 uint32_t RReadVarCount64(uint16_t *out, int (*read)(void *, int))
 {
@@ -39,12 +47,15 @@ uint32_t RAccumulateLen(uint8_t *obj, int32_t *len, int (*call)(uint8_t *, int32
     return 0;
 }
 
-void RCachedFloatPair(uint8_t *obj, float a, float b, const uint8_t *(*rdp)(uint32_t), uint32_t (*make)(uint8_t *, float, float))
+void RCachedFloatPair(uint8_t *obj, float a, float b, const uint8_t *(*rdp)(uint32_t),
+                      uint32_t (*make)(uint8_t *, float, float))
 {
     uint32_t h = rd32(obj, 0x20);
     if (h) {
         const uint8_t *rec = rdp(h);
-        float fa, fb; memcpy(&fa, rec + 0x10, 4); memcpy(&fb, rec + 0x14, 4);
+        float fa, fb;
+        memcpy(&fa, rec + 0x10, 4);
+        memcpy(&fb, rec + 0x14, 4);
         if (rec[0x18] == 0 && a == fa && b == fb) return;
     }
     wr32(obj, 0x20, make(obj, a, b));
@@ -63,7 +74,8 @@ int RStepWhenInRange(uint8_t *obj, uint32_t a, uint32_t b, int (*call)(uint8_t *
 int RStepEach(const uint8_t *obj, int (*count)(void), void (*step)(const uint8_t *, int))
 {
     int n = count();
-    for (int i = 0; i != n; i++) step(obj, i);
+    for (int i = 0; i != n; i++)
+        step(obj, i);
     return rd32(obj, 0x78) != 0;
 }
 
@@ -76,6 +88,12 @@ int REndAndNotTest(const uint8_t *obj, const int32_t *p, int (*test)(const int32
 
 void RClearTwoFields(uint8_t *obj, void (*releaseA)(uint8_t *), void (*releaseB)(uint32_t, uint32_t))
 {
-    if (rd32(obj, 0x7c)) { releaseA(obj + 0x7c); wr32(obj, 0x7c, 0); }
-    if (rd32(obj, 0x80)) { releaseB(rd32(obj, 0x84), rd32(obj, 0x80)); wr32(obj, 0x80, 0); }
+    if (rd32(obj, 0x7c)) {
+        releaseA(obj + 0x7c);
+        wr32(obj, 0x7c, 0);
+    }
+    if (rd32(obj, 0x80)) {
+        releaseB(rd32(obj, 0x84), rd32(obj, 0x80));
+        wr32(obj, 0x80, 0);
+    }
 }

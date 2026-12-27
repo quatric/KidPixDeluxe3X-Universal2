@@ -1,10 +1,21 @@
 #include "RLeaf185.h"
 #include <string.h>
 
-static float bitsf(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-static uint32_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static float bitsf(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+static uint32_t fbits(float f)
+{
+    uint32_t u;
+    memcpy(&u, &f, 4);
+    return u;
+}
 
-void RDeleteFolderTree(const RGuest70 *g, uint32_t ctx, uint32_t errOff, uint32_t countOff, uint32_t flagOff, uint32_t scratch, RCall8 open, RCall8 bulk, RCall8 setInfo, RCall8 del, RCall8 close)
+void RDeleteFolderTree(const RGuest70 *g, uint32_t ctx, uint32_t errOff, uint32_t countOff, uint32_t flagOff,
+                       uint32_t scratch, RCall8 open, RCall8 bulk, RCall8 setInfo, RCall8 del, RCall8 close)
 {
     uint16_t e = (uint16_t)open(scratch, 0, 0, 0, 0, 0, 0, 0);
     g->wr16(ctx + errOff, (int16_t)e);
@@ -37,13 +48,16 @@ done:
     close(iter, 0, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RDequeCopy16(const RGuest70 *g, uint32_t out, uint32_t src, uint32_t srcBufEnd, uint32_t srcNode, uint32_t srcEnd, uint32_t destIt)
+uint32_t RDequeCopy16(const RGuest70 *g, uint32_t out, uint32_t src, uint32_t srcBufEnd, uint32_t srcNode,
+                      uint32_t srcEnd, uint32_t destIt)
 {
-    for (uint32_t i = 0; i < 16; i += 4) g->wr32(out + i, g->rd32(destIt + i));
+    for (uint32_t i = 0; i < 16; i += 4)
+        g->wr32(out + i, g->rd32(destIt + i));
     while (src != srcEnd) {
         uint32_t cur = g->rd32(out), kept = 0;
         if (cur != 0) {
-            for (uint32_t i = 0; i < 16; i += 4) g->wr32(cur + i, g->rd32(src + i));
+            for (uint32_t i = 0; i < 16; i += 4)
+                g->wr32(cur + i, g->rd32(src + i));
             kept = g->rd32(out);
         }
         src += 16;
@@ -65,7 +79,8 @@ uint32_t RDequeCopy16(const RGuest70 *g, uint32_t out, uint32_t src, uint32_t sr
     return out;
 }
 
-void RPopUpImageRect(const RGuest70 *g, uint32_t out, uint32_t self, const uint32_t f[4], uint32_t scratch, RMsg113 msg, RCall8 stret, RCallPair151 size, RCall8 superRect)
+void RPopUpImageRect(const RGuest70 *g, uint32_t out, uint32_t self, const uint32_t f[4], uint32_t scratch, RMsg113 msg,
+                     RCall8 stret, RCallPair151 size, RCall8 superRect)
 {
     uint32_t item = msg(self, "menuItem", 0, 0);
     uint32_t image = msg(item, "image", 0, 0);

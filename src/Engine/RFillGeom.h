@@ -4,7 +4,9 @@
 
 /* Shared pure helpers of the RFill family (RFill 0x353268, RSolidFill 0x354b08, RPatternFill,
    RGradientFill). */
-typedef struct { int16_t left, top, right, bottom; } RFillRect;
+typedef struct {
+    int16_t left, top, right, bottom;
+} RFillRect;
 
 /* Serialised size returned by slots 0x14 and 0x18 (FUN_0012eb1a / FUN_0012eaca). */
 enum { RFillRecordSize = 0x378 };
@@ -19,7 +21,10 @@ void RFillSplitPoint(uint32_t packed, int16_t *h, int16_t *v);
 /* RGradientFill (0x353968) FUN_0013198a: a gradient holds up to 8 stops of 6 bytes (a 32-bit
    colour part and a 16-bit part). Copies them into the render record and stores count-1 at +0x1c.
    Returns the number copied, 0 when the source has 9 or more stops (the original skips). */
-typedef struct { uint32_t a; uint16_t b; } RGradientStop;
+typedef struct {
+    uint32_t a;
+    uint16_t b;
+} RGradientStop;
 int RGradientCopyStops(const RGradientStop *src, unsigned count, RGradientStop *dst, int16_t *lastIndex);
 
 /* FUN_001318b6: the two rects at +0x110/+0x114 are the rect pair at +0x6c/+0x70 moved so the
@@ -36,12 +41,17 @@ void RParticleSetPosition(uint32_t packed, float *x, float *y, int16_t *h, int16
 /* Tool cursor crosshair, FUN_0013c714 (RSpiral and the other 48-slot tool classes): two thin
    stroked rects (line width 0.5, black). The vertical bar is {w/2, 0, 0.5, w}, the horizontal bar
    {0, h/2, h, 0.5}, where w and h are the (right-left) and (bottom-top) of the tool's rect. */
-typedef struct { float x, y, w, h; } RCrossRect;
-void RCrosshairRects(int16_t left, int16_t top, int16_t right, int16_t bottom, RCrossRect *vertical, RCrossRect *horizontal);
+typedef struct {
+    float x, y, w, h;
+} RCrossRect;
+void RCrosshairRects(int16_t left, int16_t top, int16_t right, int16_t bottom, RCrossRect *vertical,
+                     RCrossRect *horizontal);
 
 /* Ring cursor of the tool base, FUN_0013c56e: a white ring (radius r - 0.7) inside a black ring
    (radius r), centre (w/2+1, h/2+1), r = w/2; nothing is drawn when r < 3. Returns 0 then. */
-typedef struct { float cx, cy, outerR, innerR; } RRingCursor;
+typedef struct {
+    float cx, cy, outerR, innerR;
+} RRingCursor;
 int RRingCursorGeom(int16_t left, int16_t top, int16_t right, int16_t bottom, RRingCursor *out);
 /* FUN_0013cfd8: centre of a tool rect, truncating like the original. */
 void RToolCentre(int16_t left, int16_t top, int16_t right, int16_t bottom, int16_t *h, int16_t *v);

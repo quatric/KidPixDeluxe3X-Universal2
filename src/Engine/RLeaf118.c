@@ -1,8 +1,12 @@
 #include "RLeaf118.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-void RPlaybackStep(const RGuest70 *g, uint32_t obj, RCall8 count, RDouble2_118 scale, RFixed118 fix, RCall8 seek, RCall8 clear, RCall8 prepare, RCall8 start, RCall8 arm)
+void RPlaybackStep(const RGuest70 *g, uint32_t obj, RCall8 count, RDouble2_118 scale, RFixed118 fix, RCall8 seek,
+                   RCall8 clear, RCall8 prepare, RCall8 start, RCall8 arm)
 {
     if (obj == 0) return;
     uint32_t flags = g->rd32(obj + 0xc0), h = g->rd32(obj + 0x88);
@@ -21,9 +25,12 @@ void RPlaybackStep(const RGuest70 *g, uint32_t obj, RCall8 count, RDouble2_118 s
     }
 }
 
-void RStartRepeatTimer(const RGuest70 *g, uint32_t p, uint32_t alloc, double interval, uint32_t mode, uint32_t callback, double (*now)(void), RTimerCreate118 create, uint32_t (*current)(void), RCall8 add, RCall8 release)
+void RStartRepeatTimer(const RGuest70 *g, uint32_t p, uint32_t alloc, double interval, uint32_t mode, uint32_t callback,
+                       double (*now)(void), RTimerCreate118 create, uint32_t (*current)(void), RCall8 add,
+                       RCall8 release)
 {
-    for (uint32_t o = 0x38; o <= 0x48; o += 4) g->wr32(p + o, 0);
+    for (uint32_t o = 0x38; o <= 0x48; o += 4)
+        g->wr32(p + o, 0);
     g->wr32(p + 0x3c, p);
     double t = now();
     uint32_t timer = create(alloc, interval + t, interval, 0, 0, callback, p + 0x38);
@@ -45,7 +52,8 @@ int RReserveStrings(const RGuest70 *g, uint32_t p, uint32_t n, RCall8 grow, RCal
         uint32_t end = g->rd32(p + 4);
         uint32_t neu = grow(p, n, begin, end, 0, 0, 0, 0);
         uint32_t stop = g->rd32(p + 4);
-        for (uint32_t q = g->rd32(p); q != stop; q += 0x20) dispose(g->rd32(q) - 0xc, 0, 0, 0, 0, 0, 0, 0);
+        for (uint32_t q = g->rd32(p); q != stop; q += 0x20)
+            dispose(g->rd32(q) - 0xc, 0, 0, 0, 0, 0, 0, 0);
         if (g->rd32(p) != 0) release(g->rd32(p), 0, 0, 0, 0, 0, 0, 0);
         g->wr32(p, neu);
         g->wr32(p + 4, neu + ((end - begin) & 0xffffffe0u));
@@ -54,7 +62,8 @@ int RReserveStrings(const RGuest70 *g, uint32_t p, uint32_t n, RCall8 grow, RCal
     return 0;
 }
 
-uint32_t RCollectMovieChunks(const RGuest70 *g, uint32_t p, uint32_t out, uint32_t scratch, RCall8 fetch, RVcall75 vcall, RCall8 mark)
+uint32_t RCollectMovieChunks(const RGuest70 *g, uint32_t p, uint32_t out, uint32_t scratch, RCall8 fetch,
+                             RVcall75 vcall, RCall8 mark)
 {
     g->wr32(scratch, 0x003489c0);
     g->wr16(scratch + 4, 0);

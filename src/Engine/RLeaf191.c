@@ -1,7 +1,13 @@
 #include "RLeaf191.h"
 
-static int16_t s16(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static int16_t s16(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 int RDisplayMeets(const RGuest70 *g, uint32_t req, uint32_t out, RCall8 getMainDevice, RCall8 hasDepth)
 {
@@ -27,7 +33,9 @@ int RDisplayMeets(const RGuest70 *g, uint32_t req, uint32_t out, RCall8 getMainD
     return wOk && hOk && dOk;
 }
 
-uint32_t RDrawMeasuredText(const RGuest70 *g, uint32_t p, uint32_t chars, uint32_t length, uint32_t p4, uint32_t p5, int16_t p6, int16_t p7, uint32_t p8, int16_t p9, uint32_t p10, uint32_t gGlobal, RCall8 createString, RCallPair151 measure, RCall8 plain, RCall8 styled, RCall8 release)
+uint32_t RDrawMeasuredText(const RGuest70 *g, uint32_t p, uint32_t chars, uint32_t length, uint32_t p4, uint32_t p5,
+                           int16_t p6, int16_t p7, uint32_t p8, int16_t p9, uint32_t p10, uint32_t gGlobal,
+                           RCall8 createString, RCallPair151 measure, RCall8 plain, RCall8 styled, RCall8 release)
 {
     if (g->rd32(p + 0x1c) != 0 && rb(g, p + 4) != 0 && 1 < length) {
         uint32_t str = createString(chars, length, 0, 0, 0, 0, 0, 0);
@@ -45,10 +53,12 @@ uint32_t RDrawMeasuredText(const RGuest70 *g, uint32_t p, uint32_t chars, uint32
     return 0;
 }
 
-int32_t RReleaseWindowRecord(const RGuest70 *g, uint32_t p, int16_t p2, RCall8 clearList, RCall8 probe, RCall8 enter, RCall8 closeF, RCall8 leave, RCall8 finish)
+int32_t RReleaseWindowRecord(const RGuest70 *g, uint32_t p, int16_t p2, RCall8 clearList, RCall8 probe, RCall8 enter,
+                             RCall8 closeF, RCall8 leave, RCall8 finish)
 {
     uint32_t n = 0, list = p + 0x34;
-    for (uint32_t node = g->rd32(list); node != list; node = g->rd32(node)) n++;
+    for (uint32_t node = g->rd32(list); node != list; node = g->rd32(node))
+        n++;
     uint32_t result = n != 0;
     clearList(list, 0, 0, 0, 0, 0, 0, 0);
     uint32_t obj = g->rd32(p + 0x28);
@@ -64,7 +74,8 @@ int32_t RReleaseWindowRecord(const RGuest70 *g, uint32_t p, int16_t p2, RCall8 c
         local = enter(1, 0, 0, 0, 0, 0, 0, 0);
         obj = g->rd32(p + 0x28);
     }
-    uint32_t r = closeF(obj, s16(g, p + 0x30) != 0 && s16(g, p + 0x2e) == 0, (uint32_t)(int32_t)s16(g, p + 0x2e), 0, 0, 0, 0, 0);
+    uint32_t r =
+        closeF(obj, s16(g, p + 0x30) != 0 && s16(g, p + 0x2e) == 0, (uint32_t)(int32_t)s16(g, p + 0x2e), 0, 0, 0, 0, 0);
     if (s16(g, p + 0x2e) != 0) leave(local, 0, 0, 0, 0, 0, 0, 0);
     if (r == 0) finish(p + 4, p + 0x20, 0, 0, 0, 0, 0, 0);
     if (result == 0) result = r;

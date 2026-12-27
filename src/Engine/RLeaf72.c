@@ -9,7 +9,8 @@ void RLoadTableEntry(const RGuest70 *g, uint32_t obj, void (*table)(uint32_t, in
     done();
 }
 
-void RToggleItem(const RGuest70 *g, uint32_t obj, int on, void (*mark)(uint32_t, int, int), void (*refresh)(uint32_t, int, int, int))
+void RToggleItem(const RGuest70 *g, uint32_t obj, int on, void (*mark)(uint32_t, int, int),
+                 void (*refresh)(uint32_t, int, int, int))
 {
     uint32_t item = g->rd32(obj + 0x48);
     g->wr16(item + 0x18, (int16_t)on);
@@ -25,14 +26,16 @@ void RNotifyOwnerPair(const RGuest70 *g, uint32_t obj, void (*first)(uint32_t), 
     second(g->rd32(g->rd32(obj + 0x54) + 0xa0), g->rd32(g->rd32(obj + 0x54) + 0xa4));
 }
 
-uint32_t RReleaseThenNext(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, void (*release)(uint32_t), uint32_t (*next)(uint32_t, uint32_t, uint32_t))
+uint32_t RReleaseThenNext(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, void (*release)(uint32_t),
+                          uint32_t (*next)(uint32_t, uint32_t, uint32_t))
 {
     release(g->rd32(obj + 0x2f8));
     g->wr32(obj + 0x2f8, 0);
     return next(obj, a, b);
 }
 
-void RDropAndClear(const RGuest70 *g, uint32_t obj, uint32_t (*getter)(void), void (*use)(uint32_t, uint32_t), void (*base)(uint32_t))
+void RDropAndClear(const RGuest70 *g, uint32_t obj, uint32_t (*getter)(void), void (*use)(uint32_t, uint32_t),
+                   void (*base)(uint32_t))
 {
     uint32_t w = g->rd32(obj + 0x60);
     use(getter(), w);
@@ -59,7 +62,8 @@ void RTakeContextWord(const RGuest70 *g, uint32_t (*ctx)(void), void (*call)(uin
     call(w, 0, 0, 0x21);
 }
 
-void RResetBlock(const RGuest70 *g, uint32_t obj, void (*clear)(uint32_t), void (*setA)(uint32_t, uint32_t, int), void (*setB)(uint32_t, uint32_t, int))
+void RResetBlock(const RGuest70 *g, uint32_t obj, void (*clear)(uint32_t), void (*setA)(uint32_t, uint32_t, int),
+                 void (*setB)(uint32_t, uint32_t, int))
 {
     clear(obj + 0xc0);
     g->wr32(obj + 0xb0, 0);
@@ -68,7 +72,9 @@ void RResetBlock(const RGuest70 *g, uint32_t obj, void (*clear)(uint32_t), void 
     g->wr32(obj + 0x240, 0);
 }
 
-void RSetStateFive(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t item, uint32_t b, void (*base)(uint32_t, uint32_t, uint32_t, uint32_t), void (*init)(uint32_t, int), void (*finish)(void))
+void RSetStateFive(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t item, uint32_t b,
+                   void (*base)(uint32_t, uint32_t, uint32_t, uint32_t), void (*init)(uint32_t, int),
+                   void (*finish)(void))
 {
     base(obj, a, item, b);
     g->wr32(item + 0x20, 5);

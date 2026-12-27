@@ -1,9 +1,8 @@
 #include "KPExtrusionBrush.h"
 
-void KPExtrusionBrushStamp(uint8_t *pixels, int width, int height, size_t rowBytes,
-                           const uint8_t *pad, int padWidth, int padHeight,
-                           const uint8_t *glint, int glintWidth, int glintHeight,
-                           int highlightOffset, const uint8_t color[3], int left, int top)
+void KPExtrusionBrushStamp(uint8_t *pixels, int width, int height, size_t rowBytes, const uint8_t *pad, int padWidth,
+                           int padHeight, const uint8_t *glint, int glintWidth, int glintHeight, int highlightOffset,
+                           const uint8_t color[3], int left, int top)
 {
     for (int y = 0; y < padHeight; y++) {
         int py = top + 3 + y;
@@ -14,7 +13,8 @@ void KPExtrusionBrushStamp(uint8_t *pixels, int width, int height, size_t rowByt
             if (px < 0 || px >= width || !m) continue;
             uint8_t *out = pixels + (size_t)py * rowBytes + (size_t)px * 4;
             float f = 1.0f - (float)m * 0.0001968504f;
-            for (int k = 0; k < 3; k++) out[k] = (uint8_t)((int)((float)out[k] * f) & 0xff);
+            for (int k = 0; k < 3; k++)
+                out[k] = (uint8_t)((int)((float)out[k] * f) & 0xff);
         }
     }
     if (glint) {
@@ -27,7 +27,8 @@ void KPExtrusionBrushStamp(uint8_t *pixels, int width, int height, size_t rowByt
                 if (px < 0 || px >= width || !m || x >= padWidth / 2 + 2) continue;
                 uint8_t *out = pixels + (size_t)py * rowBytes + (size_t)px * 4;
                 float a = (float)m * 0.001968504f, keep = 1.0f - a, white = a * 255.0f;
-                for (int k = 0; k < 3; k++) out[k] = (uint8_t)((int)(white + keep * (float)out[k] + 0.5f) & 0xff);
+                for (int k = 0; k < 3; k++)
+                    out[k] = (uint8_t)((int)(white + keep * (float)out[k] + 0.5f) & 0xff);
             }
         }
     }

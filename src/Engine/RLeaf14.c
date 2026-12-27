@@ -3,7 +3,8 @@
 
 int RActIfSet70(const uint8_t *o, void (*act)(const uint8_t *))
 {
-    uint32_t w; memcpy(&w, o + 0x70, 4);
+    uint32_t w;
+    memcpy(&w, o + 0x70, 4);
     if (w) act(o);
     return w != 0;
 }
@@ -51,12 +52,23 @@ int RFindOrFallback(void *o, int key, int (*find)(void *, int), void (*fallback)
 
 void RSetModeFlag(uint8_t *o, int flag, void *(*get)(int), void (*set)(void *, uint32_t, int))
 {
-    uint32_t v; memcpy(&v, o + 0x3c, 4);
+    uint32_t v;
+    memcpy(&v, o + 0x3c, 4);
     set(get(1), v, flag);
     int16_t f = (int16_t)flag;
     memcpy(o + 0x34, &f, 2);
 }
 
-int RUnlessNot(uint32_t code, int (*fallback)(void)) { return code != 0x6e6f7421u ? fallback() : 0; }
-int RLookupOr(int (*lookup)(void), int dflt) { int r = lookup(); return r == 0 ? dflt : r; }
-int RActIfNonEmpty(const uint32_t r[2], int flag, int (*act)(void)) { return (r[1] != r[0] && flag != 0) ? act() : 0; }
+int RUnlessNot(uint32_t code, int (*fallback)(void))
+{
+    return code != 0x6e6f7421u ? fallback() : 0;
+}
+int RLookupOr(int (*lookup)(void), int dflt)
+{
+    int r = lookup();
+    return r == 0 ? dflt : r;
+}
+int RActIfNonEmpty(const uint32_t r[2], int flag, int (*act)(void))
+{
+    return (r[1] != r[0] && flag != 0) ? act() : 0;
+}

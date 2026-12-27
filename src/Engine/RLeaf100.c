@@ -1,15 +1,21 @@
 #include "RLeaf100.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
-#define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
-#define C3(f, a, b, c) (f)((a), (b), (c), 0, 0, 0, 0, 0)
-#define C4(f, a, b, c, d) (f)((a), (b), (c), (d), 0, 0, 0, 0)
-#define V0(vc, s, sl) (vc)((s), (sl), 0, 0, 0, 0, 0)
-#define V1(vc, s, sl, a) (vc)((s), (sl), (a), 0, 0, 0, 0)
+#define C0(f)               (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)            (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C2(f, a, b)         (f)((a), (b), 0, 0, 0, 0, 0, 0)
+#define C3(f, a, b, c)      (f)((a), (b), (c), 0, 0, 0, 0, 0)
+#define C4(f, a, b, c, d)   (f)((a), (b), (c), (d), 0, 0, 0, 0)
+#define V0(vc, s, sl)       (vc)((s), (sl), 0, 0, 0, 0, 0)
+#define V1(vc, s, sl, a)    (vc)((s), (sl), (a), 0, 0, 0, 0)
 #define V2(vc, s, sl, a, b) (vc)((s), (sl), (a), (b), 0, 0, 0)
-static uint32_t sx(int16_t s) { return (uint32_t)(int32_t)s; }
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t sx(int16_t s)
+{
+    return (uint32_t)(int32_t)s;
+}
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 uint32_t RCopyRecordChain(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f, RCall8 gg)
 {
@@ -22,7 +28,8 @@ uint32_t RCopyRecordChain(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f, R
     }
     g->wr32(p + 0xe0, g->rd32(q + 0xe0));
     C2(f, p + 0xe4, q + 0xe4);
-    for (uint32_t w = 0x104; w <= 0x114; w += 4) g->wr32(p + w, g->rd32(q + w));
+    for (uint32_t w = 0x104; w <= 0x114; w += 4)
+        g->wr32(p + w, g->rd32(q + w));
     g->wr16(p + 0x118, g->rd16(q + 0x118));
     g->wr16(p + 0x11a, g->rd16(q + 0x11a));
     return p;
@@ -72,7 +79,8 @@ int RApplyOptionalValues(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 gg, RCa
     return s;
 }
 
-uint32_t RReadChunk(const RGuest70 *g, uint32_t a, uint32_t file, uint32_t base, uint32_t buf, uint32_t n, uint32_t off, RCall8 get, RCall8 fseekf, RCall8 freadf, RCall8 movef)
+uint32_t RReadChunk(const RGuest70 *g, uint32_t a, uint32_t file, uint32_t base, uint32_t buf, uint32_t n, uint32_t off,
+                    RCall8 get, RCall8 fseekf, RCall8 freadf, RCall8 movef)
 {
     if (n != 0) {
         if (a == 0) {

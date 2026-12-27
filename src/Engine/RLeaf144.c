@@ -1,8 +1,12 @@
 #include "RLeaf144.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-void RVideoDeviceListChanged(const RGuest70 *g, uint32_t self, uint32_t note, uint32_t keyIndex, uint32_t keyAttr, RMsg113 msg)
+void RVideoDeviceListChanged(const RGuest70 *g, uint32_t self, uint32_t note, uint32_t keyIndex, uint32_t keyAttr,
+                             RMsg113 msg)
 {
     uint32_t info = msg(note, "userInfo", 0, 0);
     uint32_t idx = msg(info, "objectForKey:", keyIndex, 0);
@@ -25,8 +29,10 @@ void RVideoDeviceListChanged(const RGuest70 *g, uint32_t self, uint32_t note, ui
         }
     }
     if (msg(g->rd32(self + 44), "contentView", 0, 0) != g->rd32(self + 56)) return;
-    if ((rb(g, self + 184) & 8) == 0) msg(g->rd32(self + 100), "stopRun", 0, 0);
-    else msg(self, "RVideoRecordingWindowController_finishRecord", 0, 0);
+    if ((rb(g, self + 184) & 8) == 0)
+        msg(g->rd32(self + 100), "stopRun", 0, 0);
+    else
+        msg(self, "RVideoRecordingWindowController_finishRecord", 0, 0);
     msg(self, "RVideoRecordingWindowController_stopPreview", 0, 0);
     msg(g->rd32(self + 44), "setContentView:", g->rd32(self + 48), 0);
     msg(g->rd32(self + 68), "setEnabled:", 0, 0);
@@ -51,7 +57,8 @@ static void applyOptions(const RGuest70 *g, uint32_t self, uint32_t mediaTok, ui
     }
 }
 
-void RSetAudioCaptureDevice(const RGuest70 *g, uint32_t self, uint32_t dev, uint32_t mediaTok, uint32_t idTok, uint32_t cls, RMsg113 msg, RMsg3_127 msg3)
+void RSetAudioCaptureDevice(const RGuest70 *g, uint32_t self, uint32_t dev, uint32_t mediaTok, uint32_t idTok,
+                            uint32_t cls, RMsg113 msg, RMsg3_127 msg3)
 {
     if (g->rd32(self + 132) == dev) return;
     if ((rb(g, self + 184) & 8) == 0) {
@@ -66,17 +73,21 @@ void RSetAudioCaptureDevice(const RGuest70 *g, uint32_t self, uint32_t dev, uint
     if (dev != 0 && msg(self, "RVideoRecordingWindowController_captureSession", 0, 0) != 0) {
         if (g->rd32(self + 132) != 0)
             msg(self, "RVideoRecordingWindowController_uninitializeCaptureDeviceInput:", self + 144, 0);
-        msg3(self, "RVideoRecordingWindowController_initializeCaptureDeviceInput:withCaptureDevice:", self + 144, g->rd32(self + 132), 0);
+        msg3(self, "RVideoRecordingWindowController_initializeCaptureDeviceInput:withCaptureDevice:", self + 144,
+             g->rd32(self + 132), 0);
         applyOptions(g, self, mediaTok, idTok, cls, msg);
     }
 }
 
-void RSetVideoCaptureDevice(const RGuest70 *g, uint32_t self, uint32_t dev, uint32_t mediaTok, uint32_t idTok, uint32_t cls, RMsg113 msg, RMsg3_127 msg3)
+void RSetVideoCaptureDevice(const RGuest70 *g, uint32_t self, uint32_t dev, uint32_t mediaTok, uint32_t idTok,
+                            uint32_t cls, RMsg113 msg, RMsg3_127 msg3)
 {
     if (g->rd32(self + 128) == dev) return;
     if (msg(g->rd32(self + 44), "contentView", 0, 0) == g->rd32(self + 56)) {
-        if ((rb(g, self + 184) & 8) == 0) msg(g->rd32(self + 100), "stopRun", 0, 0);
-        else msg(self, "RVideoRecordingWindowController_finishRecord", 0, 0);
+        if ((rb(g, self + 184) & 8) == 0)
+            msg(g->rd32(self + 100), "stopRun", 0, 0);
+        else
+            msg(self, "RVideoRecordingWindowController_finishRecord", 0, 0);
         msg(self, "RVideoRecordingWindowController_stopPreview", 0, 0);
     }
     msg(dev, "retain", 0, 0);
@@ -88,7 +99,8 @@ void RSetVideoCaptureDevice(const RGuest70 *g, uint32_t self, uint32_t dev, uint
         if (msg(self, "RVideoRecordingWindowController_captureSession", 0, 0) != 0) {
             if (g->rd32(self + 140) != 0)
                 msg(self, "RVideoRecordingWindowController_uninitializeCaptureDeviceInput:", self + 140, 0);
-            msg3(self, "RVideoRecordingWindowController_initializeCaptureDeviceInput:withCaptureDevice:", self + 140, g->rd32(self + 128), 0);
+            msg3(self, "RVideoRecordingWindowController_initializeCaptureDeviceInput:withCaptureDevice:", self + 140,
+                 g->rd32(self + 128), 0);
             applyOptions(g, self, mediaTok, idTok, cls, msg);
         }
         msg(self, "RVideoRecordingWindowController_startPreview", 0, 0);

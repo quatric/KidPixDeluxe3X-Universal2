@@ -1,6 +1,7 @@
 #include "RLeaf221.h"
 
-void RParserEndElement(const RGuest70 *g, uint32_t analyzer, uint32_t elementName, uint32_t namespaceURI, uint32_t qualifiedName, uint32_t scratch, const RParserEndOps *ops)
+void RParserEndElement(const RGuest70 *g, uint32_t analyzer, uint32_t elementName, uint32_t namespaceURI,
+                       uint32_t qualifiedName, uint32_t scratch, const RParserEndOps *ops)
 {
     uint32_t handler = ops->getHandler(analyzer, 0, 0, 0, 0, 0, 0, 0);
     uint32_t q = scratch + 8, n = scratch + 4, e = scratch;
@@ -14,9 +15,13 @@ void RParserEndElement(const RGuest70 *g, uint32_t analyzer, uint32_t elementNam
     (void)g;
 }
 
-static uint32_t rot16(uint32_t v) { return (v >> 16) | (v << 16); }
+static uint32_t rot16(uint32_t v)
+{
+    return (v >> 16) | (v << 16);
+}
 
-void RTextSetAndRefresh(const RGuest70 *g, uint32_t self, uint32_t text, uint32_t rec, uint32_t rectScratch, const RSetTextOps *ops)
+void RTextSetAndRefresh(const RGuest70 *g, uint32_t self, uint32_t text, uint32_t rec, uint32_t rectScratch,
+                        const RSetTextOps *ops)
 {
     if (text == 0) return;
     uint32_t len = ops->strlen_(text, 0, 0, 0, 0, 0, 0, 0);

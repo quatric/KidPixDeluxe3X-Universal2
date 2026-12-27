@@ -3,11 +3,19 @@
 
 static double (*kpRandom)(void) = drand48;
 
-void KPSetRandom(double (*random01)(void)) { kpRandom = random01 ? random01 : drand48; }
+void KPSetRandom(double (*random01)(void))
+{
+    kpRandom = random01 ? random01 : drand48;
+}
 
 static uint8_t kpBrush[3] = {255, 0, 0};
 
-void KPSetBrushColor(uint8_t r, uint8_t g, uint8_t b) { kpBrush[0] = r; kpBrush[1] = g; kpBrush[2] = b; }
+void KPSetBrushColor(uint8_t r, uint8_t g, uint8_t b)
+{
+    kpBrush[0] = r;
+    kpBrush[1] = g;
+    kpBrush[2] = b;
+}
 
 // The engine's random number in lo...hi: round-half-up of lo + (hi - lo) * u.
 static int randomRange(int lo, int hi)
@@ -28,10 +36,8 @@ void KPRGBToHSV(uint8_t r, uint8_t g, uint8_t b, int16_t *h, int16_t *s, int16_t
     *h = 0;
     *s = 0;
     *v = (int16_t)max;
-    if (max != 0)
-        *s = (int16_t)((delta * 255 + (max >> 1)) / max);
-    if (*s < 1)
-        return;
+    if (max != 0) *s = (int16_t)((delta * 255 + (max >> 1)) / max);
+    if (*s < 1) return;
     int half = delta >> 1;
     int hue;
     if (r == max)
@@ -40,10 +46,8 @@ void KPRGBToHSV(uint8_t r, uint8_t g, uint8_t b, int16_t *h, int16_t *s, int16_t
         hue = (half + (b - r) * 60) / delta + 120;
     else
         hue = (half + (r - g) * 60) / delta + 240;
-    if (hue < 0)
-        hue += 360;
-    if (hue > 359)
-        hue -= 360;
+    if (hue < 0) hue += 360;
+    if (hue > 359) hue -= 360;
     *h = (int16_t)hue;
 }
 
@@ -54,13 +58,38 @@ void KPHSVToRGB(int16_t h, int16_t s, int16_t v, uint8_t *r, uint8_t *g, uint8_t
     int rising = (((v - p) * rem + 30) / 60 & 0xff) + p;
     int falling = (((v - p) * (60 - rem) + 30) / 60 & 0xff) + p;
     switch (sector) {
-    case 0: *r = (uint8_t)v; *g = (uint8_t)rising; *b = (uint8_t)p; break;
-    case 1: *r = (uint8_t)falling; *g = (uint8_t)v; *b = (uint8_t)p; break;
-    case 2: *r = (uint8_t)p; *g = (uint8_t)v; *b = (uint8_t)rising; break;
-    case 3: *r = (uint8_t)p; *g = (uint8_t)falling; *b = (uint8_t)v; break;
-    case 4: *r = (uint8_t)rising; *g = (uint8_t)p; *b = (uint8_t)v; break;
-    case 5: *r = (uint8_t)v; *g = (uint8_t)p; *b = (uint8_t)falling; break;
-    default: break;
+    case 0:
+        *r = (uint8_t)v;
+        *g = (uint8_t)rising;
+        *b = (uint8_t)p;
+        break;
+    case 1:
+        *r = (uint8_t)falling;
+        *g = (uint8_t)v;
+        *b = (uint8_t)p;
+        break;
+    case 2:
+        *r = (uint8_t)p;
+        *g = (uint8_t)v;
+        *b = (uint8_t)rising;
+        break;
+    case 3:
+        *r = (uint8_t)p;
+        *g = (uint8_t)falling;
+        *b = (uint8_t)v;
+        break;
+    case 4:
+        *r = (uint8_t)rising;
+        *g = (uint8_t)p;
+        *b = (uint8_t)v;
+        break;
+    case 5:
+        *r = (uint8_t)v;
+        *g = (uint8_t)p;
+        *b = (uint8_t)falling;
+        break;
+    default:
+        break;
     }
 }
 
@@ -85,8 +114,7 @@ void KPApplyEffect(KPEffect effect, int alternate, uint8_t *r, uint8_t *g, uint8
             s = (int16_t)(s - 1);
         break;
     case KPEffectSolarize:
-        if (v > 127)
-            v = (int16_t)(255 - v);
+        if (v > 127) v = (int16_t)(255 - v);
         v = clampByte(v * 2);
         break;
     case KPEffectPosterize:
@@ -106,8 +134,7 @@ void KPApplyEffect(KPEffect effect, int alternate, uint8_t *r, uint8_t *g, uint8
         // Hue 27, saturation 127, and the value lifted by 16 unless it is already 240 or more.
         h = 27;
         s = 127;
-        if (v < 240)
-            v = (int16_t)(v + 16);
+        if (v < 240) v = (int16_t)(v + 16);
         break;
     case KPEffectLighten:
         // Each channel moves 8 up (alternate: 8 down), stopping at 255 (0); no HSV step.
@@ -145,7 +172,8 @@ void KPApplyEffect(KPEffect effect, int alternate, uint8_t *r, uint8_t *g, uint8
     KPHSVToRGB((int16_t)(h % 360), s, v, r, g, b);
 }
 
-void KPApplyNeighborEffect(KPNeighborEffect effect, uint8_t nr, uint8_t ng, uint8_t nb, uint8_t *r, uint8_t *g, uint8_t *b)
+void KPApplyNeighborEffect(KPNeighborEffect effect, uint8_t nr, uint8_t ng, uint8_t nb, uint8_t *r, uint8_t *g,
+                           uint8_t *b)
 {
     int16_t h, s, v, nh, ns, nv;
     KPRGBToHSV(*r, *g, *b, &h, &s, &v);
@@ -157,10 +185,8 @@ void KPApplyNeighborEffect(KPNeighborEffect effect, uint8_t nr, uint8_t ng, uint
     } else if (d < 0) {
         out = 0;
     } else {
-        if (d > 255)
-            d = 255;
-        if (d > 127)
-            d = 255 - d;
+        if (d > 255) d = 255;
+        if (d > 127) d = 255 - d;
         out = d * 2;
     }
     *r = *g = *b = (uint8_t)out;
@@ -168,10 +194,8 @@ void KPApplyNeighborEffect(KPNeighborEffect effect, uint8_t nr, uint8_t ng, uint
 
 float KPBrushFactor(uint8_t coverage, float denominator)
 {
-    if (coverage == 0 || denominator <= 0)
-        return 0;
-    if (coverage == 0xff)
-        coverage = 0xfe;
+    if (coverage == 0 || denominator <= 0) return 0;
+    if (coverage == 0xff) coverage = 0xfe;
     return (float)coverage / denominator;
 }
 

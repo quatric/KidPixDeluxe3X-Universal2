@@ -1,11 +1,24 @@
 #include "RLeaf135.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t ld(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
-static uint16_t sw16(uint16_t u) { return (uint16_t)((u << 8) | (u >> 8)); }
-static uint32_t sw32(uint32_t u) { return (u >> 24) | ((u & 0xff0000) >> 8) | ((u & 0xff00) << 8) | (u << 24); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
+static uint16_t sw16(uint16_t u)
+{
+    return (uint16_t)((u << 8) | (u >> 8));
+}
+static uint32_t sw32(uint32_t u)
+{
+    return (u >> 24) | ((u & 0xff0000) >> 8) | ((u & 0xff00) << 8) | (u << 24);
+}
 
-uint32_t RBuildAiffHeader(const RGuest70 *g, uint32_t srcp, uint32_t lenp, uint32_t out, uint32_t cap, uint16_t bits, uint16_t channels, int32_t rate)
+uint32_t RBuildAiffHeader(const RGuest70 *g, uint32_t srcp, uint32_t lenp, uint32_t out, uint32_t cap, uint16_t bits,
+                          uint16_t channels, int32_t rate)
 {
     uint32_t len = g->rd32(lenp);
     g->wr32(out, 0x4d524f46);
@@ -44,14 +57,16 @@ uint32_t RBuildAiffHeader(const RGuest70 *g, uint32_t srcp, uint32_t lenp, uint3
     uint32_t total = len + 0x2e;
     if (total <= cap) {
         uint32_t src = g->rd32(srcp);
-        for (uint32_t i = 0; i < len; i++) g->wr8(at + 16 + i, (uint8_t)rb(g, src + i));
+        for (uint32_t i = 0; i < len; i++)
+            g->wr8(at + 16 + i, (uint8_t)rb(g, src + i));
         g->wr32(out + 4, sw32(total));
         return 0;
     }
     return 8;
 }
 
-uint32_t RSearchTable(const RGuest70 *g, uint32_t p1, uint32_t key, RCbPair135 cb, uint32_t arg, uint32_t scratch, RCall8 open, RCall8 close, RCall8 errnoPtr)
+uint32_t RSearchTable(const RGuest70 *g, uint32_t p1, uint32_t key, RCbPair135 cb, uint32_t arg, uint32_t scratch,
+                      RCall8 open, RCall8 close, RCall8 errnoPtr)
 {
     if (p1 == 0 || cb == 0) {
         g->wr32(errnoPtr(0, 0, 0, 0, 0, 0, 0, 0), 9);
@@ -67,8 +82,14 @@ uint32_t RSearchTable(const RGuest70 *g, uint32_t p1, uint32_t key, RCbPair135 c
         uint32_t mid = (uint32_t)((int32_t)(hi + lo) >> 1);
         if ((int16_t)mid == (int16_t)lo) break;
         uint32_t k = g->rd32(table + 4 + (mid - 1) * 8);
-        if (k < key) { lo = mid; continue; }
-        if (key < k) { hi = mid; continue; }
+        if (k < key) {
+            lo = mid;
+            continue;
+        }
+        if (key < k) {
+            hi = mid;
+            continue;
+        }
         uint32_t list = ld(g, table + 8 + (mid - 1) * 8) + table;
         uint16_t u = 0;
         int16_t s;
@@ -84,7 +105,8 @@ uint32_t RSearchTable(const RGuest70 *g, uint32_t p1, uint32_t key, RCbPair135 c
     return 0;
 }
 
-void RControlStateSwitch(const RGuest70 *g, uint32_t p, uint32_t w, RCall8 refresh, RCall8 measure, RCall8 limit, RCall8 enable, RCall8 disable, RVcall75 vcall)
+void RControlStateSwitch(const RGuest70 *g, uint32_t p, uint32_t w, RCall8 refresh, RCall8 measure, RCall8 limit,
+                         RCall8 enable, RCall8 disable, RVcall75 vcall)
 {
     uint32_t kind = g->rd32(w + 0x54);
     refresh(p, kind, 0, 0, 0, 0, 0, 0);
@@ -107,9 +129,14 @@ void RControlStateSwitch(const RGuest70 *g, uint32_t p, uint32_t w, RCall8 refre
         disable(g->rd32(w + 0x40), 0, 0, 0, 0, 0, 0, 0);
         first = s;
         break;
-    case 5: bound = (uint16_t)(s + 5); goto enable;
-    case 6: bound = (uint16_t)(s + 3); goto enable;
-    case 8: bound = (uint16_t)(s + 1);
+    case 5:
+        bound = (uint16_t)(s + 5);
+        goto enable;
+    case 6:
+        bound = (uint16_t)(s + 3);
+        goto enable;
+    case 8:
+        bound = (uint16_t)(s + 1);
     enable:
         b = top;
         if (bound <= top) b = bound;
@@ -117,7 +144,8 @@ void RControlStateSwitch(const RGuest70 *g, uint32_t p, uint32_t w, RCall8 refre
         enable(g->rd32(w + 0x40), 0, 0, 0, 0, 0, 0, 0);
         first = s;
         break;
-    default: break;
+    default:
+        break;
     }
     vcall(p, 0x1c, w, (uint32_t)(int32_t)first, 1, 0, 0);
     vcall(p, 0x20, w, b, 1, 0, 0);

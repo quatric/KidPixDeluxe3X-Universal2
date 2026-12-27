@@ -7,10 +7,13 @@
 
 /* FUN_001f7664: lock(); reads a and b; unlock() when lock returned non-zero; returns a != b. */
 int RLockedNotEqual(uint32_t a, uint32_t b, uint8_t (*lock)(void), void (*unlock)(void));
-/* FUN_001f945e: for i below count() calls get(i, &a, &b, &c, &d) with all four cleared and, for the first i whose c is c0 and d is d0, stores a and b to *outA and *outB and stops. */
-void RFindByPairIndex(uint32_t count, void (*get)(uint32_t i, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d), uint32_t c0, uint32_t d0, uint32_t *outA, uint32_t *outB);
+/* FUN_001f945e: for i below count() calls get(i, &a, &b, &c, &d) with all four cleared and, for the first i whose c is
+ * c0 and d is d0, stores a and b to *outA and *outB and stops. */
+void RFindByPairIndex(uint32_t count, void (*get)(uint32_t i, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d),
+                      uint32_t c0, uint32_t d0, uint32_t *outA, uint32_t *outB);
 /* FUN_001fa638: 0 for a null object, else call(a, b, c, d) (vtable slot 0x68). */
-uint32_t RCallOrZero(const void *obj, uint32_t (*call)(uint32_t a, uint32_t b, uint32_t c, uint32_t d), uint32_t a, uint32_t b, uint32_t c, uint32_t d);
+uint32_t RCallOrZero(const void *obj, uint32_t (*call)(uint32_t a, uint32_t b, uint32_t c, uint32_t d), uint32_t a,
+                     uint32_t b, uint32_t c, uint32_t d);
 /* FUN_001ff144: ok = probe(); when set runs step() until the word at +0x54 equals target; returns ok. */
 char RStepUntilWord(const uint8_t *obj, uint32_t target, char (*probe)(void), void (*step)(void));
 /* FUN_00203186: *dst = *src; *src -= 4. */
@@ -20,8 +23,10 @@ uint32_t RWordOrFallback(const uint8_t *obj);
 /* FUN_00207b2c: 0 when both words are 3, else 1. */
 int RNotBothThree(uint32_t a, uint32_t b);
 /* FUN_0020e140: calls fn(p2[1], b, c, p2[0], d) with the pair swapped to the front and back. */
-void RCallPairSwapped(const uint32_t *pair, uint32_t b, uint32_t c, uint32_t d, void (*fn)(uint32_t second, uint32_t b, uint32_t c, uint32_t first, uint32_t d));
-/* FUN_00214598: when the signed word at +0x5c is non-negative requires probe() non-zero (else returns) and runs act(); then ORs 2 into the word at +0x60. */
+void RCallPairSwapped(const uint32_t *pair, uint32_t b, uint32_t c, uint32_t d,
+                      void (*fn)(uint32_t second, uint32_t b, uint32_t c, uint32_t first, uint32_t d));
+/* FUN_00214598: when the signed word at +0x5c is non-negative requires probe() non-zero (else returns) and runs act();
+ * then ORs 2 into the word at +0x60. */
 void RMarkFlag2(uint8_t *obj, char (*probe)(void), void (*act)(void));
 /* FUN_002169b8: the result of call(found) for a non-null found object, else 0 (vtable slot 0x24). */
 uint32_t RFoundCallOrZero(const void *found, uint32_t (*call)(const void *obj));

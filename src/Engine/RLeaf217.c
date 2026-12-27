@@ -2,9 +2,13 @@
 #include <math.h>
 #include <string.h>
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-uint32_t RParseKeySpec(const RGuest70 *g, uint32_t buf, int16_t len, uint32_t idxOut, uint32_t flagsAddr, RCall8 parseKey)
+uint32_t RParseKeySpec(const RGuest70 *g, uint32_t buf, int16_t len, uint32_t idxOut, uint32_t flagsAddr,
+                       RCall8 parseKey)
 {
     uint32_t flags = 0;
     g->wr16(idxOut, 0);
@@ -12,10 +16,14 @@ uint32_t RParseKeySpec(const RGuest70 *g, uint32_t buf, int16_t len, uint32_t id
         int16_t i = (int16_t)g->rd16(idxOut);
         if ((int32_t)len <= (int32_t)i) return flags;
         uint8_t c = rb(g, buf + (uint32_t)(int32_t)i);
-        if (c == '+') flags |= 0x400;
-        else if (c == '!') flags |= 0x200;
-        else if (c == '?') flags |= 0x800;
-        else if (c == '^') flags |= 0x100;
+        if (c == '+')
+            flags |= 0x400;
+        else if (c == '!')
+            flags |= 0x200;
+        else if (c == '?')
+            flags |= 0x800;
+        else if (c == '^')
+            flags |= 0x100;
         else {
             uint32_t at = buf + (uint32_t)(int32_t)i;
             if (rb(g, at) == 'k' && rb(g, at + 1) == 'e' && rb(g, at + 2) == 'y') {
@@ -31,8 +39,19 @@ uint32_t RParseKeySpec(const RGuest70 *g, uint32_t buf, int16_t len, uint32_t id
     }
 }
 
-static float F(const RGuest70 *g, uint32_t a) { uint32_t v = g->rd32(a); float f; memcpy(&f, &v, 4); return f; }
-static void S(const RGuest70 *g, uint32_t a, float f) { uint32_t v; memcpy(&v, &f, 4); g->wr32(a, v); }
+static float F(const RGuest70 *g, uint32_t a)
+{
+    uint32_t v = g->rd32(a);
+    float f;
+    memcpy(&f, &v, 4);
+    return f;
+}
+static void S(const RGuest70 *g, uint32_t a, float f)
+{
+    uint32_t v;
+    memcpy(&v, &f, 4);
+    g->wr32(a, v);
+}
 
 static void scaleM(const RGuest70 *g, uint32_t m, float sx, float sy)
 {
@@ -49,10 +68,12 @@ static void translateM(const RGuest70 *g, uint32_t m, float x, float y)
     S(g, m + 20, b * x + d * y + ty);
 }
 
-void RBuildFitTransform(const RGuest70 *g, uint32_t self, uint32_t rect, uint32_t refRect, uint32_t identityAddr, uint8_t flip)
+void RBuildFitTransform(const RGuest70 *g, uint32_t self, uint32_t rect, uint32_t refRect, uint32_t identityAddr,
+                        uint8_t flip)
 {
     uint32_t m = g->rd32(self + 4);
-    for (uint32_t i = 0; i < 24; i += 4) g->wr32(m + i, g->rd32(identityAddr + i));
+    for (uint32_t i = 0; i < 24; i += 4)
+        g->wr32(m + i, g->rd32(identityAddr + i));
     float rh = fabsf(F(g, refRect + 12)), h = fabsf(F(g, rect + 12));
     float rw = fabsf(F(g, refRect + 8)), w = fabsf(F(g, rect + 8));
     scaleM(g, m, rw / w, rh / h);

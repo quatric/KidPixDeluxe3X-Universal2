@@ -26,7 +26,8 @@ void RPrintDumpLine(uint32_t p1, uint32_t out, const char *text, RPuts178 puts, 
     dump(p1, out, 0, 0, 0, 0, 0, 0);
 }
 
-void RPrintObjectTag(uint32_t p1, uint32_t out, const char *text, uint32_t identifier, RPuts178 puts, RPutNum178 putNum, RCall8 dump, RCall8 endl)
+void RPrintObjectTag(uint32_t p1, uint32_t out, const char *text, uint32_t identifier, RPuts178 puts, RPutNum178 putNum,
+                     RCall8 dump, RCall8 endl)
 {
     if (text != 0) puts(out, text);
     puts(out, "Object tag: ");

@@ -1,8 +1,13 @@
 #include "RLeaf203.h"
 
-static uint32_t pack(int16_t x, int16_t y) { return (uint32_t)(uint16_t)x | ((uint32_t)(uint16_t)y << 16); }
+static uint32_t pack(int16_t x, int16_t y)
+{
+    return (uint32_t)(uint16_t)x | ((uint32_t)(uint16_t)y << 16);
+}
 
-void RPlaceCenteredItem(const RGuest70 *g, uint32_t self, uint32_t doc, uint32_t obj, uint32_t userRect, uint32_t rect, RCall8 cast, RCall8 typeFor, RCall8 make, RCall8 accept, RCall8 lookup, RCall8 attach, RCall8 finish)
+void RPlaceCenteredItem(const RGuest70 *g, uint32_t self, uint32_t doc, uint32_t obj, uint32_t userRect, uint32_t rect,
+                        RCall8 cast, RCall8 typeFor, RCall8 make, RCall8 accept, RCall8 lookup, RCall8 attach,
+                        RCall8 finish)
 {
     if (obj == 0) return;
     uint32_t c = cast(obj, 0, 0, 0, 0, 0, 0, 0);
@@ -36,7 +41,8 @@ void RPlaceCenteredItem(const RGuest70 *g, uint32_t self, uint32_t doc, uint32_t
     finish(self, o, 0, 0, 0, 0, 0, 0);
 }
 
-void RPaletteWindowDestroy(const RGuest70 *g, uint32_t self, uint32_t v0, uint32_t v2, uint32_t v7, uint32_t defaultPair, const RPaletteTeardownOps *ops)
+void RPaletteWindowDestroy(const RGuest70 *g, uint32_t self, uint32_t v0, uint32_t v2, uint32_t v7,
+                           uint32_t defaultPair, const RPaletteTeardownOps *ops)
 {
     g->wr32(self, v0);
     g->wr32(self + 8, v2);

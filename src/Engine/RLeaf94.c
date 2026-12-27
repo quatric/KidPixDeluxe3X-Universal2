@@ -1,26 +1,46 @@
 #include "RLeaf94.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
-#define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
-#define C3(f, a, b, c) (f)((a), (b), (c), 0, 0, 0, 0, 0)
-#define C4(f, a, b, c, d) (f)((a), (b), (c), (d), 0, 0, 0, 0)
+#define C0(f)                (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)             (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C2(f, a, b)          (f)((a), (b), 0, 0, 0, 0, 0, 0)
+#define C3(f, a, b, c)       (f)((a), (b), (c), 0, 0, 0, 0, 0)
+#define C4(f, a, b, c, d)    (f)((a), (b), (c), (d), 0, 0, 0, 0)
 #define C5(f, a, b, c, d, e) (f)((a), (b), (c), (d), (e), 0, 0, 0)
-#define V0(vc, s, sl) (vc)((s), (sl), 0, 0, 0, 0, 0)
-#define V1(vc, s, sl, a) (vc)((s), (sl), (a), 0, 0, 0, 0)
-static uint32_t vbase(const RGuest70 *g, uint32_t obj) { return obj + g->rd32(g->rd32(obj) - 0xc); }
-static uint32_t sx(int16_t s) { return (uint32_t)(int32_t)s; }
-static uint32_t ux(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+#define V0(vc, s, sl)        (vc)((s), (sl), 0, 0, 0, 0, 0)
+#define V1(vc, s, sl, a)     (vc)((s), (sl), (a), 0, 0, 0, 0)
+static uint32_t vbase(const RGuest70 *g, uint32_t obj)
+{
+    return obj + g->rd32(g->rd32(obj) - 0xc);
+}
+static uint32_t sx(int16_t s)
+{
+    return (uint32_t)(int32_t)s;
+}
+static uint32_t ux(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-void RCallThenClear16(const RGuest70 *g, uint32_t a, uint32_t flag, RCall8 f) { C1(f, a); g->wr16(flag, 0); }
+void RCallThenClear16(const RGuest70 *g, uint32_t a, uint32_t flag, RCall8 f)
+{
+    C1(f, a);
+    g->wr16(flag, 0);
+}
 void RRefreshAndMark(const RGuest70 *g, uint32_t p, uint32_t b, RCall8 f, RCall8 gg, RCall8 h, RVcall75 vc)
 {
-    if ((C1(f, p) & 0xffff) != 0) { V0(vc, g->rd32(p + 0xcc), 0x84); C1(gg, p); }
+    if ((C1(f, p) & 0xffff) != 0) {
+        V0(vc, g->rd32(p + 0xcc), 0x84);
+        C1(gg, p);
+    }
     C2(h, b, p + 0xa0);
     g->wr8(p + 0x70, 1);
 }
-void RInitThenSetSlot58(const RGuest70 *g, uint32_t p, int16_t b, uint32_t c, RCall8 f, RCall8 gg, RCall8 h, RCall8 k, RVcall75 vc)
+void RInitThenSetSlot58(const RGuest70 *g, uint32_t p, int16_t b, uint32_t c, RCall8 f, RCall8 gg, RCall8 h, RCall8 k,
+                        RVcall75 vc)
 {
     C3(f, p, sx(b), c);
     V1(vc, p, 0x58, C0(gg));
@@ -30,14 +50,20 @@ void RInitThenSetSlot58(const RGuest70 *g, uint32_t p, int16_t b, uint32_t c, RC
 uint32_t RSlot14OrError(const RGuest70 *g, uint32_t p, RCall8 get, RVcall75 vc)
 {
     uint32_t i = C0(get);
-    if (p != 0) { g->wr32(i + 0x1c, 0); return V0(vc, p, 0x14); }
+    if (p != 0) {
+        g->wr32(i + 0x1c, 0);
+        return V0(vc, p, 0x14);
+    }
     g->wr32(i + 0x1c, 0x27a7);
     return 0;
 }
 uint32_t RCheckAndRegister(const RGuest70 *g, uint32_t q, uint32_t global, RCall8 f, RCall8 h)
 {
     uint32_t u = C0(f);
-    if ((rb(g, q + 0x10) & 2) == 0) { g->wr32(global, 0x22); return 0x22; }
+    if ((rb(g, q + 0x10) & 2) == 0) {
+        g->wr32(global, 0x22);
+        return 0x22;
+    }
     C2(h, u, q);
     g->wr32(global, 0);
     return 0;
@@ -45,19 +71,24 @@ uint32_t RCheckAndRegister(const RGuest70 *g, uint32_t q, uint32_t global, RCall
 void RRingNotifyThenUnlock(const RGuest70 *g, uint32_t g1, uint32_t g2, RVcall75 vc)
 {
     uint32_t head = g->rd32(g1);
-    for (uint32_t r = g->rd32(head); r != head; r = g->rd32(r)) V0(vc, g->rd32(r + 8), 0x118);
+    for (uint32_t r = g->rd32(head); r != head; r = g->rd32(r))
+        V0(vc, g->rd32(r + 8), 0x118);
     uint32_t o = g->rd32(g2);
     if (o != 0) V0(vc, o, 0xc);
 }
 void RMatchEitherThen(const RGuest70 *g, uint32_t p, uint32_t b, RCall8 f, RCall8 h)
 {
-    if (g->rd16(p + 4) == 5 && C2(f, b, p + 0x14) != 0) { C0(h); return; }
+    if (g->rd16(p + 4) == 5 && C2(f, b, p + 0x14) != 0) {
+        C0(h);
+        return;
+    }
     if (C2(f, b, p + 0x16) != 0) C0(h);
 }
 uint32_t RFindOrMakeKeyed(const RGuest70 *g, uint32_t p, uint32_t b, RCall8 f, RCall8 k1, RCall8 k2, RVcall75 vc)
 {
     uint32_t q = C2(f, p, b);
-    if (q == 0) q = V0(vc, p, 8);
+    if (q == 0)
+        q = V0(vc, p, 8);
     else {
         C2(k1, q, 1);
         C1(k2, vbase(g, q));
@@ -68,15 +99,21 @@ uint32_t RFindOrMakeKeyed(const RGuest70 *g, uint32_t p, uint32_t b, RCall8 f, R
 }
 void RMakeByKeyOrDefault(int16_t s, RCall8 f, RCall8 h, RVcall75 vc)
 {
-    if (s == 0) { uint32_t q = C0(f); V0(vc, q, 8); return; }
+    if (s == 0) {
+        uint32_t q = C0(f);
+        V0(vc, q, 8);
+        return;
+    }
     uint32_t u = C0(f);
     C2(h, u, sx(s));
 }
 uint32_t RFindOrMakeCounted(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h, RCall8 k1, RCall8 k2, RVcall75 vc)
 {
     uint32_t q = C1(f, p);
-    if (q == 0) { q = C1(h, p); g->wr32(p + 0xe8, g->rd32(p + 0xe8) + 1); }
-    else {
+    if (q == 0) {
+        q = C1(h, p);
+        g->wr32(p + 0xe8, g->rd32(p + 0xe8) + 1);
+    } else {
         C2(k1, q, 0);
         C1(k2, vbase(g, q));
         V1(vc, p, 0x14, q + 0x108);
@@ -106,7 +143,9 @@ void RFirstHandler(const RGuest70 *g, uint32_t global, uint32_t b, uint32_t c, R
 }
 void RResetSlotsThenCopy(const RGuest70 *g, uint32_t p, uint32_t global, RVcall75 vc)
 {
-    V0(vc, p, 0x94); V0(vc, p, 0x90); V0(vc, p, 0x8c);
+    V0(vc, p, 0x94);
+    V0(vc, p, 0x90);
+    V0(vc, p, 0x8c);
     uint32_t q = g->rd32(p + 0x7c);
     if (q != 0) {
         g->wr8(q + 0xc0, 1);
@@ -155,7 +194,8 @@ void RDropRef94(const RGuest70 *g, uint32_t a, uint32_t q, RCall8 f, RVcall75 vc
 void RBroadcastToVector(const RGuest70 *g, uint32_t p, uint32_t b, RVcall75 vc)
 {
     uint32_t end = g->rd32(p + 0xc);
-    for (uint32_t it = g->rd32(p + 8); it != end; it += 4) V1(vc, g->rd32(it), 8, b);
+    for (uint32_t it = g->rd32(p + 8); it != end; it += 4)
+        V1(vc, g->rd32(it), 8, b);
     if (g->rd32(p + 4) != 0) V0(vc, g->rd32(p + 4), 8);
 }
 void RReleaseWhenZero(const RGuest70 *g, uint32_t p, uint32_t global, RCall8 f, RVcall75 vc)
@@ -164,7 +204,10 @@ void RReleaseWhenZero(const RGuest70 *g, uint32_t p, uint32_t global, RCall8 f, 
     g->wr32(p + 0xc, (uint32_t)n);
     if (n < 1) {
         uint32_t q = g->rd32(p + 8);
-        if (q != 0) { V0(vc, q, 0xc); g->wr32(p + 8, 0); }
+        if (q != 0) {
+            V0(vc, q, 0xc);
+            g->wr32(p + 8, 0);
+        }
         C2(f, global, p);
     }
 }
@@ -172,7 +215,10 @@ void RDeleteWithMember(const RGuest70 *g, uint32_t q, RVcall75 vc)
 {
     if (q == 0) return;
     uint32_t r = g->rd32(q + 0xff88);
-    if (r != 0) { V0(vc, r, 4); g->wr32(q + 0xff88, 0); }
+    if (r != 0) {
+        V0(vc, r, 4);
+        g->wr32(q + 0xff88, 0);
+    }
     V0(vc, q, 4);
 }
 void RBuildDialogWidgets(const RGuest70 *g, uint32_t p, uint32_t b, RCall8 f, RCall8 gg, RCall8 h)
@@ -198,7 +244,8 @@ uint32_t RPointOutsideRect(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c
     }
     return 0;
 }
-void RSetStateAndNotify(const RGuest70 *g, uint32_t p, int16_t s, uint32_t global, RCall8 f, RCall8 get, RCall8 h, RCall8 k)
+void RSetStateAndNotify(const RGuest70 *g, uint32_t p, int16_t s, uint32_t global, RCall8 f, RCall8 get, RCall8 h,
+                        RCall8 k)
 {
     C4(f, g->rd32(p + 0x58), 0x98, 0, s == 0 ? 3 : 2);
     g->wr16(p + 0xd2, s);
@@ -210,13 +257,20 @@ void RForEachRowHandle(const RGuest70 *g, uint32_t p, RCall8 f, RVcall75 vc)
     int16_t a = (int16_t)V0(vc, p, 0x6c), b = (int16_t)V0(vc, p, 0x70);
     if (a != -1) {
         uint32_t off = (uint32_t)((int32_t)a * 0xb8);
-        for (; a <= b; a++) { C4(f, g->rd32(g->rd32(p + 0x54) + 0x78 + off), 0, 0, 0); off += 0xb8; }
+        for (; a <= b; a++) {
+            C4(f, g->rd32(g->rd32(p + 0x54) + 0x78 + off), 0, 0, 0);
+            off += 0xb8;
+        }
     }
 }
-void RHandleSchtEvent(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t global, RCall8 f, RCall8 get, RCall8 h, RVcall75 vc)
+void RHandleSchtEvent(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t global, RCall8 f, RCall8 get, RCall8 h,
+                      RVcall75 vc)
 {
     uint32_t k = g->rd32(q + 8);
-    if (k != 0x73636874 && k != 0xf3636874) { C0(f); return; }
+    if (k != 0x73636874 && k != 0xf3636874) {
+        C0(f);
+        return;
+    }
     if (g->rd16(p + 0xb4) == 0x4655) C3(h, C1(get, global), p + 0x88, 0);
     V0(vc, g->rd32(p + 0x74), 8);
 }
@@ -224,16 +278,28 @@ uint32_t RCloseAndReleaseTwo(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 gg,
 {
     V0(vc, p, 0x18);
     g->wr16(p + 0x10, 0);
-    if (g->rd32(p + 0x34) != 0) { C1(f, g->rd32(p + 0x34)); C1(gg, g->rd32(p + 0x34)); g->wr32(p + 0x34, 0); }
-    if (g->rd32(p + 4) != 0) { C1(h, g->rd32(p + 4)); C1(k, g->rd32(p + 4)); g->wr32(p + 4, 0); }
+    if (g->rd32(p + 0x34) != 0) {
+        C1(f, g->rd32(p + 0x34));
+        C1(gg, g->rd32(p + 0x34));
+        g->wr32(p + 0x34, 0);
+    }
+    if (g->rd32(p + 4) != 0) {
+        C1(h, g->rd32(p + 4));
+        C1(k, g->rd32(p + 4));
+        g->wr32(p + 4, 0);
+    }
     g->wr16(p + 0x38, 0);
     return 0;
 }
 void RSetOptionalValue(const RGuest70 *g, uint32_t p, uint32_t q, RVcall75 vc)
 {
     uint32_t t = g->rd32(p + 0x40);
-    if (q == 0) g->wr8(t + 0xc, 0);
-    else { g->wr32(t + 4, g->rd32(q)); g->wr8(t + 0xc, 1); }
+    if (q == 0)
+        g->wr8(t + 0xc, 0);
+    else {
+        g->wr32(t + 4, g->rd32(q));
+        g->wr8(t + 0xc, 1);
+    }
     V0(vc, p, 0x50);
 }
 void RTimerDone(const RGuest70 *g, uint32_t p, int16_t s, uint32_t global, RCall8 f, RCall8 a, RCall8 b, RCall8 k)
@@ -263,7 +329,8 @@ uint32_t RFindByIdThen(const RGuest70 *g, int16_t a, int16_t b, RCall8 f, RCall8
 {
     if (a == 0) return 0;
     uint32_t i = C0(f);
-    while (i != 0 && a != g->rd16(i + 0x38)) i = g->rd32(i + 0x10);
+    while (i != 0 && a != g->rd16(i + 0x38))
+        i = g->rd32(i + 0x10);
     if (b != 0) C1(gg, sx(a));
     return C0(h);
 }
@@ -279,7 +346,8 @@ void RCopyDescriptor(const RGuest70 *g, uint32_t p, uint32_t q, RVcall75 vc)
     g->wr32(p + 8, g->rd32(r + 8));
     g->wr16(p + 0xc, (int16_t)g->rd32(r + 0xc));
 }
-uint32_t RLockedLazyInit(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t d, RCall8 f, RCall8 gg, RCall8 h, RVcall75 vc)
+uint32_t RLockedLazyInit(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t d, RCall8 f, RCall8 gg, RCall8 h,
+                         RVcall75 vc)
 {
     uint32_t c = V0(vc, p + 0xd4, 8);
     if (rb(g, p + 0xd0) == 0) {
@@ -317,9 +385,13 @@ void RReleaseTree(const RGuest70 *g, uint32_t p, RVcall75 vc)
 {
     for (uint32_t i = g->rd32(p + 0x40); i != 0; i = g->rd32(i + 0x1c)) {
         uint32_t q = g->rd32(i + 0x24);
-        if (q != 0) { V0(vc, q, 4); g->wr32(i + 0x24, 0); }
+        if (q != 0) {
+            V0(vc, q, 4);
+            g->wr32(i + 0x24, 0);
+        }
     }
-    for (uint32_t i = g->rd32(p + 0x14); i != 0; i = g->rd32(i + 8)) RReleaseTree(g, i, vc);
+    for (uint32_t i = g->rd32(p + 0x14); i != 0; i = g->rd32(i + 8))
+        RReleaseTree(g, i, vc);
 }
 void RRebindOwner(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, uint32_t d, RVcall75 vc)
 {
@@ -346,7 +418,10 @@ void RMarkRowDirty(const RGuest70 *g, uint32_t p, int16_t s, RCall8 f, RCall8 gg
     if (lo <= s && (int32_t)s < (int32_t)g->rd16(p + 0x6a) + lo) {
         int16_t t = (int16_t)C2(f, g->rd32(p + 500), g->rd32(p + 0x200));
         uint32_t i = C2(gg, g->rd32(p + 500), (uint32_t)(((int32_t)s - lo) + (int32_t)t));
-        if (i != 0) { g->wr16(i + 0x144, 1); C0(h); }
+        if (i != 0) {
+            g->wr16(i + 0x144, 1);
+            C0(h);
+        }
     }
 }
 void RRemoveEntryAt(const RGuest70 *g, uint32_t p, int16_t s, RCall8 f, RVcall75 vc)
@@ -357,7 +432,8 @@ void RRemoveEntryAt(const RGuest70 *g, uint32_t p, int16_t s, RCall8 f, RVcall75
         V0(vc, p, 0x24);
     }
 }
-uint32_t RTryAttach(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t c, uint32_t d, RCall8 f, RCall8 gg, RCall8 h, RVcall75 vc)
+uint32_t RTryAttach(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t c, uint32_t d, RCall8 f, RCall8 gg, RCall8 h,
+                    RVcall75 vc)
 {
     uint32_t r = 1;
     if (q == 0) return r;
@@ -396,9 +472,13 @@ void RReselectView(const RGuest70 *g, uint32_t p, RCall8 f, RVcall75 vc)
     if (q != 0) {
         s = (int16_t)V0(vc, q, 0x34);
         C1(f, p);
-        if (g->rd32(p + 0x168) == 0) { V0(vc, p, 0xb4); V1(vc, p, 0xc4, sx(s)); }
+        if (g->rd32(p + 0x168) == 0) {
+            V0(vc, p, 0xb4);
+            V1(vc, p, 0xc4, sx(s));
+        }
     } else {
-        V0(vc, p, 0xb4); V1(vc, p, 0xc4, sx(s));
+        V0(vc, p, 0xb4);
+        V1(vc, p, 0xc4, sx(s));
     }
     V1(vc, g->rd32(p + 0x168), 0x30, sx(g->rd16(p + 0xc0)));
 }
@@ -417,8 +497,10 @@ void RSetEnabledState(const RGuest70 *g, uint32_t p, uint8_t b, uint8_t c, RCall
     uint32_t i = g->rd32(p + 0xffa0);
     g->wr8(i + 4, b);
     C1(f, i);
-    if (b == 0) C1(gg, g->rd32(p + 0xffa0));
-    else C2(h, p, 1);
+    if (b == 0)
+        C1(gg, g->rd32(p + 0xffa0));
+    else
+        C2(h, p, 1);
     if (c != 0) C4(k, p, 0, 1, 0);
 }
 uint32_t RSetValueOrNotify(const RGuest70 *g, uint32_t p, uint32_t b, int16_t c, RVcall75 vc)
@@ -484,8 +566,10 @@ void RTearDownWidget(uint32_t p, uint32_t cb, RCall8 f, RCall8 gg, RVcall75 vc)
 }
 uint32_t RRunPendingRequest(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h, RCall8 ic)
 {
-    if (rb(g, p + 0x25) == 0) C3(f, p, g->rd32(p + 0x14), rb(g, p + 0x26));
-    else C5(h, p, g->rd32(p + 0x18), g->rd32(p + 0x1c), g->rd32(p + 0x20), rb(g, p + 0x24));
+    if (rb(g, p + 0x25) == 0)
+        C3(f, p, g->rd32(p + 0x14), rb(g, p + 0x26));
+    else
+        C5(h, p, g->rd32(p + 0x18), g->rd32(p + 0x1c), g->rd32(p + 0x20), rb(g, p + 0x24));
     uint32_t u = 0;
     if (g->rd32(p + 0xc) != 0) u = C2(ic, g->rd32(p + 0xc), g->rd32(p + 0x10));
     g->wr32(p + 4, 0);
@@ -494,17 +578,26 @@ uint32_t RRunPendingRequest(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h, R
 uint32_t RCreateItem(const RGuest70 *g, uint32_t p, RCall8 ic, RVcall75 vc)
 {
     uint32_t cb = g->rd32(p + 0x11a), q;
-    if (cb == 0) q = V0(vc, p, 0xe0);
-    else q = C3(ic, cb, g->rd32(p + 0x11e), p);
-    if (q != 0) { V0(vc, q, 0x1c); V1(vc, q, 0x10, g->rd32(p + 0x124)); }
+    if (cb == 0)
+        q = V0(vc, p, 0xe0);
+    else
+        q = C3(ic, cb, g->rd32(p + 0x11e), p);
+    if (q != 0) {
+        V0(vc, q, 0x1c);
+        V1(vc, q, 0x10, g->rd32(p + 0x124));
+    }
     V1(vc, p, 0xe4, q);
     return q;
 }
 uint32_t RValidateAndArm(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, RVcall75 vc)
 {
-    if ((b == 0 || (V1(vc, p, 0x10, b) & 0xff) != 0) && (c == 0 || (V1(vc, p, 0x14, c) & 0xff) != 0) && g->rd32(p + 4) != 0 && g->rd32(p + 0x10) != 0) {
+    if ((b == 0 || (V1(vc, p, 0x10, b) & 0xff) != 0) && (c == 0 || (V1(vc, p, 0x14, c) & 0xff) != 0) &&
+        g->rd32(p + 4) != 0 && g->rd32(p + 0x10) != 0) {
         if ((rb(g, p + 0x60) & 1) != 0) return 1;
-        if ((V0(vc, p, 0x4c) & 0xff) != 0) { V0(vc, p, 0x38); return 1; }
+        if ((V0(vc, p, 0x4c) & 0xff) != 0) {
+            V0(vc, p, 0x38);
+            return 1;
+        }
     }
     return 0;
 }

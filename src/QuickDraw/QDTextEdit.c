@@ -12,7 +12,8 @@ static void applyRun(const QDTERec *te, int run)
 int QDTERunAt(const QDTERec *te, int offset)
 {
     int run = 0;
-    while (run + 1 < te->runCount && offset >= te->runStarts[run + 1]) run++;
+    while (run + 1 < te->runCount && offset >= te->runStarts[run + 1])
+        run++;
     return run;
 }
 
@@ -43,7 +44,10 @@ static int lineEnd(const QDTERec *te, int i)
     return e;
 }
 
-static int lineWidth(const QDTERec *te, int i) { return widthOf(te, te->lineStarts[i], lineEnd(te, i)); }
+static int lineWidth(const QDTERec *te, int i)
+{
+    return widthOf(te, te->lineStarts[i], lineEnd(te, i));
+}
 
 void QDTECalText(QDTERec *te)
 {
@@ -55,11 +59,17 @@ void QDTECalText(QDTERec *te)
     int wide = te->destRect.right - te->destRect.left;
     int start = 0;
     for (;;) {
-        if (n + 2 > cap) { cap *= 2; starts = realloc(starts, cap * sizeof(int)); }
+        if (n + 2 > cap) {
+            cap *= 2;
+            starts = realloc(starts, cap * sizeof(int));
+        }
         starts[n++] = start;
         int i = start, lastSpace = -1, end = -1;
         while (i < te->length) {
-            if (te->text[i] == '\r') { end = i + 1; break; }
+            if (te->text[i] == '\r') {
+                end = i + 1;
+                break;
+            }
             if (te->text[i] == ' ') lastSpace = i;
             if (widthOf(te, start, i + 1) > wide && i > start) {
                 end = lastSpace >= start ? lastSpace + 1 : i;
@@ -67,8 +77,8 @@ void QDTECalText(QDTERec *te)
             }
             i++;
         }
-        if (end < 0) break;                  // the rest fits
-        start = end;                         // a trailing return leaves an empty last line, opened by the next pass
+        if (end < 0) break; // the rest fits
+        start = end;        // a trailing return leaves an empty last line, opened by the next pass
     }
     starts[n] = te->length;
     te->lineCount = n;
@@ -130,7 +140,8 @@ void QDTEDispose(QDTERec *te)
 static void ensure(QDTERec *te, int need)
 {
     if (need + 1 <= te->capacity) return;
-    while (need + 1 > te->capacity) te->capacity *= 2;
+    while (need + 1 > te->capacity)
+        te->capacity *= 2;
     te->text = realloc(te->text, te->capacity);
 }
 
@@ -240,14 +251,25 @@ void QDTESetRunFace(QDTERec *te, int start, int end, int face, uint32_t color)
     QDTECalText(te);
 }
 
-void QDTESetJust(QDTERec *te, QDTEJust just) { te->just = just; }
-void QDTESetDestRect(QDTERec *te, const QDRect *r) { te->destRect = *r; QDTECalText(te); }
+void QDTESetJust(QDTERec *te, QDTEJust just)
+{
+    te->just = just;
+}
+void QDTESetDestRect(QDTERec *te, const QDRect *r)
+{
+    te->destRect = *r;
+    QDTECalText(te);
+}
 
 void QDTESetSelect(QDTERec *te, int start, int end)
 {
     if (start < 0) start = 0;
     if (end > te->length) end = te->length;
-    if (start > end) { int t = start; start = end; end = t; }
+    if (start > end) {
+        int t = start;
+        start = end;
+        end = t;
+    }
     te->selStart = start;
     te->selEnd = end;
 }
@@ -259,8 +281,10 @@ void QDTEDelete(QDTERec *te)
     memmove(te->text + s, te->text + e, te->length - e + 1);
     te->length -= e - s;
     for (int k = 1; k < te->runCount; k++) {
-        if (te->runStarts[k] >= e) te->runStarts[k] -= e - s;
-        else if (te->runStarts[k] > s) te->runStarts[k] = s;
+        if (te->runStarts[k] >= e)
+            te->runStarts[k] -= e - s;
+        else if (te->runStarts[k] > s)
+            te->runStarts[k] = s;
     }
     te->selStart = te->selEnd = s;
     dropEmptyRuns(te);
@@ -277,8 +301,10 @@ void QDTEInsert(QDTERec *te, const char *s, int n)
     te->length += n;
     // the new text joins the run of the character before it (run 0 at the very start)
     for (int k = 1; k < te->runCount; k++)
-        if (te->runStarts[k] >= at && at > 0) te->runStarts[k] += n;
-        else if (te->runStarts[k] > at) te->runStarts[k] += n;
+        if (te->runStarts[k] >= at && at > 0)
+            te->runStarts[k] += n;
+        else if (te->runStarts[k] > at)
+            te->runStarts[k] += n;
     te->selStart = te->selEnd = at + n;
     QDTECalText(te);
 }
@@ -286,7 +312,8 @@ void QDTEInsert(QDTERec *te, const char *s, int n)
 static int lineOf(const QDTERec *te, int offset)
 {
     int line = 0;
-    while (line + 1 < te->lineCount && offset >= te->lineStarts[line + 1]) line++;
+    while (line + 1 < te->lineCount && offset >= te->lineStarts[line + 1])
+        line++;
     return line;
 }
 
@@ -313,19 +340,24 @@ void QDTECaretRect(const QDTERec *te, int offset, QDRect *r)
     if (offset > te->length) offset = te->length;
     int line = lineOf(te, offset);
     QDPoint p = QDTEGetPoint(te, offset);
-    QDSetRect(r, p.h, (int16_t)(te->destRect.top + te->lineTops[line]), (int16_t)(p.h + 1), (int16_t)(te->destRect.top + te->lineTops[line + 1]));
+    QDSetRect(r, p.h, (int16_t)(te->destRect.top + te->lineTops[line]), (int16_t)(p.h + 1),
+              (int16_t)(te->destRect.top + te->lineTops[line + 1]));
 }
 
 int QDTEGetOffset(const QDTERec *te, QDPoint where)
 {
     int line = 0, y = where.v - te->destRect.top;
-    while (line + 1 < te->lineCount && y >= te->lineTops[line + 1]) line++;
+    while (line + 1 < te->lineCount && y >= te->lineTops[line + 1])
+        line++;
     int s = te->lineStarts[line], e = lineEnd(te, line);
     int x = where.h - lineLeft(te, line);
     int best = s;
     for (int i = s; i <= e; i++) {
         int w = widthOf(te, s, i), wn = i < e ? widthOf(te, s, i + 1) : w;
-        if (x < (w + wn) / 2 || i == e) { best = i; break; }
+        if (x < (w + wn) / 2 || i == e) {
+            best = i;
+            break;
+        }
         best = i + 1;
     }
     return best;
@@ -343,14 +375,29 @@ void QDTEKey(QDTERec *te, char c)
         if (te->selStart == te->selEnd && te->selEnd < te->length) te->selEnd++;
         QDTEDelete(te);
         break;
-    case 28: QDTESetSelect(te, te->selStart == te->selEnd ? p - 1 : te->selStart, te->selStart == te->selEnd ? p - 1 : te->selStart); break;
-    case 29: QDTESetSelect(te, te->selStart == te->selEnd ? p + 1 : te->selEnd, te->selStart == te->selEnd ? p + 1 : te->selEnd); break;
-    case 30: case 31: {
+    case 28:
+        QDTESetSelect(te, te->selStart == te->selEnd ? p - 1 : te->selStart,
+                      te->selStart == te->selEnd ? p - 1 : te->selStart);
+        break;
+    case 29:
+        QDTESetSelect(te, te->selStart == te->selEnd ? p + 1 : te->selEnd,
+                      te->selStart == te->selEnd ? p + 1 : te->selEnd);
+        break;
+    case 30:
+    case 31: {
         int line = lineOf(te, p), target = line + (c == 31 ? 1 : -1);
-        if (target < 0) { QDTESetSelect(te, 0, 0); break; }
-        if (target >= te->lineCount) { QDTESetSelect(te, te->length, te->length); break; }
+        if (target < 0) {
+            QDTESetSelect(te, 0, 0);
+            break;
+        }
+        if (target >= te->lineCount) {
+            QDTESetSelect(te, te->length, te->length);
+            break;
+        }
         QDPoint at = QDTEGetPoint(te, p);
-        QDPoint pt; pt.h = at.h; pt.v = (int16_t)(te->destRect.top + te->lineTops[target] + 1);
+        QDPoint pt;
+        pt.h = at.h;
+        pt.v = (int16_t)(te->destRect.top + te->lineTops[target] + 1);
         int o = QDTEGetOffset(te, pt);
         QDTESetSelect(te, o, o);
         break;
@@ -365,11 +412,16 @@ void QDTEKey(QDTERec *te, char c)
 void QDTEClick(QDTERec *te, QDPoint where, int extend)
 {
     int o = QDTEGetOffset(te, where);
-    if (extend) QDTESetSelect(te, te->selStart, o);
-    else QDTESetSelect(te, o, o);
+    if (extend)
+        QDTESetSelect(te, te->selStart, o);
+    else
+        QDTESetSelect(te, o, o);
 }
 
-int QDTEGetHeight(const QDTERec *te) { return te->lineTops[te->lineCount]; }
+int QDTEGetHeight(const QDTERec *te)
+{
+    return te->lineTops[te->lineCount];
+}
 
 void QDTEUpdate(QDTERec *te)
 {
@@ -391,7 +443,8 @@ void QDTEUpdate(QDTERec *te)
             if (te->runColors[run]) te->port->foreColor = te->runColors[run];
             QDDrawString(te->port, tmp);
             int w = QDStringWidth(tmp);
-            if (te->runFaces[run] & 4) {   // underline: a line a little under the baseline, as wide as the run's part of the line
+            if (te->runFaces[run] &
+                4) { // underline: a line a little under the baseline, as wide as the run's part of the line
                 QDRect ul;
                 QDSetRect(&ul, x, base + 2, x + w, base + 3);
                 QDPaintRect(te->port, &ul);
@@ -430,8 +483,8 @@ int QDTEGetStyleRun(const uint8_t *blob, size_t length, int index, QDTEStyleRun 
     run->font[31] = 0;
     run->face = rec[0x26];
     run->size = (int16_t)((unsigned)rec[0x28] << 8 | rec[0x29]);
-    // the colour words are copied raw between the record and ATSU's RGBColor (FUN_0018330e / FUN_00183336), unlike the offset and size which
-    // are swapped, so the i386 original keeps them little-endian
+    // the colour words are copied raw between the record and ATSU's RGBColor (FUN_0018330e / FUN_00183336), unlike the
+    // offset and size which are swapped, so the i386 original keeps them little-endian
     run->red = (uint16_t)(rec[0x2a] | rec[0x2b] << 8);
     run->green = (uint16_t)(rec[0x2c] | rec[0x2d] << 8);
     run->blue = (uint16_t)(rec[0x2e] | rec[0x2f] << 8);
@@ -446,10 +499,15 @@ int QDTESetStyleBlob(QDTERec *te, const uint8_t *blob, size_t length)
         QDTEStyleRun run, next;
         QDTEGetStyleRun(blob, length, i, &run);
         int end = te->length;
-        if (i + 1 < n) { QDTEGetStyleRun(blob, length, i + 1, &next); if (next.offset < (uint32_t)te->length) end = (int)next.offset; }
+        if (i + 1 < n) {
+            QDTEGetStyleRun(blob, length, i + 1, &next);
+            if (next.offset < (uint32_t)te->length) end = (int)next.offset;
+        }
         if (run.offset >= (uint32_t)te->length || (int)run.offset >= end) continue;
         QDTESetRunStyle(te, (int)run.offset, end, run.font, run.size > 0 ? run.size : 0);
-        uint32_t color = run.red | run.green | run.blue ? 0xff000000u | (uint32_t)(run.red >> 8) << 16 | (uint32_t)(run.green >> 8) << 8 | (run.blue >> 8) : 0;
+        uint32_t color = run.red | run.green | run.blue ? 0xff000000u | (uint32_t)(run.red >> 8) << 16 |
+                                                              (uint32_t)(run.green >> 8) << 8 | (run.blue >> 8)
+                                                        : 0;
         QDTESetRunFace(te, (int)run.offset, end, run.face, color);
         applied++;
     }
@@ -461,19 +519,28 @@ uint8_t *QDTEGetStyleBlob(const QDTERec *te, size_t *length)
     if (!te || te->length == 0 || te->runCount < 1) return NULL;
     size_t size = (size_t)te->runCount * 48 + 2;
     uint8_t *blob = calloc(1, size);
-    blob[0] = (uint8_t)(te->runCount >> 8); blob[1] = (uint8_t)te->runCount;
+    blob[0] = (uint8_t)(te->runCount >> 8);
+    blob[1] = (uint8_t)te->runCount;
     for (int i = 0; i < te->runCount; i++) {
         uint8_t *rec = blob + 2 + (size_t)i * 48;
         uint32_t start = (uint32_t)te->runStarts[i];
-        rec[2] = start >> 24; rec[3] = start >> 16; rec[4] = start >> 8; rec[5] = start;
+        rec[2] = start >> 24;
+        rec[3] = start >> 16;
+        rec[4] = start >> 8;
+        rec[5] = start;
         strncpy((char *)rec + 6, te->runFonts[i][0] ? te->runFonts[i] : te->baseFont, 31);
         rec[0x26] = te->runFaces[i];
         int pts = (int)((te->runSizes[i] > 0 ? te->runSizes[i] : te->baseSize) + 0.5);
-        rec[0x28] = (uint8_t)(pts >> 8); rec[0x29] = (uint8_t)pts;
+        rec[0x28] = (uint8_t)(pts >> 8);
+        rec[0x29] = (uint8_t)pts;
         uint32_t c = te->runColors[i];
-        uint16_t comp[3] = {(uint16_t)(((c >> 16) & 0xff) * 0x101), (uint16_t)(((c >> 8) & 0xff) * 0x101), (uint16_t)((c & 0xff) * 0x101)};
+        uint16_t comp[3] = {(uint16_t)(((c >> 16) & 0xff) * 0x101), (uint16_t)(((c >> 8) & 0xff) * 0x101),
+                            (uint16_t)((c & 0xff) * 0x101)};
         if (!c) comp[0] = comp[1] = comp[2] = 0;
-        for (int k = 0; k < 3; k++) { rec[0x2a + 2 * k] = (uint8_t)comp[k]; rec[0x2b + 2 * k] = comp[k] >> 8; }
+        for (int k = 0; k < 3; k++) {
+            rec[0x2a + 2 * k] = (uint8_t)comp[k];
+            rec[0x2b + 2 * k] = comp[k] >> 8;
+        }
     }
     if (length) *length = size;
     return blob;

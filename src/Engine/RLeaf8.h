@@ -5,10 +5,14 @@
 /* Eighth batch: plain accessors and small initialisers (from the call-free scan, FUN_ addresses in each comment). */
 
 /* FUN_0001adb2 / FUN_0001adce: read two shorts of a record (+0x6e,+0x72) and (+0x6c,+0x70). */
-typedef struct RBoxShorts { int16_t pad[0x36]; int16_t left, top2, right, bottom; } RBoxShorts;
+typedef struct RBoxShorts {
+    int16_t pad[0x36];
+    int16_t left, top2, right, bottom;
+} RBoxShorts;
 void RGetRightBottom(const RBoxShorts *b, int16_t *a, int16_t *c);
 void RGetLeftTop(const RBoxShorts *b, int16_t *a, int16_t *c);
-/* FUN_00031c7e / FUN_0017c7e8 / FUN_0017e60c: two unaligned 32 bit stores at fixed offsets (0x216/0x21a, 0x9a/0x9e, 6/10). */
+/* FUN_00031c7e / FUN_0017c7e8 / FUN_0017e60c: two unaligned 32 bit stores at fixed offsets (0x216/0x21a, 0x9a/0x9e,
+ * 6/10). */
 void RStorePair32(uint8_t *base, int off1, int off2, uint32_t a, uint32_t b);
 /* FUN_000720c2: copies a short from a source (+0x38) to dst (+0x1a0) and stores v at +0x1a2. */
 void RCopyShortAndSet(uint8_t *dst, const uint8_t *src, int16_t v);

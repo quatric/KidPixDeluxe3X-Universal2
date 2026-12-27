@@ -15,18 +15,21 @@ struct QDEventHandlerRef {
     void *userData;
     size_t numTypes;
     QDEventTypeSpec *types;
-    struct QDEventHandlerRef *next;   // the next older handler
+    struct QDEventHandlerRef *next; // the next older handler
 };
 
-static QDEventHandlerRef *newest;   // one list for all targets, newest first
+static QDEventHandlerRef *newest; // one list for all targets, newest first
 static char applicationTarget;
 
-void *QDGetApplicationEventTarget(void) { return &applicationTarget; }
+void *QDGetApplicationEventTarget(void)
+{
+    return &applicationTarget;
+}
 
 int32_t QDInstallEventHandler(void *target, QDEventHandlerProc proc, size_t numTypes, const QDEventTypeSpec *types,
                               void *userData, QDEventHandlerRef **outRef)
 {
-    if (!target || !proc || (numTypes && !types)) return -50;   // paramErr
+    if (!target || !proc || (numTypes && !types)) return -50; // paramErr
     QDEventHandlerRef *h = calloc(1, sizeof *h);
     h->target = target;
     h->proc = proc;
@@ -60,14 +63,26 @@ QDEventRef *QDCreateEvent(uint32_t c, uint32_t k)
     return e;
 }
 
-void QDReleaseEvent(QDEventRef *e) { free(e); }
-uint32_t QDGetEventClass(const QDEventRef *e) { return e->eventClass; }
-uint32_t QDGetEventKind(const QDEventRef *e) { return e->eventKind; }
+void QDReleaseEvent(QDEventRef *e)
+{
+    free(e);
+}
+uint32_t QDGetEventClass(const QDEventRef *e)
+{
+    return e->eventClass;
+}
+uint32_t QDGetEventKind(const QDEventRef *e)
+{
+    return e->eventKind;
+}
 
 int32_t QDSetEventParameter(QDEventRef *e, uint32_t name, int32_t value)
 {
     for (int i = 0; i < e->count; i++)
-        if (e->names[i] == name) { e->values[i] = value; return QDNoErr; }
+        if (e->names[i] == name) {
+            e->values[i] = value;
+            return QDNoErr;
+        }
     if (e->count == 8) return -50;
     e->names[e->count] = name;
     e->values[e->count++] = value;
@@ -77,8 +92,11 @@ int32_t QDSetEventParameter(QDEventRef *e, uint32_t name, int32_t value)
 int32_t QDGetEventParameter(const QDEventRef *e, uint32_t name, int32_t *value)
 {
     for (int i = 0; i < e->count; i++)
-        if (e->names[i] == name) { if (value) *value = e->values[i]; return QDNoErr; }
-    return -9870;   // eventParameterNotFoundErr
+        if (e->names[i] == name) {
+            if (value) *value = e->values[i];
+            return QDNoErr;
+        }
+    return -9870; // eventParameterNotFoundErr
 }
 
 int32_t QDSendEventToEventTarget(QDEventRef *e, void *target)
@@ -97,6 +115,7 @@ int32_t QDSendEventToEventTarget(QDEventRef *e, void *target)
 size_t QDEventHandlerCount(void *target)
 {
     size_t n = 0;
-    for (QDEventHandlerRef *h = newest; h; h = h->next) n += h->target == target;
+    for (QDEventHandlerRef *h = newest; h; h = h->next)
+        n += h->target == target;
     return n;
 }

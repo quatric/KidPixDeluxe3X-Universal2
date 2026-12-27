@@ -2,10 +2,12 @@
 
 static void rec(const RGuest70 *g, uint32_t dst, uint32_t src)
 {
-    for (uint32_t i = 0; i < 32; i += 4) g->wr32(dst + i, g->rd32(src + i));
+    for (uint32_t i = 0; i < 32; i += 4)
+        g->wr32(dst + i, g->rd32(src + i));
 }
 
-uint32_t RDirectoryChunkLookup(const RGuest70 *g, uint32_t self, uint32_t typeCode, uint32_t identifier, uint32_t scratch, RAssertFail127 assertFail, RMsg113 msg, RCall8 format, RCall8 exists)
+uint32_t RDirectoryChunkLookup(const RGuest70 *g, uint32_t self, uint32_t typeCode, uint32_t identifier,
+                               uint32_t scratch, RAssertFail127 assertFail, RMsg113 msg, RCall8 format, RCall8 exists)
 {
     if (((g->rd32((self + 8) & ~3u) >> (((self + 8) & 3u) * 8)) & 0xff) == 0) assertFail(self, 0x77);
     uint32_t b0 = (uint32_t)(int32_t)(int8_t)typeCode;
@@ -25,8 +27,14 @@ uint32_t RDirectoryChunkLookup(const RGuest70 *g, uint32_t self, uint32_t typeCo
     return msg(obj, "autorelease", 0, 0);
 }
 
-int RIterEqual(const RGuest70 *g, uint32_t pa, uint32_t pb) { return g->rd32(pa) == g->rd32(pb); }
-int RIterNotEqual(const RGuest70 *g, uint32_t pa, uint32_t pb) { return g->rd32(pa) != g->rd32(pb); }
+int RIterEqual(const RGuest70 *g, uint32_t pa, uint32_t pb)
+{
+    return g->rd32(pa) == g->rd32(pb);
+}
+int RIterNotEqual(const RGuest70 *g, uint32_t pa, uint32_t pb)
+{
+    return g->rd32(pa) != g->rd32(pb);
+}
 
 uint32_t RCopyBackward32(const RGuest70 *g, uint32_t first, uint32_t last, uint32_t destEnd)
 {

@@ -1,6 +1,7 @@
 #include "RLeaf169.h"
 
-void RRefreshItemAttach(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 getInst, RCall8 lookup, RCall8 make, RCall8 wrap, RCall8 attach, RCall8 release, RCall8 discard, RCallPair151 layout, RCall8 apply)
+void RRefreshItemAttach(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 getInst, RCall8 lookup, RCall8 make,
+                        RCall8 wrap, RCall8 attach, RCall8 release, RCall8 discard, RCallPair151 layout, RCall8 apply)
 {
     g->wr32(scratch, 0);
     uint32_t inst = getInst(0, 0, 0, 0, 0, 0, 0, 0);
@@ -26,7 +27,8 @@ void RRefreshItemAttach(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 
     apply(rec, (uint32_t)r, (uint32_t)(r >> 32), 0, 0, 0, 0, 0);
 }
 
-int RCondTimedWait(const RGuest70 *g, uint32_t p, uint32_t lo, uint32_t hi, uint32_t scratch, RCall8 self, RCall8 equal, RCall8 timedWait, RCall8 fail)
+int RCondTimedWait(const RGuest70 *g, uint32_t p, uint32_t lo, uint32_t hi, uint32_t scratch, RCall8 self, RCall8 equal,
+                   RCall8 timedWait, RCall8 fail)
 {
     uint32_t owner = g->rd32(p + 8);
     uint32_t me = self(0, 0, 0, 0, 0, 0, 0, 0);

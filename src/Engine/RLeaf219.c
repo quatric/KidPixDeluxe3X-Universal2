@@ -7,7 +7,8 @@ uint32_t RPlayerVirtualQuery(const RGuest70 *g, uint32_t player, uint32_t mutexB
     return call(sub, g->rd32(g->rd32(sub) + 0x94), 0, 0, 0, 0, 0, 0);
 }
 
-void RStoreUrlPath(const RGuest70 *g, uint32_t name, uint32_t url, RCall8 alloc, RCall8 fsRepURL, RCall8 slotFor, RCall8 release)
+void RStoreUrlPath(const RGuest70 *g, uint32_t name, uint32_t url, RCall8 alloc, RCall8 fsRepURL, RCall8 slotFor,
+                   RCall8 release)
 {
     uint32_t buf = alloc(0x401, 0, 0, 0, 0, 0, 0, 0);
     if ((uint8_t)fsRepURL(url, 1, buf, 0x400, 0, 0, 0, 0) == 0) {
@@ -17,7 +18,8 @@ void RStoreUrlPath(const RGuest70 *g, uint32_t name, uint32_t url, RCall8 alloc,
     }
 }
 
-void RStoreStringPath(const RGuest70 *g, uint32_t name, uint32_t str, RCall8 maxSize, RCall8 alloc, RCall8 fsRepString, RCall8 slotFor, RCall8 release)
+void RStoreStringPath(const RGuest70 *g, uint32_t name, uint32_t str, RCall8 maxSize, RCall8 alloc, RCall8 fsRepString,
+                      RCall8 slotFor, RCall8 release)
 {
     if (str == 0) return;
     uint32_t size = maxSize(str, 0, 0, 0, 0, 0, 0, 0);
@@ -30,7 +32,8 @@ void RStoreStringPath(const RGuest70 *g, uint32_t name, uint32_t str, RCall8 max
         g->wr32(slotFor(name, 0, 0, 0, 0, 0, 0, 0), buf);
 }
 
-uint32_t RCaptureStop(const RGuest70 *g, uint32_t flagsAddr, uint32_t session, uint32_t output, uint32_t ret, const RCaptureStopOps *ops)
+uint32_t RCaptureStop(const RGuest70 *g, uint32_t flagsAddr, uint32_t session, uint32_t output, uint32_t ret,
+                      const RCaptureStopOps *ops)
 {
     g->wr32(flagsAddr, g->rd32(flagsAddr) | 4);
     ops->stopRunning(session, 0, 0, 0, 0, 0, 0, 0);

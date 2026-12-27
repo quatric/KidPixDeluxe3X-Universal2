@@ -1,18 +1,27 @@
 #include "../src/Engine/RCallSeq.h"
 #include <stdio.h>
 static int fails, ncalls;
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            fails++;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 static uint32_t seen[8];
 static intptr_t rec(uint32_t target, const intptr_t *args, int nargs, void *ctx)
 {
-    (void)args; (void)nargs; (void)ctx;
+    (void)args;
+    (void)nargs;
+    (void)ctx;
     if (ncalls < 8) seen[ncalls] = target;
     return 100 + ncalls++;
 }
 int main(void)
 {
     CHECK(kRCallSeqCount >= 100);
-    for (unsigned i = 1; i < kRCallSeqCount; i++) CHECK(kRCallSeqs[i - 1].addr < kRCallSeqs[i].addr);
+    for (unsigned i = 1; i < kRCallSeqCount; i++)
+        CHECK(kRCallSeqs[i - 1].addr < kRCallSeqs[i].addr);
     const RCallSeq *s = RCallSeqFind(0x00009efc);
     CHECK(s && s->count == 3 && s->nlocals == 2);
     if (!s) return 1;

@@ -1,6 +1,7 @@
 #include "RLeaf171.h"
 
-void RFileReadBytes(const RGuest70 *g, uint32_t self, uint32_t buf, uint32_t countAddr, RVcall75 vcall, RCall8 readF, RCall8 emptyRegular, RCall8 errnoF, RCall8 lastError, RCall8 report)
+void RFileReadBytes(const RGuest70 *g, uint32_t self, uint32_t buf, uint32_t countAddr, RVcall75 vcall, RCall8 readF,
+                    RCall8 emptyRegular, RCall8 errnoF, RCall8 lastError, RCall8 report)
 {
     uint32_t code;
     if ((uint8_t)vcall(self, 0x18, 0, 0, 0, 0, 0) == 0) {
@@ -14,7 +15,11 @@ void RFileReadBytes(const RGuest70 *g, uint32_t self, uint32_t buf, uint32_t cou
             int again = g->rd32(countAddr) == 0;
             while (again) {
                 uint32_t r = emptyRegular(fd, 0, 0, 0, 0, 0, 0, 0);
-                if (r == 1) { g->wr32(countAddr, 0); report(0, 0, 0, 0, 0, 0, 0, 0); return; }
+                if (r == 1) {
+                    g->wr32(countAddr, 0);
+                    report(0, 0, 0, 0, 0, 0, 0, 0);
+                    return;
+                }
                 if (r == 0) break;
                 again = errnoF(0, 0, 0, 0, 0, 0, 0, 0) == 4;
             }
@@ -28,7 +33,9 @@ void RFileReadBytes(const RGuest70 *g, uint32_t self, uint32_t buf, uint32_t cou
     report(code, 0, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RAppendResourceChunk(const RGuest70 *g, uint32_t self, uint32_t chunk, uint32_t category, uint32_t identifier, uint32_t writeCb, RMsg113 msg, RCall8 closeRes, RCall8 newRes, RCall8 makeChunk, RCall8 idConv, RCall8 write, RCall8 err)
+uint32_t RAppendResourceChunk(const RGuest70 *g, uint32_t self, uint32_t chunk, uint32_t category, uint32_t identifier,
+                              uint32_t writeCb, RMsg113 msg, RCall8 closeRes, RCall8 newRes, RCall8 makeChunk,
+                              RCall8 idConv, RCall8 write, RCall8 err)
 {
     uint32_t idValue = 0;
     if ((uint8_t)msg(chunk, "isComposite", 0, 0) != 0 || (idValue = msg(identifier, "integerValue", 0, 0)) == 0)
@@ -51,8 +58,7 @@ uint32_t RAppendResourceChunk(const RGuest70 *g, uint32_t self, uint32_t chunk, 
         uint32_t len = msg(msg(obj, "data", 0, 0), "length", 0, 0);
         uint32_t bytes = msg(msg(obj, "data", 0, 0), "bytes", 0, 0);
         uint32_t id = idConv(identifier, 0, 0, 0, 0, 0, 0, 0);
-        if (write(g->rd32(self + 4), id, idValue & 0xffff, 0, bytes, len, writeCb, obj) == 0)
-            return 0;
+        if (write(g->rd32(self + 4), id, idValue & 0xffff, 0, bytes, len, writeCb, obj) == 0) return 0;
     }
     uint32_t e = err(3, 0, 0, 0, 0, 0, 0, 0);
     msg(obj, "release", 0, 0);

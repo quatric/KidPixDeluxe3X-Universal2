@@ -1,7 +1,12 @@
 #include <string.h>
 #include "RStampSets.h"
 
-void RStampSetsInit(RStampSets *s) { memset(s, 0, sizeof *s); for (int i = 0; i < RSTAMP_MAX_SETS; i++) s->selection[i] = -1; }
+void RStampSetsInit(RStampSets *s)
+{
+    memset(s, 0, sizeof *s);
+    for (int i = 0; i < RSTAMP_MAX_SETS; i++)
+        s->selection[i] = -1;
+}
 
 int RStampSetsAdd(RStampSets *s, int size)
 {

@@ -1,9 +1,22 @@
 #include "RLeaf140.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static float bitsf(uint32_t u) { union { uint32_t u; float f; } c; c.u = u; return c.f; }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static float bitsf(uint32_t u)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.u = u;
+    return c.f;
+}
 
-int64_t RStreamSeek140(const RGuest70 *g, uint32_t p1, int64_t off, int32_t whence, RVcall75 vcall, RCall8 setErr, RCall8 errCode, RSeek64_140 lseekf)
+int64_t RStreamSeek140(const RGuest70 *g, uint32_t p1, int64_t off, int32_t whence, RVcall75 vcall, RCall8 setErr,
+                       RCall8 errCode, RSeek64_140 lseekf)
 {
     if ((uint8_t)vcall(p1, 0x18, 0, 0, 0, 0, 0) == 0) {
         setErr(0x286f, 0, 0, 0, 0, 0, 0, 0);
@@ -25,7 +38,8 @@ int64_t RStreamSeek140(const RGuest70 *g, uint32_t p1, int64_t off, int32_t when
     return r;
 }
 
-void RToggleHitFlag(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t scratch, RCall8 front, RCall8 port, RCall8 toLocal, RCall8 swap, RCall8 ptIn, RVcall75 vcall)
+void RToggleHitFlag(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t scratch, RCall8 front,
+                    RCall8 port, RCall8 toLocal, RCall8 swap, RCall8 ptIn, RVcall75 vcall)
 {
     if (g->rd32(p1 + 8) == 0) return;
     uint32_t flags = g->rd32(p2 + 0x14);
@@ -57,7 +71,8 @@ void RRefreshTwoEntries(const RGuest70 *g, uint32_t p1, RCall8 obj, RCall8 dee, 
     uint32_t cur = g->rd32(o + 0x10);
     if (cur == 0) return;
     int16_t sel = (int16_t)g->rd16(cur + 0x10);
-    int16_t id[3] = {0, (int16_t)idA(obj(0, 0, 0, 0, 0, 0, 0, 0), 0, 0, 0, 0, 0, 0, 0), (int16_t)idB(obj(0, 0, 0, 0, 0, 0, 0, 0), 0, 0, 0, 0, 0, 0, 0)};
+    int16_t id[3] = {0, (int16_t)idA(obj(0, 0, 0, 0, 0, 0, 0, 0), 0, 0, 0, 0, 0, 0, 0),
+                     (int16_t)idB(obj(0, 0, 0, 0, 0, 0, 0, 0), 0, 0, 0, 0, 0, 0, 0)};
     static const int16_t entry[3] = {0, 1, 3};
     for (int i = 1; i != 3; i++) {
         uint32_t en = 1;
@@ -70,7 +85,8 @@ void RRefreshTwoEntries(const RGuest70 *g, uint32_t p1, RCall8 obj, RCall8 dee, 
     }
 }
 
-int32_t ROpenCallbackStream(const RGuest70 *g, uint32_t p1, RCall8 make, RCall8 release, uint32_t p4, uint32_t p5, uint32_t scratch, RCall8 funopen, RCall8 attach)
+int32_t ROpenCallbackStream(const RGuest70 *g, uint32_t p1, RCall8 make, RCall8 release, uint32_t p4, uint32_t p5,
+                            uint32_t scratch, RCall8 funopen, RCall8 attach)
 {
     if (g->rd32(p1) != g->rd32(p1 + 4) && g->rd32(p1 + 16) != 0 && make != 0 && release != 0 && p5 != 0) {
         g->wr32(scratch, 0);

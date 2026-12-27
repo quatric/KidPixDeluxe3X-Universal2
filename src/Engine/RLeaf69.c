@@ -1,10 +1,26 @@
 #include "RLeaf69.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static int16_t rd16(const uint8_t *o, size_t off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void wr16(uint8_t *o, size_t off, int16_t v) { memcpy(o + off, &v, 2); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static int16_t rd16(const uint8_t *o, size_t off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void wr16(uint8_t *o, size_t off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
 
 void RBuildCodeRecord(uint8_t rec[0x28], uint32_t code)
 {
@@ -15,15 +31,15 @@ void RBuildCodeRecord(uint8_t rec[0x28], uint32_t code)
 }
 
 const RCodeSender2 kRCodeSenders2[] = {
-    {0x000e3df4, 0xf3, 0, 0x70},
-    {0x000e3e84, 0xf2, 0, 0x70},
-    {0x000e3f14, 0xf1, 0, 0x70},
-    {0x000e3fa4, 0xf0, 0, 0x70},
-    {0x000cd130, 0xdfa, 0x4c, 0x38},
+    {0x000e3df4, 0xf3, 0, 0x70}, {0x000e3e84, 0xf2, 0, 0x70},     {0x000e3f14, 0xf1, 0, 0x70},
+    {0x000e3fa4, 0xf0, 0, 0x70}, {0x000cd130, 0xdfa, 0x4c, 0x38},
 };
 const unsigned kRCodeSender2Count = sizeof kRCodeSenders2 / sizeof kRCodeSenders2[0];
 
-uint32_t RCodeFromFlag(int16_t flag) { return 0x5b1u - (flag == 0); }
+uint32_t RCodeFromFlag(int16_t flag)
+{
+    return 0x5b1u - (flag == 0);
+}
 
 void RFlagFromWordCall(uint8_t *obj, void (*call)(void))
 {
@@ -39,7 +55,8 @@ void RStorePointCall(uint8_t *obj, const int16_t pt[2], void (*call)(void))
     call();
 }
 
-void RStorePairCall(uint8_t *obj, const uint32_t pt[2], void (*call)(const uint8_t *, uint32_t, const uint8_t *, int16_t))
+void RStorePairCall(uint8_t *obj, const uint32_t pt[2],
+                    void (*call)(const uint8_t *, uint32_t, const uint8_t *, int16_t))
 {
     wr32(obj, 0x1ac, pt[0]);
     wr32(obj, 0x1b0, pt[1]);

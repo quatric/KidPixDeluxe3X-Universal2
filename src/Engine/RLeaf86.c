@@ -1,9 +1,12 @@
 #include "RLeaf86.h"
 
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)    (f)((a), 0, 0, 0, 0, 0, 0, 0)
 #define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-static uint32_t vbase(const RGuest70 *g, uint32_t obj) { return obj + g->rd32(g->rd32(obj) - 0xc); }
+#define C0(f)       (f)(0, 0, 0, 0, 0, 0, 0, 0)
+static uint32_t vbase(const RGuest70 *g, uint32_t obj)
+{
+    return obj + g->rd32(g->rd32(obj) - 0xc);
+}
 
 void RBaseSlot24Clear(const RGuest70 *g, uint32_t p, RCall8 base, RVcall75 vc)
 {
@@ -11,7 +14,10 @@ void RBaseSlot24Clear(const RGuest70 *g, uint32_t p, RCall8 base, RVcall75 vc)
     vc(p, 0x24, 0, 0, 0, 0, 0);
     g->wr16(p + 0x2a, 0);
 }
-int16_t RSlot24Short(uint32_t p, RVcall75 vc) { return (int16_t)vc(p, 0x24, 0, 0, 0, 0, 0); }
+int16_t RSlot24Short(uint32_t p, RVcall75 vc)
+{
+    return (int16_t)vc(p, 0x24, 0, 0, 0, 0, 0);
+}
 void RSlot14Scaled(const RGuest70 *g, uint32_t obj, uint32_t b, uint32_t c, RVcall75 vc)
 {
     uint32_t w = g->rd32(obj + 0x10);
@@ -58,7 +64,10 @@ void RDtorTwoVptrs(const RGuest70 *g, uint32_t p, RCall8 f)
     g->wr32(p + 4, 0);
     g->wr32(p, 0x355b68);
 }
-void RCallIfSet86(const RGuest70 *g, uint32_t p, RCall8 f) { if (g->rd32(p) != 0) C0(f); }
+void RCallIfSet86(const RGuest70 *g, uint32_t p, RCall8 f)
+{
+    if (g->rd32(p) != 0) C0(f);
+}
 void RDtorMembers(const RGuest70 *g, uint32_t p, RCall8 a, RCall8 b, RCall8 c)
 {
     g->wr32(p, 0x357e18);
@@ -98,7 +107,8 @@ void ROwnerThenVbase(const RGuest70 *g, uint32_t obj, RCall8 f, RCall8 h)
     if (o != 0) C2(f, o, obj);
     C1(h, vbase(g, obj));
 }
-void RVbaseInitUse(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t flag, uint32_t scratch, RCall8 init, RCall8 use)
+void RVbaseInitUse(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t flag, uint32_t scratch, RCall8 init,
+                   RCall8 use)
 {
     uint32_t v = vbase(g, obj);
     init(scratch, g->rd32(v + off), flag, 1, 0, 0, 0, 0);
@@ -110,7 +120,10 @@ void RVbaseCloseSeq(const RGuest70 *g, uint32_t obj, RCall8 a, RCall8 b, RVcall7
     C1(b, vbase(g, obj));
     vc(vbase(g, obj), 0x80, 0, 0, 0, 0, 0);
 }
-void RCallIfShortSet(const RGuest70 *g, uint32_t global, RCall8 f) { if (g->rd16(global) != 0) C0(f); }
+void RCallIfShortSet(const RGuest70 *g, uint32_t global, RCall8 f)
+{
+    if (g->rd16(global) != 0) C0(f);
+}
 uint32_t RClearReturnedWord(const RGuest70 *g, RCall8 f)
 {
     g->wr32(C0(f), 0);
@@ -164,9 +177,18 @@ uint32_t RInitWithAppArg(uint32_t p, uint32_t global, RCall8 get, RCall8 f)
     C2(f, p, C1(get, global));
     return p;
 }
-void RForwardAppFirst(uint32_t b, uint32_t global, RCall8 get, RCall8 f) { C2(f, C1(get, global), b); }
-void RForwardWordAndResult(const RGuest70 *g, uint32_t obj, RCall8 get, RCall8 f) { C2(f, g->rd32(obj + 0x4c), C0(get)); }
-void RForwardResult(RCall8 get, RCall8 f) { C1(f, C0(get)); }
+void RForwardAppFirst(uint32_t b, uint32_t global, RCall8 get, RCall8 f)
+{
+    C2(f, C1(get, global), b);
+}
+void RForwardWordAndResult(const RGuest70 *g, uint32_t obj, RCall8 get, RCall8 f)
+{
+    C2(f, g->rd32(obj + 0x4c), C0(get));
+}
+void RForwardResult(RCall8 get, RCall8 f)
+{
+    C1(f, C0(get));
+}
 void RForwardColourBytes(uint32_t obj, uint32_t global, RCall8 get, RCall8 f)
 {
     f(get(global, 0, 0, 0, 0, 0, 0, 0), obj + 0x40, obj + 0x41, obj + 0x42, obj + 0x43, 0, 0, 0);

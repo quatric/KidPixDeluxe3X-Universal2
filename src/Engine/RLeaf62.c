@@ -1,12 +1,31 @@
 #include "RLeaf62.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static int16_t rd16(const uint8_t *o, size_t off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static uint16_t rdu16(const uint8_t *o, size_t off) { uint16_t v; memcpy(&v, o + off, 2); return v; }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static int16_t rd16(const uint8_t *o, size_t off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static uint16_t rdu16(const uint8_t *o, size_t off)
+{
+    uint16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
 
-uint32_t RMergeChunks(int32_t first, int32_t last, uint32_t buf, int32_t chunk, uint32_t (*merge)(int32_t, int32_t, int32_t, uint32_t))
+uint32_t RMergeChunks(int32_t first, int32_t last, uint32_t buf, int32_t chunk,
+                      uint32_t (*merge)(int32_t, int32_t, int32_t, uint32_t))
 {
     int32_t left = last - first, words;
     for (;;) {
@@ -56,11 +75,18 @@ int RRowBaseTiled(const uint8_t *obj, const uint8_t *src, uint32_t *out)
     return dh / w;
 }
 
-void RPushBackCtor(RVec55 *v, void *arg, void (*construct)(uint8_t *, void *), void (*grow)(RVec55 *, uint8_t *, void *))
+void RPushBackCtor(RVec55 *v, void *arg, void (*construct)(uint8_t *, void *),
+                   void (*grow)(RVec55 *, uint8_t *, void *))
 {
     uint8_t *end = v->end;
-    if (end == v->cap) { grow(v, end, arg); return; }
-    if (end) { memset(end, 0, 0x18); construct(end, arg); }
+    if (end == v->cap) {
+        grow(v, end, arg);
+        return;
+    }
+    if (end) {
+        memset(end, 0, 0x18);
+        construct(end, arg);
+    }
     v->end += 0x18;
 }
 

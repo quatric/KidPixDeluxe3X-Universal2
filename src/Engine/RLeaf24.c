@@ -1,12 +1,31 @@
 #include "RLeaf24.h"
 #include <string.h>
 
-static uint32_t w32(const uint8_t *o, int off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static int16_t g16(const uint8_t *o, int off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void s16(uint8_t *o, int off, int16_t v) { memcpy(o + off, &v, 2); }
-static void s32(uint8_t *o, int off, uint32_t v) { memcpy(o + off, &v, 4); }
+static uint32_t w32(const uint8_t *o, int off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static int16_t g16(const uint8_t *o, int off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void s16(uint8_t *o, int off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
+static void s32(uint8_t *o, int off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
 
-uint32_t RPackShorts(int16_t hi, int16_t lo) { return ((uint32_t)(uint16_t)hi << 16) | (uint16_t)lo; }
+uint32_t RPackShorts(int16_t hi, int16_t lo)
+{
+    return ((uint32_t)(uint16_t)hi << 16) | (uint16_t)lo;
+}
 
 void RInflatedRectInto(uint32_t w0, uint32_t w1, uint32_t dst[2])
 {
@@ -25,12 +44,15 @@ void RInflateToResolved(const uint8_t *src, size_t dstOff, uint8_t *(*get)(int))
     }
 }
 
-void RMoveByDelta(uint8_t *o, const int16_t pos[2], uint8_t *owner, void (*child)(uint32_t, const int16_t[2]), void (*notify)(void))
+void RMoveByDelta(uint8_t *o, const int16_t pos[2], uint8_t *owner, void (*child)(uint32_t, const int16_t[2]),
+                  void (*notify)(void))
 {
     int16_t dy = (int16_t)(pos[1] - g16(o, 0xaa));
     int16_t dx = (int16_t)(pos[0] - g16(o, 0xa8));
-    s16(o, 0xa0, (int16_t)(g16(o, 0xa0) + dx)); s16(o, 0xa4, (int16_t)(g16(o, 0xa4) + dx));
-    s16(o, 0xa2, (int16_t)(g16(o, 0xa2) + dy)); s16(o, 0xa6, (int16_t)(g16(o, 0xa6) + dy));
+    s16(o, 0xa0, (int16_t)(g16(o, 0xa0) + dx));
+    s16(o, 0xa4, (int16_t)(g16(o, 0xa4) + dx));
+    s16(o, 0xa2, (int16_t)(g16(o, 0xa2) + dy));
+    s16(o, 0xa6, (int16_t)(g16(o, 0xa6) + dy));
     s16(o, 0xac, 1);
     memcpy(o + 0xa8, pos, 4);
     if (w32(o, 0x78) != 0) child(w32(o, 0x78), pos);
@@ -81,13 +103,17 @@ void RStoreAndForward(uint8_t *o, uint32_t v, int want, uint8_t *(*get)(int), vo
 void RSetAllFlags(const uint8_t *o, int flag, int (*first)(void), uint8_t *(*item)(int))
 {
     int idx = first();
-    for (int16_t i = 0; i < g16(o, 0x6a); i++, idx++) s16(item(idx), 0x14a, (int16_t)(flag != 0));
+    for (int16_t i = 0; i < g16(o, 0x6a); i++, idx++)
+        s16(item(idx), 0x14a, (int16_t)(flag != 0));
 }
 
 void RToggleHandle(const uint8_t *o, int flag, void (*on)(void), void (*off)(void))
 {
     if (w32(o, 0xa00) == 0) return;
-    if (flag != 0) on(); else off();
+    if (flag != 0)
+        on();
+    else
+        off();
 }
 
 void RModeLocked(uint8_t *o, void (*lock)(uint32_t, int, int), void (*tail)(void))
@@ -108,7 +134,9 @@ void RForThreeWords(uint8_t *o, int needMode, void (*each)(uint8_t *, uint32_t),
 {
     if (g16(o, 0xb4e) == 0) return;
     if (needMode && g16(o, 0xb94) != 0x47b4) return;
-    each(o, w32(o, 0x9f0)); each(o, w32(o, 0x9f4)); each(o, w32(o, 0x9f8));
+    each(o, w32(o, 0x9f0));
+    each(o, w32(o, 0x9f4));
+    each(o, w32(o, 0x9f8));
     toggle(o, needMode ? 0 : 1);
 }
 
@@ -121,11 +149,15 @@ void RInitCountRecord(uint8_t rec[0x1c])
 
 void RReplaceRetained(uint8_t *o, uint32_t src, void (*release)(uint32_t), uint32_t (*conv)(uint32_t))
 {
-    if (w32(o, 0xb8) != 0) { release(w32(o, 0xb8)); s32(o, 0xb8, 0); }
+    if (w32(o, 0xb8) != 0) {
+        release(w32(o, 0xb8));
+        s32(o, 0xb8, 0);
+    }
     s32(o, 0xb8, conv(src));
 }
 
-void RReplaceWordAt(uint32_t *begin, uint32_t *end, int idx, uint32_t v, uint32_t refreshHandle, void (*drop)(int), void (*refresh)(uint32_t))
+void RReplaceWordAt(uint32_t *begin, uint32_t *end, int idx, uint32_t v, uint32_t refreshHandle, void (*drop)(int),
+                    void (*refresh)(uint32_t))
 {
     if (idx >= 0 && (size_t)idx < (size_t)(end - begin)) {
         drop(idx);

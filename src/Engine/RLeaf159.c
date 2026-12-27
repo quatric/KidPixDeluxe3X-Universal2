@@ -1,6 +1,9 @@
 #include "RLeaf159.h"
 
-static int16_t ld(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
+static int16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
 
 /* FUN_0024296e: a is clipped to b; empty results are zeroed and return 0 */
 static int intersect(const RGuest70 *g, uint32_t a, uint32_t b)
@@ -10,16 +13,22 @@ static int intersect(const RGuest70 *g, uint32_t a, uint32_t b)
     if (ld(g, b + 4) < ld(g, a + 4)) g->wr16(a + 4, ld(g, b + 4));
     if (ld(g, b + 6) < ld(g, a + 6)) g->wr16(a + 6, ld(g, b + 6));
     if (ld(g, a + 4) <= ld(g, a) || ld(g, a + 6) <= ld(g, a + 2)) {
-        for (uint32_t o = 0; o < 8; o += 2) g->wr16(a + o, 0);
+        for (uint32_t o = 0; o < 8; o += 2)
+            g->wr16(a + o, 0);
         return 0;
     }
     return 1;
 }
 
-void RBlitClipped(const RGuest70 *g, uint32_t p1, int16_t p2, int16_t p3, int16_t p4, uint32_t p6, int16_t p7, int16_t p8, uint32_t scratch, RCall8 get, RCall8 mapPt, RCall8 portPixMap, RCall8 pixBase, RCall8 copy)
+void RBlitClipped(const RGuest70 *g, uint32_t p1, int16_t p2, int16_t p3, int16_t p4, uint32_t p6, int16_t p7,
+                  int16_t p8, uint32_t scratch, RCall8 get, RCall8 mapPt, RCall8 portPixMap, RCall8 pixBase,
+                  RCall8 copy)
 {
     uint32_t R = scratch, T = scratch + 8, C = scratch + 16, pt = scratch + 24, out = scratch + 28;
-    for (uint32_t o = 0; o < 8; o += 2) { g->wr16(R + o, 0); g->wr16(T + o, 0); }
+    for (uint32_t o = 0; o < 8; o += 2) {
+        g->wr16(R + o, 0);
+        g->wr16(T + o, 0);
+    }
     uint32_t region = get(g->rd32(p1 + 0x10), 0, 0, 0, 0, 0, 0, 0);
     int16_t n = ld(g, region + 0xe);
     if (n == 0) return;
@@ -37,7 +46,8 @@ void RBlitClipped(const RGuest70 *g, uint32_t p1, int16_t p2, int16_t p3, int16_
     int32_t depth = (int16_t)((uint16_t)g->rd16(g->rd32(pm) + 4) & 0x7fff);
     do {
         n = (int16_t)(n - 1);
-        for (uint32_t o = 0; o < 8; o += 2) g->wr16(T + o, ld(g, rp + o));
+        for (uint32_t o = 0; o < 8; o += 2)
+            g->wr16(T + o, ld(g, rp + o));
         if (intersect(g, T, R)) {
             int16_t w = (int16_t)(ld(g, T + 4) - ld(g, T)), h = (int16_t)(ld(g, T + 6) - ld(g, T + 2));
             g->wr16(pt, ld(g, T));

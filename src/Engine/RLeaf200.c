@@ -1,7 +1,8 @@
 #include "RLeaf200.h"
 #include <string.h>
 
-void RToggleItemsSelection(const RGuest70 *g, uint32_t self, uint32_t app, uint32_t outSlot, RCall8 find, RCall8 enter, RCall8 leave, RCall8 add, RCall8 addB, RCall8 finish, RVcall75 vc)
+void RToggleItemsSelection(const RGuest70 *g, uint32_t self, uint32_t app, uint32_t outSlot, RCall8 find, RCall8 enter,
+                           RCall8 leave, RCall8 add, RCall8 addB, RCall8 finish, RVcall75 vc)
 {
     uint32_t cur = g->rd32(self + 0x14), end = g->rd32(self + 0x18), doc = g->rd32(self + 8);
     g->wr32(outSlot, 0);
@@ -28,7 +29,9 @@ void RToggleItemsSelection(const RGuest70 *g, uint32_t self, uint32_t app, uint3
     finish(self, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void RFrameCollectionSetSize(const RGuest70 *g, uint32_t self, uint32_t width, uint32_t adjustedHeight, uint32_t rectScratch, RMsg113 msg, void (*stretRect)(uint32_t scroll, uint32_t out), void (*superSetSize)(uint32_t self, uint32_t w, uint32_t h))
+void RFrameCollectionSetSize(const RGuest70 *g, uint32_t self, uint32_t width, uint32_t adjustedHeight,
+                             uint32_t rectScratch, RMsg113 msg, void (*stretRect)(uint32_t scroll, uint32_t out),
+                             void (*superSetSize)(uint32_t self, uint32_t w, uint32_t h))
 {
     msg(self, "adjustSizeToFit:", width, adjustedHeight);
     uint32_t scroll = msg(self, "enclosingScrollView", 0, 0);

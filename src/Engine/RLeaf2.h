@@ -72,9 +72,16 @@ uint32_t RMedian3(uint32_t a, uint32_t b, uint32_t c, RLess32 less);
 void RScaleShortsStrided(int16_t *first, const int16_t *end, int stride, float factor);
 /* FUN_0022a9c0: expands 8-bit indexed pixels to 16-bit through a 256-entry table. Strides are
    in bytes; rows are `height`, pixels per row `width`. */
-void RBlitIndexed16(uint8_t *dst, const uint8_t *src, int16_t dstStride, int16_t srcStride, int16_t width, int16_t height, const uint16_t table[256]);
+void RBlitIndexed16(uint8_t *dst, const uint8_t *src, int16_t dstStride, int16_t srcStride, int16_t width,
+                    int16_t height, const uint16_t table[256]);
 /* FUN_00205320: wrapping tick accumulator. */
-typedef struct { double last; double pad; double pad2; uint32_t limit; uint32_t accumulated; } RClockAcc;
+typedef struct {
+    double last;
+    double pad;
+    double pad2;
+    uint32_t limit;
+    uint32_t accumulated;
+} RClockAcc;
 void RClockAccumulate(RClockAcc *c, double now);
 /* FUN_00189a40: widens (min, max) by the y values (float at +4) of 12-byte vertices. */
 void RUpdateYRange(const float *vertices12, size_t count, float *minY, float *maxY);
@@ -87,7 +94,9 @@ int RWalkSoundAtoms(const uint8_t *buf, size_t len, uint32_t *frma, uint8_t *end
 int RSwapHeader20Checked(const uint8_t *src, uint32_t avail, uint8_t *dst);
 /* FUN_001d3fa0: seek in an in-memory stream {base, position, size}. whence 0 start, 1 current,
    2 end. Returns the new offset, or -1 with *err = 22. */
-typedef struct { uint32_t base, position, size; } RMemStream;
+typedef struct {
+    uint32_t base, position, size;
+} RMemStream;
 int64_t RMemSeek(RMemStream *s, int32_t offset, int whence, int *err);
 
 /* std::find over an array of 32-bit values (unrolled by four in the original): FUN_00005fa2,
@@ -100,7 +109,11 @@ int *RFindRecord24(int *first, int *last, int value);
    0 for a degenerate line. Argument order follows the decompile: x1,y1,x2,y2,px,py. */
 float RPointLineDistance(float x1, float y1, float x2, float y2, float px, float py);
 /* FUN_000732d6: reads a big-endian sound-header chunk into native fields. */
-typedef struct { uint32_t rate; uint16_t f1c, f14, f28, f2c, f2e, f32, f30, f34; uint32_t f38; } RSoundHeaderFields;
+typedef struct {
+    uint32_t rate;
+    uint16_t f1c, f14, f28, f2c, f2e, f32, f30, f34;
+    uint32_t f38;
+} RSoundHeaderFields;
 void RParseSoundHeader(const uint8_t *src, RSoundHeaderFields *out);
 
 /* FUN_0022f474: converts a colour-table record to 256 RGB555/1555 entries. `pal` points at the
@@ -124,29 +137,46 @@ void *RMoveBackWords(const void *first, const void *last, void *dstEnd);
 void *RMoveForward(const void *first, const void *last, void *dst);
 /* vector::erase of a single element: FUN_00005e98 and 21 copies for 4-byte elements, FUN_0008f368
    for 2-byte ones. The vector header is {begin, end}; returns the erased position. */
-typedef struct { uint8_t *begin; uint8_t *end; } RByteVec;
+typedef struct {
+    uint8_t *begin;
+    uint8_t *end;
+} RByteVec;
 void *RVecErase(RByteVec *v, uint8_t *pos, size_t elementSize);
 /* FUN_001ab750: erases the range [first, last) of a vector of 4-byte elements; returns first. */
 void *RVecEraseRange4(RByteVec *v, uint8_t *first, uint8_t *last);
 /* FUN_001e4374: copies a counted record list ({count, 12-byte entries}), taking the smaller count. */
 void RCopyCountedList12(uint32_t *dst, const uint32_t *src);
 
-/* FUN_002084a6 (32 byte elements; the same template as FUN_0002abf7): std::__adjust_heap. Sifts the hole at `hole` down to a leaf choosing the child for which
-   less(right, left) is false, moves the last element into a trailing one-child hole, then sifts `value` back up while less(parent, value). */
+/* FUN_002084a6 (32 byte elements; the same template as FUN_0002abf7): std::__adjust_heap. Sifts the hole at `hole` down
+   to a leaf choosing the child for which less(right, left) is false, moves the last element into a trailing one-child
+   hole, then sifts `value` back up while less(parent, value). */
 typedef int (*RHeapLess)(const void *a, const void *b);
 void RAdjustHeap(uint8_t *base, size_t elem, long hole, long len, const void *value, RHeapLess less);
-/* FUN_001d444c: drops one reference of a counted 'ROR M' block ({magic 0x4d524f52, count, destroy(ctx, block), ctx}). The count goes down even when the magic is
-   wrong; destroy runs when it reaches 0. Returns 2 for NULL or a block without the magic, else 0. */
-typedef struct RRefBlock { uint32_t magic; int32_t count; void (*destroy)(void *ctx, struct RRefBlock *block); void *ctx; } RRefBlock;
+/* FUN_001d444c: drops one reference of a counted 'ROR M' block ({magic 0x4d524f52, count, destroy(ctx, block), ctx}).
+   The count goes down even when the magic is wrong; destroy runs when it reaches 0. Returns 2 for NULL or a block
+   without the magic, else 0. */
+typedef struct RRefBlock {
+    uint32_t magic;
+    int32_t count;
+    void (*destroy)(void *ctx, struct RRefBlock *block);
+    void *ctx;
+} RRefBlock;
 #define RREF_MAGIC 0x4d524f52u
 uint8_t RRefBlockRelease(RRefBlock *b);
 
-/* FUN_001e3016: empties a growable buffer record. `own` is the byte at +4: when clear the data is freed, when set the data is only disowned (cleared). The
-   `aux` block is freed (not NULLed) and the three counters and the length are zeroed. */
-typedef struct RBuf { uint32_t length; uint8_t own; void *aux; void *data; uint32_t c4, c5, c6; } RBuf;
+/* FUN_001e3016: empties a growable buffer record. `own` is the byte at +4: when clear the data is freed, when set the
+   data is only disowned (cleared). The `aux` block is freed (not NULLed) and the three counters and the length are
+   zeroed. */
+typedef struct RBuf {
+    uint32_t length;
+    uint8_t own;
+    void *aux;
+    void *data;
+    uint32_t c4, c5, c6;
+} RBuf;
 void RBufReset(RBuf *b);
 
-/* FUN_001e6074: on a counted list ({count, 12-byte entries}) any entry whose second or third word is 0 gets both set to 0. Returns true for an empty list or
-   when an entry was changed. */
+/* FUN_001e6074: on a counted list ({count, 12-byte entries}) any entry whose second or third word is 0 gets both set to
+   0. Returns true for an empty list or when an entry was changed. */
 int RNormalizeCounted12(uint32_t *list);
 #endif

@@ -1,8 +1,12 @@
 #include "RLeaf132.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-void RRestoreWindowState(const RGuest70 *g, uint32_t p, uint32_t dat, uint32_t gAddr, uint32_t scratch, RCall8 view, RCall8 clip, RCall8 draw, RCall8 focus, RCall8 show, RCall8 finish)
+void RRestoreWindowState(const RGuest70 *g, uint32_t p, uint32_t dat, uint32_t gAddr, uint32_t scratch, RCall8 view,
+                         RCall8 clip, RCall8 draw, RCall8 focus, RCall8 show, RCall8 finish)
 {
     g->wr32(scratch, g->rd32(p + 0xa0));
     g->wr32(scratch + 4, g->rd32(p + 0xa4));
@@ -30,7 +34,8 @@ void RRestoreWindowState(const RGuest70 *g, uint32_t p, uint32_t dat, uint32_t g
     if (g->rd16(t + 0x7e) != 0) finish(0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RAlertKindStrings(const RGuest70 *g, uint32_t kind, uint32_t out, uint32_t scratch, RMakeStr132 makeDisk, RMakeStr132 make, RCall8 getStr, RLogStr132 logf, RCall8 destroy, RCall8 destroyDisk)
+uint32_t RAlertKindStrings(const RGuest70 *g, uint32_t kind, uint32_t out, uint32_t scratch, RMakeStr132 makeDisk,
+                           RMakeStr132 make, RCall8 getStr, RLogStr132 logf, RCall8 destroy, RCall8 destroyDisk)
 {
     uint32_t k = g->rd32(kind);
     const char *table = "ContentStrings", *key = 0;
@@ -44,10 +49,18 @@ uint32_t RAlertKindStrings(const RGuest70 *g, uint32_t kind, uint32_t out, uint3
         destroy(s, 0, 0, 0, 0, 0, 0, 0);
         destroyDisk(scratch + 0x40, 0, 0, 0, 0, 0, 0, 0);
         return 0;
-    case 1: table = "GeneralStrings"; key = "AppName"; break;
-    case 2: key = "volLocked"; break;
-    case 4: key = "volWriteProtect"; break;
-    default: break;
+    case 1:
+        table = "GeneralStrings";
+        key = "AppName";
+        break;
+    case 2:
+        key = "volLocked";
+        break;
+    case 4:
+        key = "volWriteProtect";
+        break;
+    default:
+        break;
     }
     if (key != 0) {
         make(s, table, key);

@@ -1,10 +1,17 @@
 #include "RLeaf73.h"
 #include <string.h>
 
-uint32_t RMaskIfNonZero(int16_t s) { return s == 0 ? 0 : 0x700; }
-uint32_t RZeroToMinusOne16(int v) { return v == 0 ? 0xffffu : 1u; }
+uint32_t RMaskIfNonZero(int16_t s)
+{
+    return s == 0 ? 0 : 0x700;
+}
+uint32_t RZeroToMinusOne16(int v)
+{
+    return v == 0 ? 0xffffu : 1u;
+}
 
-void RSendFlagMsg(const RGuest70 *g, uint32_t obj, int16_t v, int16_t (*get)(uint32_t), void (*send)(uint32_t, const RMsg73 *))
+void RSendFlagMsg(const RGuest70 *g, uint32_t obj, int16_t v, int16_t (*get)(uint32_t),
+                  void (*send)(uint32_t, const RMsg73 *))
 {
     RMsg73 m;
     g->wr16(obj + 0x12, v);
@@ -52,9 +59,13 @@ void RBumpStates(const RGuest70 *g, uint32_t recA, uint32_t recB, void (*call)(v
     call();
 }
 
-static uint16_t sw(uint16_t v) { return (uint16_t)((v << 8) | (v >> 8)); }
+static uint16_t sw(uint16_t v)
+{
+    return (uint16_t)((v << 8) | (v >> 8));
+}
 
-void RCallSwapped4(const uint16_t *p, uint32_t x, uint32_t y, uint32_t z, void (*call)(uint32_t, uint32_t, int32_t, uint32_t, const uint16_t *, uint32_t, uint32_t, uint32_t))
+void RCallSwapped4(const uint16_t *p, uint32_t x, uint32_t y, uint32_t z,
+                   void (*call)(uint32_t, uint32_t, int32_t, uint32_t, const uint16_t *, uint32_t, uint32_t, uint32_t))
 {
     call(sw(p[0]), sw(p[1]), (int16_t)sw(p[2]), sw(p[3]), p + 4, x, y, z);
 }
@@ -70,7 +81,8 @@ void RRebaseBuffer(const RGuest70 *g, uint32_t obj, int32_t n)
     g->wr32(obj + 0xc, base + (uint32_t)n);
 }
 
-void RStoreRectAndClear(const RGuest70 *g, uint32_t obj, const uint32_t src[4], int16_t srcShort, uint32_t extra, uint32_t a, uint32_t b, void (*call)(void))
+void RStoreRectAndClear(const RGuest70 *g, uint32_t obj, const uint32_t src[4], int16_t srcShort, uint32_t extra,
+                        uint32_t a, uint32_t b, void (*call)(void))
 {
     g->wr32(obj + 8, src[0]);
     g->wr32(obj + 0xc, src[1]);

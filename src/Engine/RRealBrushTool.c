@@ -1,7 +1,10 @@
 #include <string.h>
 #include "RRealBrushTool.h"
 
-static RRealBrushTool *self(RToolBase *b) { return (RRealBrushTool *)b; }
+static RRealBrushTool *self(RToolBase *b)
+{
+    return (RRealBrushTool *)b;
+}
 
 static void stamp(RRealBrushTool *t)
 {
@@ -9,7 +12,8 @@ static void stamp(RRealBrushTool *t)
     if (t->beforeStamp) t->beforeStamp(t, t->context);
     KPRealBrushSetTexture(t->texture, t->textureWidth, t->textureHeight, t->textureInvert);
     KPRealBrushStamp(t->pixels, t->width, t->height, t->rowBytes, t->pad, t->padWidth, t->padHeight,
-                     t->x - t->padWidth / 2 + t->offsetX, t->y - t->padHeight / 2 + t->offsetY, &t->settings, t->rgb, t->random01, &t->dryCounter);
+                     t->x - t->padWidth / 2 + t->offsetX, t->y - t->padHeight / 2 + t->offsetY, &t->settings, t->rgb,
+                     t->random01, &t->dryCounter);
     KPRealBrushSetTexture(NULL, 0, 0, 0);
 }
 
@@ -40,28 +44,47 @@ static void started(RToolBase *b)
     stamp(t);
 }
 
-static RToolBase *baseOf(RTool *r) { return (RToolBase *)r->userData; }
-static bool wants(RTool *r) { (void)r; return true; }
+static RToolBase *baseOf(RTool *r)
+{
+    return (RToolBase *)r->userData;
+}
+static bool wants(RTool *r)
+{
+    (void)r;
+    return true;
+}
 static void begin(RTool *r, int32_t p, void *port, const int32_t s[5])
 {
     (void)port;
     float f[5];
-    for (int i = 0; i < 5; i++) f[i] = (float)s[i];
+    for (int i = 0; i < 5; i++)
+        f[i] = (float)s[i];
     RToolBaseBegin(baseOf(r), p, f);
 }
-static void moved(RTool *r, int32_t p, void *port) { RToolBaseMoveTo(baseOf(r), p, port); }
-static void updateSound(RTool *r, int32_t p) { RToolBaseUpdateSounds(baseOf(r), p); }
+static void moved(RTool *r, int32_t p, void *port)
+{
+    RToolBaseMoveTo(baseOf(r), p, port);
+}
+static void updateSound(RTool *r, int32_t p)
+{
+    RToolBaseUpdateSounds(baseOf(r), p);
+}
 static bool end(RTool *r, int32_t p, void *port)
 {
     RToolBaseMoveTo(baseOf(r), p, port);
     baseOf(r)->active = 0;
     return true;
 }
-static void cancel(RTool *r, int32_t p, void *port) { (void)p; (void)port; baseOf(r)->active = 0; }
+static void cancel(RTool *r, int32_t p, void *port)
+{
+    (void)p;
+    (void)port;
+    baseOf(r)->active = 0;
+}
 
-void RRealBrushToolInit(RRealBrushTool *t, uint8_t *pixels, int width, int height, size_t rowBytes,
-                        uint8_t *pad, int padWidth, int padHeight, const KPRealBrushSettings *settings,
-                        const uint8_t rgb[3], double (*random01)(void))
+void RRealBrushToolInit(RRealBrushTool *t, uint8_t *pixels, int width, int height, size_t rowBytes, uint8_t *pad,
+                        int padWidth, int padHeight, const KPRealBrushSettings *settings, const uint8_t rgb[3],
+                        double (*random01)(void))
 {
     memset(t, 0, sizeof *t);
     RToolBaseInit(&t->base);
@@ -73,9 +96,14 @@ void RRealBrushToolInit(RRealBrushTool *t, uint8_t *pixels, int width, int heigh
     t->base.ops = &ops;
     t->base.spacing = settings->spacing > 0 ? (uint16_t)settings->spacing : 1;
     t->settings = *settings;
-    t->pad = pad; t->padWidth = padWidth; t->padHeight = padHeight;
+    t->pad = pad;
+    t->padWidth = padWidth;
+    t->padHeight = padHeight;
     memcpy(t->rgb, rgb, 3);
-    t->pixels = pixels; t->width = width; t->height = height; t->rowBytes = rowBytes;
+    t->pixels = pixels;
+    t->width = width;
+    t->height = height;
+    t->rowBytes = rowBytes;
     t->random01 = random01;
     t->rtool.userData = &t->base;
     t->rtool.wantsStroke = wants;

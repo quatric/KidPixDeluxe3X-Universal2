@@ -1,15 +1,24 @@
 #include "RLeaf91.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
-#define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
-#define C3(f, a, b, c) (f)((a), (b), (c), 0, 0, 0, 0, 0)
-#define C4(f, a, b, c, d) (f)((a), (b), (c), (d), 0, 0, 0, 0)
+#define C0(f)                (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)             (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C2(f, a, b)          (f)((a), (b), 0, 0, 0, 0, 0, 0)
+#define C3(f, a, b, c)       (f)((a), (b), (c), 0, 0, 0, 0, 0)
+#define C4(f, a, b, c, d)    (f)((a), (b), (c), (d), 0, 0, 0, 0)
 #define C5(f, a, b, c, d, e) (f)((a), (b), (c), (d), (e), 0, 0, 0)
-#define V0(vc, s, sl) (vc)((s), (sl), 0, 0, 0, 0, 0)
-static uint32_t vbase(const RGuest70 *g, uint32_t obj) { return obj + g->rd32(g->rd32(obj) - 0xc); }
-static uint32_t sx(int16_t s) { return (uint32_t)(int32_t)s; }
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+#define V0(vc, s, sl)        (vc)((s), (sl), 0, 0, 0, 0, 0)
+static uint32_t vbase(const RGuest70 *g, uint32_t obj)
+{
+    return obj + g->rd32(g->rd32(obj) - 0xc);
+}
+static uint32_t sx(int16_t s)
+{
+    return (uint32_t)(int32_t)s;
+}
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 uint32_t RPopRecordAt(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f, RCall8 h)
 {
@@ -75,7 +84,8 @@ void RReleaseMember11c(const RGuest70 *g, uint32_t p, RCall8 a, RVcall75 vc)
     if (q != 0) V0(vc, q, 4);
     g->wr32(p + 0x11c, 0);
 }
-void RRememberThreadThenForward(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t h, RCall8 self, RCall8 f)
+void RRememberThreadThenForward(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t e,
+                                uint32_t h, RCall8 self, RCall8 f)
 {
     if (g->rd32(p + 0xe4) == 0) g->wr32(p + 0xe4, C0(self));
     f(vbase(g, p), b, c, d, e, h, 0, 0);
@@ -125,7 +135,8 @@ void RClearBlockIfEmpty(const RGuest70 *g, RCall8 f)
     uint32_t p = C0(f);
     if (g->rd16(p) == 0) {
         uint32_t b = C0(f);
-        for (uint32_t i = 0; i < 300; i++) g->wr8(b + i, 0);
+        for (uint32_t i = 0; i < 300; i++)
+            g->wr8(b + i, 0);
     }
 }
 uint32_t RTakeAndRelease(uint32_t a, uint32_t b, RCall8 f, RCall8 h, RCall8 release)
@@ -142,9 +153,11 @@ uint32_t RTakeAndRelease(uint32_t a, uint32_t b, RCall8 f, RCall8 h, RCall8 rele
 }
 void RFillInfoRecord(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f, RCall8 h, RCall8 k)
 {
-    if (q == 0) C1(f, 0xffffffceu);
+    if (q == 0)
+        C1(f, 0xffffffceu);
     else if (g->rd32(p) != 0 && g->rd32(g->rd32(p) + 4) != 0) {
-        for (uint32_t i = 0; i < 0x50; i++) g->wr8(q + i, 0);
+        for (uint32_t i = 0; i < 0x50; i++)
+            g->wr8(q + i, 0);
         C2(h, g->rd32(g->rd32(p) + 4), q);
     }
     C0(k);
@@ -169,7 +182,10 @@ uint32_t RLazySingleton174(const RGuest70 *g, uint32_t global, RCall8 alloc, RCa
     C1(f, g->rd32(global));
     return g->rd32(global);
 }
-int16_t RShortResult(RCall8 f) { return (int16_t)C0(f); }
+int16_t RShortResult(RCall8 f)
+{
+    return (int16_t)C0(f);
+}
 int RTestControlHit(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f)
 {
     if (g->rd32(p + 4) == 0) return 0;
@@ -185,14 +201,16 @@ void RLazyInitWindow(const RGuest70 *g, uint32_t p, RVcall75 vc)
 void RBroadcastCursorReset(const RGuest70 *g, uint32_t global, RVcall75 vc, RCall8 f)
 {
     uint32_t head = g->rd32(global);
-    for (uint32_t n = g->rd32(head); n != head; n = g->rd32(n)) V0(vc, g->rd32(n + 8), 0x120);
+    for (uint32_t n = g->rd32(head); n != head; n = g->rd32(n))
+        V0(vc, g->rd32(n + 8), 0x120);
     C0(f);
 }
 void RDispatchByMode(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, RVcall75 vc)
 {
     if (rb(g, p + 0x12c) == 0 || g->rd32(p + 0x128) == 0) {
         if (g->rd32(p + 0x128) == 1) vc(p, 0xbc, a, b, 0, 0, 0);
-    } else vc(p, 0xb8, a, b, 0, 0, 0);
+    } else
+        vc(p, 0xb8, a, b, 0, 0, 0);
 }
 void RForwardSlotPair(uint32_t p, uint32_t b, RVcall75 vc, RCall8 f, RCall8 h)
 {
@@ -223,7 +241,8 @@ void RConvertColourFields(const RGuest70 *g, uint32_t p, uint32_t global, RCall8
     f(rb(g, p + 500), rb(g, p + 0x1f5), rb(g, p + 0x1f6), p + 0x1fc, p + 0x1fe, p + 0x200, 0, 0);
     h(sx(g->rd16(p + 0x202)), sx(g->rd16(p + 0x204)), sx(g->rd16(p + 0x200)), p + 500, p + 0x1f5, p + 0x1f6, 0, 0);
 }
-uint32_t RBroadcastToTwoViews(const RGuest70 *g, uint32_t p, int16_t s, uint32_t c, uint32_t argaddr, RCall8 f, RVcall75 vc)
+uint32_t RBroadcastToTwoViews(const RGuest70 *g, uint32_t p, int16_t s, uint32_t c, uint32_t argaddr, RCall8 f,
+                              RVcall75 vc)
 {
     g->wr32(argaddr, c);
     if (g->rd32(p + 0xa4) != 0) C2(f, g->rd32(p + 0xa4), argaddr);
@@ -308,12 +327,14 @@ void RSlot28OfOwnerOrFallback(const RGuest70 *g, uint32_t p, RVcall75 vc)
     if (i == 0) i = V0(vc, g->rd32(p + 4), 0);
     V0(vc, i, 0x28);
 }
-uint32_t RRouteTextEvent(const RGuest70 *g, uint32_t p, uint32_t s, uint32_t c, uint32_t d, uint32_t global, RCall8 f, RCall8 h, RCall8 k)
+uint32_t RRouteTextEvent(const RGuest70 *g, uint32_t p, uint32_t s, uint32_t c, uint32_t d, uint32_t global, RCall8 f,
+                         RCall8 h, RCall8 k)
 {
     if (g->rd16(p + 0x3dc) == 0x59 && f(c, 0x2000, 0xff, 10, 0, 0, 0, 0) != 0) return C2(h, p, c);
     return C5(k, p, s, c, d, g->rd32(global)) & 0xffff;
 }
-void RSyncActiveItem(const RGuest70 *g, uint32_t g1, uint32_t g2, int16_t s1, int16_t s2, uint32_t app, RCall8 a, RCall8 b, RCall8 m, RCall8 n)
+void RSyncActiveItem(const RGuest70 *g, uint32_t g1, uint32_t g2, int16_t s1, int16_t s2, uint32_t app, RCall8 a,
+                     RCall8 b, RCall8 m, RCall8 n)
 {
     uint32_t w = g->rd32(g1);
     if (w != 0) {
@@ -338,7 +359,10 @@ int RInitThenResetPair(const RGuest70 *g, uint32_t p, int16_t s, RCall8 f, RCall
     }
     return i;
 }
-void RSlot50IfNotReady(uint32_t p, RCall8 f, RVcall75 vc) { if (C1(f, p) == 0) V0(vc, p, 0x50); }
+void RSlot50IfNotReady(uint32_t p, RCall8 f, RVcall75 vc)
+{
+    if (C1(f, p) == 0) V0(vc, p, 0x50);
+}
 void RForwardWithOptionalPair5(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t d, RCall8 f)
 {
     uint32_t w = g->rd32(p + 0x40);
@@ -463,8 +487,10 @@ void RSetShortNotify91(const RGuest70 *g, uint32_t p, int16_t s, RVcall75 vc)
 uint32_t RPopBackOrRecycle(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h)
 {
     uint32_t u = C3(f, p, 0, 0x3ff00000);
-    if (g->rd32(p + 0x24) == g->rd32(p + 0x28)) C1(h, p + 0xc);
-    else g->wr32(p + 0x24, g->rd32(p + 0x24) - 0x10);
+    if (g->rd32(p + 0x24) == g->rd32(p + 0x28))
+        C1(h, p + 0xc);
+    else
+        g->wr32(p + 0x24, g->rd32(p + 0x24) - 0x10);
     return u;
 }
 void RSlot18OfTop(const RGuest70 *g, uint32_t g0, uint32_t g4, RVcall75 vc)
@@ -487,11 +513,13 @@ void RSlotCChain(const RGuest70 *g, uint32_t p, RVcall75 vc)
 {
     if (V0(vc, g->rd32(p + 0xd4), 0xc) == 0) V0(vc, g->rd32(p + 0xd8), 0xc);
 }
-void RDispatchFrameEvent(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t e, RCall8 f, RCall8 k, RCall8 h)
+void RDispatchFrameEvent(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t e, RCall8 f,
+                         RCall8 k, RCall8 h)
 {
     if (g->rd32(g->rd32(p + 0x18) + 0x14) == b) {
         if (c == 8 && d == 2) C3(f, g->rd32(p + 0xf0), vbase(g, p) + 100, g->rd32(p + 0xf4));
-    } else if (b == g->rd32(g->rd32(p + 0x20) + 0x14) && c == 8 && d == 1) C1(k, vbase(g, p));
+    } else if (b == g->rd32(g->rd32(p + 0x20) + 0x14) && c == 8 && d == 1)
+        C1(k, vbase(g, p));
     h(p + 0xc, p, b, c, d, e, 0, 0);
 }
 void RSlotCIfAccepted(uint32_t p, uint32_t b, RCall8 f, RVcall75 vc)

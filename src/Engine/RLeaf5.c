@@ -22,9 +22,11 @@ void RScanFill(uint32_t *cells, uint16_t w, uint16_t h, int16_t x, int16_t y, ui
         left--;
     }
     if (y + 1 < h)
-        for (int i = left; i < right; i++) RScanFill(cells, w, h, (int16_t)i, (int16_t)(y + 1), target, fill);
+        for (int i = left; i < right; i++)
+            RScanFill(cells, w, h, (int16_t)i, (int16_t)(y + 1), target, fill);
     if (y != 0)
-        for (int i = left; i < right; i++) RScanFill(cells, w, h, (int16_t)i, (int16_t)(y - 1), target, fill);
+        for (int i = left; i < right; i++)
+            RScanFill(cells, w, h, (int16_t)i, (int16_t)(y - 1), target, fill);
 }
 
 int RMenuSelect(int *sel, int16_t i, size_t count, void (*check)(void *, int, int), void *ctx)
@@ -36,7 +38,8 @@ int RMenuSelect(int *sel, int16_t i, size_t count, void (*check)(void *, int, in
     return 0;
 }
 
-int RPickInArea(const RRect16 *area, const int16_t pt[2], int16_t cur, int16_t (*pick)(void *, const int16_t[2]), int16_t (*keep)(void *, int16_t), void *ctx, int *out)
+int RPickInArea(const RRect16 *area, const int16_t pt[2], int16_t cur, int16_t (*pick)(void *, const int16_t[2]),
+                int16_t (*keep)(void *, int16_t), void *ctx, int *out)
 {
     *out = RPointInRect16(area, pt) ? pick(ctx, pt) : keep(ctx, cur);
     return 1;
@@ -44,14 +47,18 @@ int RPickInArea(const RRect16 *area, const int16_t pt[2], int16_t cur, int16_t (
 
 void RClearShorts(int16_t *a, size_t n, int16_t *marker)
 {
-    for (size_t i = 0; i < n; i++) a[i] = 0;
+    for (size_t i = 0; i < n; i++)
+        a[i] = 0;
     *marker = -1;
 }
 
-int RKeyOrEscape(char key, void (*post)(void *, uint32_t, int16_t), int16_t arg, void (*forward)(void *, char), void *ctx)
+int RKeyOrEscape(char key, void (*post)(void *, uint32_t, int16_t), int16_t arg, void (*forward)(void *, char),
+                 void *ctx)
 {
-    if (key == 0x1b) post(ctx, 0xd80, arg);
-    else forward(ctx, key);
+    if (key == 0x1b)
+        post(ctx, 0xd80, arg);
+    else
+        forward(ctx, key);
     return 1;
 }
 
@@ -93,7 +100,8 @@ int RIsActive(int16_t flag, const int16_t *inner)
 uint8_t RAllZeroOrSelected(const uint8_t *bytes, int count, uint16_t sel)
 {
     uint8_t ok = 1;
-    for (int i = 0; ok && i < count; i++) ok = bytes[i] == 0;
+    for (int i = 0; ok && i < count; i++)
+        ok = bytes[i] == 0;
     if (!ok) ok = bytes[sel - 1];
     return ok;
 }
@@ -139,7 +147,8 @@ void RDListCopyShorts(const RDNode *head, int16_t *out, int16_t max, int16_t *co
     if (!out) {
         if (count) {
             int16_t n = 0;
-            for (; p != head; p = p->next) n++;
+            for (; p != head; p = p->next)
+                n++;
             *count = n;
         }
         return;
@@ -151,25 +160,57 @@ void RDListCopyShorts(const RDNode *head, int16_t *out, int16_t max, int16_t *co
 
 void RSlideRecCopy(RSlideRec *d, const RSlideRec *s, int full)
 {
-    d->a = s->a; d->b = s->b; d->c = s->c; d->d = s->d;
-    d->e = s->e; d->f = s->f; d->g = s->g; d->h = s->h;
+    d->a = s->a;
+    d->b = s->b;
+    d->c = s->c;
+    d->d = s->d;
+    d->e = s->e;
+    d->f = s->f;
+    d->g = s->g;
+    d->h = s->h;
     d->e++;
-    if (full) { d->j = s->j; d->i = s->i; d->k = s->k; }
+    if (full) {
+        d->j = s->j;
+        d->i = s->i;
+        d->k = s->k;
+    }
 }
 
-void RFloatTupleSet(RFloatTuple *t, float a, float b, uint16_t n, float c) { t->a = a; t->b = b; t->n = n; t->c = c; }
-void RFloatTupleCopy(RFloatTuple *dst, const RFloatTuple *src) { *dst = *src; }
-void RFloatTupleDefault(RFloatTuple *t) { t->a = 0; t->b = 1.0f; t->c = 1.0f; t->n = 1; }
+void RFloatTupleSet(RFloatTuple *t, float a, float b, uint16_t n, float c)
+{
+    t->a = a;
+    t->b = b;
+    t->n = n;
+    t->c = c;
+}
+void RFloatTupleCopy(RFloatTuple *dst, const RFloatTuple *src)
+{
+    *dst = *src;
+}
+void RFloatTupleDefault(RFloatTuple *t)
+{
+    t->a = 0;
+    t->b = 1.0f;
+    t->c = 1.0f;
+    t->n = 1;
+}
 
 void RColorCopyMasked(uint8_t dst[4], const uint8_t src[4])
 {
-    dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; dst[3] = src[3];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
     if (dst[3] != 0xff) dst[3] &= 0x7f;
 }
 
 void RShortQuadSet(RShortQuad *q, int16_t a, int16_t b, int16_t c, uint32_t tag)
 {
-    q->tag = tag; q->a = a; q->b = b; q->c = c; q->d = 0;
+    q->tag = tag;
+    q->a = a;
+    q->b = b;
+    q->c = c;
+    q->d = 0;
 }
 
 void RPrioInsert(RPrioNode **head, RPrioNode *node, void *value, int priority)
@@ -178,19 +219,28 @@ void RPrioInsert(RPrioNode **head, RPrioNode *node, void *value, int priority)
     node->priority = priority;
     RPrioNode **link = head;
     RPrioNode *cur = *link;
-    while (cur && cur->priority < priority) { link = &cur->next; cur = *link; }
+    while (cur && cur->priority < priority) {
+        link = &cur->next;
+        cur = *link;
+    }
     node->next = cur;
     *link = node;
 }
 
 void RVec4Push(RVec4 *v, const uint32_t *value, void (*grow)(RVec4 *, const uint32_t *))
 {
-    if (v->end == v->cap) { grow(v, value); return; }
+    if (v->end == v->cap) {
+        grow(v, value);
+        return;
+    }
     if (v->end) *v->end = *value;
     v->end++;
 }
 
-const char *RStringOrEmpty(const char *s) { return s ? s : ""; }
+const char *RStringOrEmpty(const char *s)
+{
+    return s ? s : "";
+}
 
 int16_t RExchangeShort(int16_t *slot, int16_t v)
 {
@@ -221,21 +271,28 @@ void RInsetWindow(RRect16 *out, const RRect16 *screen, const RRect16 *win)
 {
     int16_t dv = (int16_t)(win->top + 10 - win->bottom), dh = (int16_t)(win->left + 10 - win->right);
     *out = *screen;
-    out->top += dv; out->bottom -= dv;
-    out->left += dh; out->right -= dh;
+    out->top += dv;
+    out->bottom -= dv;
+    out->left += dh;
+    out->right -= dh;
 }
 
 void RInsetWindow10(RRect16 *out, const RRect16 *screen, const RRect16 *win)
 {
     RInsetWindow(out, screen, win);
-    out->top += 10; out->bottom -= 10; out->left += 10; out->right -= 10;
+    out->top += 10;
+    out->bottom -= 10;
+    out->left += 10;
+    out->right -= 10;
 }
 
 void RInsetWindowFlip(RRect16 *out, const RRect16 *screen, const RRect16 *win, int16_t flip)
 {
     RInsetWindow(out, screen, win);
-    if (flip == 0) out->left += 10;
-    else out->left = (int16_t)((win->right + out->left - 10) - win->left);
+    if (flip == 0)
+        out->left += 10;
+    else
+        out->left = (int16_t)((win->right + out->left - 10) - win->left);
     out->right -= 10;
 }
 
@@ -252,13 +309,15 @@ void RSetFlagAt(int16_t *flags, size_t n, int16_t i)
 int16_t RCountNonZero(const int16_t *flags, int16_t n)
 {
     int16_t c = 0;
-    for (int16_t i = 0; i < n; i++) c += flags[i] != 0;
+    for (int16_t i = 0; i < n; i++)
+        c += flags[i] != 0;
     return c;
 }
 
 const char *RSkipStrings(const char *p, int16_t count)
 {
-    for (; count != 0; count--) p = (const char *)memchr(p, 0, 0xffff) + 1;
+    for (; count != 0; count--)
+        p = (const char *)memchr(p, 0, 0xffff) + 1;
     return p;
 }
 

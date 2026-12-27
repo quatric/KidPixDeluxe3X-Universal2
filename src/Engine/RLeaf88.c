@@ -1,8 +1,8 @@
 #include "RLeaf88.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
-#define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
+#define C0(f)          (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)       (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C2(f, a, b)    (f)((a), (b), 0, 0, 0, 0, 0, 0)
 #define C3(f, a, b, c) (f)((a), (b), (c), 0, 0, 0, 0, 0)
 
 void RCallStoredCallback(const RGuest70 *g, uint32_t p, RCall8 cb)
@@ -45,8 +45,12 @@ void RCtorChainedVptr(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t vt1, u
     g->wr32(p, vt2 + 8);
     g->wr32(p + 4, b);
 }
-void RSlotOfSecond(uint32_t q, uint32_t slot, RVcall75 vc) { vc(q, slot, 0, 0, 0, 0, 0); }
-void RCtorTwoVptrs(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t vt, RCall8 base)
+void RSlotOfSecond(uint32_t q, uint32_t slot, RVcall75 vc)
+{
+    vc(q, slot, 0, 0, 0, 0, 0);
+}
+void RCtorTwoVptrs(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t vt,
+                   RCall8 base)
 {
     base(p, a, b, c, d, 0, 0, 0);
     g->wr32(p, vt + 8);
@@ -57,15 +61,20 @@ void RForwardIfSetThen(uint32_t a, uint32_t b, int16_t s, uint32_t d, RCall8 f, 
     if (d != 0) f(a, b, (uint32_t)(uint16_t)s, d, 0, 0, 0, 0);
     C0(h);
 }
-void RCtorTwoVptrsThen(const RGuest70 *g, uint32_t p, uint32_t index, uint32_t off, uint32_t vt, uint32_t pt, RCall8 f, RCall8 h)
+void RCtorTwoVptrsThen(const RGuest70 *g, uint32_t p, uint32_t index, uint32_t off, uint32_t vt, uint32_t pt, RCall8 f,
+                       RCall8 h)
 {
     g->wr32(p, vt + 0xc);
     g->wr32(p + index * 4, vt + off);
     C2(f, p, pt + 4);
     C0(h);
 }
-void RCallGlobalFunction(RCall8 f) { C0(f); }
-void RBuildThenForward(const RGuest70 *g, uint32_t obj, uint32_t b, uint32_t c, uint32_t d, int16_t s, uint32_t e, uint32_t scratch, RCall8 f, RCall8 h)
+void RCallGlobalFunction(RCall8 f)
+{
+    C0(f);
+}
+void RBuildThenForward(const RGuest70 *g, uint32_t obj, uint32_t b, uint32_t c, uint32_t d, int16_t s, uint32_t e,
+                       uint32_t scratch, RCall8 f, RCall8 h)
 {
     f(scratch, c, d, (uint32_t)(uint16_t)s, e, 0, 0, 0);
     h(g->rd32(obj + 0x268), b, scratch, 1, 0, 0, 0, 0);
@@ -78,7 +87,8 @@ void RInitPortRects(const RGuest70 *g, uint32_t obj, int16_t x, int16_t y, int16
     g->wr32(obj + 0x26c, obj + 0x14c);
     h(g->rd32(obj + 0x268) + 4, (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, (uint32_t)(int32_t)z, 0, 1, 0, 0);
 }
-void RBuildThenUse(uint32_t a, uint32_t b, uint32_t c, uint32_t d, int16_t s5, int16_t s6, uint8_t b7, uint32_t scratch, RCall8 f, RCall8 h)
+void RBuildThenUse(uint32_t a, uint32_t b, uint32_t c, uint32_t d, int16_t s5, int16_t s6, uint8_t b7, uint32_t scratch,
+                   RCall8 f, RCall8 h)
 {
     f(scratch, a, c, b, d, (uint32_t)(uint16_t)s5, (uint32_t)(uint16_t)s6, b7);
     C1(h, scratch);
@@ -132,7 +142,10 @@ void RSlotOnCodeIfShort(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t code
 {
     if (g->rd16(p + 0x48) != 0 && g->rd32(q + 8) == code) vc(p, slot, 0, 0, 0, 0, 0);
 }
-void RSlot24IfShort2f4(const RGuest70 *g, uint32_t p, RVcall75 vc) { if (g->rd16(p + 0x2f4) != 0) vc(p, 0x24, 0, 0, 0, 0, 0); }
+void RSlot24IfShort2f4(const RGuest70 *g, uint32_t p, RVcall75 vc)
+{
+    if (g->rd16(p + 0x2f4) != 0) vc(p, 0x24, 0, 0, 0, 0, 0);
+}
 void RDtorFreeMember(const RGuest70 *g, uint32_t p, RCall8 f)
 {
     g->wr32(p, 0x355b28);
@@ -156,7 +169,8 @@ uint32_t RLookupWithTemp(const RGuest70 *g, uint32_t a, uint32_t global, uint32_
     C1(k, scratch);
     return u;
 }
-int RSetupThenSlots(const RGuest70 *g, uint32_t p, int16_t x, int16_t y, int16_t z, uint32_t e, RCall8 f, RCall8 a, RVcall75 vc)
+int RSetupThenSlots(const RGuest70 *g, uint32_t p, int16_t x, int16_t y, int16_t z, uint32_t e, RCall8 f, RCall8 a,
+                    RVcall75 vc)
 {
     int16_t s = (int16_t)f(p, (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, (uint32_t)(int32_t)z, 0, 0, 0, 0);
     C2(a, p, e);
@@ -181,8 +195,15 @@ void RForwardSelfCallback(const RGuest70 *g, uint32_t p, uint32_t cb, RCall8 f, 
     C3(f, g->rd32(p), p, cb);
     C0(h);
 }
-void RCallWithShortArg(uint16_t c, RCall8 f) { C1(f, c); }
-void RCallWithSecond(uint32_t a, uint32_t b, RCall8 f) { (void)a; C1(f, b); }
+void RCallWithShortArg(uint16_t c, RCall8 f)
+{
+    C1(f, c);
+}
+void RCallWithSecond(uint32_t a, uint32_t b, RCall8 f)
+{
+    (void)a;
+    C1(f, b);
+}
 void RStoreDoubleThen(const RGuest70 *g, uint32_t global, uint64_t bits, RCall8 f)
 {
     g->wr32(global, (uint32_t)bits);

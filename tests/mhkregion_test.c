@@ -7,9 +7,21 @@
 #include <string.h>
 
 static int fails;
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            fails++;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 
-static long area(const uint8_t *m, int w, int h) { long n = 0; for (long i = 0; i < (long)w * h; i++) n += m[i] != 0; return n; }
+static long area(const uint8_t *m, int w, int h)
+{
+    long n = 0;
+    for (long i = 0; i < (long)w * h; i++)
+        n += m[i] != 0;
+    return n;
+}
 
 int main(void)
 {
@@ -24,7 +36,10 @@ int main(void)
     CHECK(MHKRegionMask(rect, sizeof rect, &w, &h) == NULL);
 
     const char *root = getenv("KP3D_ORIG");
-    if (!root) { printf("mhkregion_test: skipped the archive checks (no KP3D_ORIG)\n"); return fails; }
+    if (!root) {
+        printf("mhkregion_test: skipped the archive checks (no KP3D_ORIG)\n");
+        return fails;
+    }
     char path[1024];
     snprintf(path, sizeof path, "%s/Data/Tools/CutRgns.MHK", root);
     MHKArchive *a = MHKArchiveOpen(path);
@@ -37,14 +52,16 @@ int main(void)
         CHECK(m != NULL);
         if (!m) continue;
         double fraction = (double)area(m, w, h) / ((double)w * h);
-        if (id <= 13005) CHECK(fraction == 1.0);                         // the square and the tall rectangle
-        else CHECK(fraction > 0.2 && fraction < 0.95);                   // a shape inside its box
-        if (id == 13006) {                                               // the circle: pi / 4 of its box, empty corners, full centre
+        if (id <= 13005)
+            CHECK(fraction == 1.0); // the square and the tall rectangle
+        else
+            CHECK(fraction > 0.2 && fraction < 0.95); // a shape inside its box
+        if (id == 13006) {                            // the circle: pi / 4 of its box, empty corners, full centre
             CHECK(w == 163 && h == 163 && fabs(fraction - M_PI / 4) < 0.04);
             CHECK(m[0] == 0 && m[w - 1] == 0 && m[(size_t)(h - 1) * w] == 0 && m[(size_t)(h - 1) * w + w - 1] == 0);
             CHECK(m[(size_t)(h / 2) * w + w / 2] == 255);
         }
-        if (id == 13007) CHECK(w == 81 && h == 163 && fabs(fraction - M_PI / 4) < 0.06);   // the ellipse
+        if (id == 13007) CHECK(w == 81 && h == 163 && fabs(fraction - M_PI / 4) < 0.06); // the ellipse
         free(m);
     }
     MHKArchiveClose(a);

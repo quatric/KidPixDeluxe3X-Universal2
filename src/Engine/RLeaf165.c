@@ -1,6 +1,15 @@
 #include "RLeaf165.h"
 
-static float bitsf(uint32_t u) { union { uint32_t u; float f; } c; c.u = u; return c.f; }
+static float bitsf(uint32_t u)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.u = u;
+    return c.f;
+}
 static uint32_t toUint(float f)
 {
     if (f <= 0.0f) f = 0.0f;
@@ -22,7 +31,8 @@ void RClampSampleRange(const RGuest70 *g, uint32_t p, RDoubleCall111 getLo, RDou
     set(g->rd32(p + 0x40), lo * unit, n * unit, 0, 0, 0, 0, 0);
 }
 
-uint32_t RStringTreeFind(const RGuest70 *g, uint32_t p1, uint32_t key, uint32_t scratch, RCall8 cmp, RCall8 copy, RCall8 insert, RCall8 dispose)
+uint32_t RStringTreeFind(const RGuest70 *g, uint32_t p1, uint32_t key, uint32_t scratch, RCall8 cmp, RCall8 copy,
+                         RCall8 insert, RCall8 dispose)
 {
     uint32_t node = g->rd32(p1 + 8), hint = p1 + 4;
     while (node != 0) {
@@ -43,14 +53,16 @@ uint32_t RStringTreeFind(const RGuest70 *g, uint32_t p1, uint32_t key, uint32_t 
     return hint + 0x14;
 }
 
-void RAppendSampleChunk(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 ensure, RCall8 alloc, RCall8 init1, RCall8 init2, RCall8 handle, RCall8 ok, RCall8 bind, RCall8 push, RCall8 fail)
+void RAppendSampleChunk(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 ensure, RCall8 alloc,
+                        RCall8 init1, RCall8 init2, RCall8 handle, RCall8 ok, RCall8 bind, RCall8 push, RCall8 fail)
 {
     uint32_t u = g->rd32(p2 + 8) / g->rd32(p1 + 0x18);
     if (g->rd32(p1 + 0x28) < u + g->rd32(p1 + 0x2c)) ensure(p1, u, 0, 0, 0, 0, 0, 0);
     uint32_t o = alloc(0x1c, 0, 0, 0, 0, 0, 0, 0);
     g->wr32(o, 0);
     g->wr8(o + 4, 0);
-    for (uint32_t k = 8; k <= 0x18; k += 4) g->wr32(o + k, 0);
+    for (uint32_t k = 8; k <= 0x18; k += 4)
+        g->wr32(o + k, 0);
     init1(o, p1, u, 0, 0, 0, 0, 0);
     init2(o, p1, u, 0, 0, 0, 0, 0);
     uint32_t h = handle(o, 0, 0, 0, 0, 0, 0, 0);

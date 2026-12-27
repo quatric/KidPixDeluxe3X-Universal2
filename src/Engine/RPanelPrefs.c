@@ -3,12 +3,16 @@
 #include <string.h>
 #include "RPanelPrefs.h"
 
-void RPrefsInit(RPrefs *p) { memset(p, 0, sizeof *p); }
+void RPrefsInit(RPrefs *p)
+{
+    memset(p, 0, sizeof *p);
+}
 
 static RPrefsEntry *find(const RPrefs *p, const char *section, const char *key)
 {
     for (int i = 0; i < p->count; i++)
-        if (strcmp(p->entries[i].section, section) == 0 && strcmp(p->entries[i].key, key) == 0) return (RPrefsEntry *)&p->entries[i];
+        if (strcmp(p->entries[i].section, section) == 0 && strcmp(p->entries[i].key, key) == 0)
+            return (RPrefsEntry *)&p->entries[i];
     return NULL;
 }
 
@@ -33,12 +37,22 @@ int RPrefsGetString(const RPrefs *p, const char *section, const char *key, char 
     out[0] = 0;
     const RPrefsEntry *e = find(p, section, key);
     int status = 0x2968;
-    if (e) { strncpy(out, e->value, (size_t)size - 1); out[size - 1] = 0; status = 0; }
-    if (out[0] == 0 && fallback) { strncpy(out, fallback, (size_t)size - 1); out[size - 1] = 0; }
+    if (e) {
+        strncpy(out, e->value, (size_t)size - 1);
+        out[size - 1] = 0;
+        status = 0;
+    }
+    if (out[0] == 0 && fallback) {
+        strncpy(out, fallback, (size_t)size - 1);
+        out[size - 1] = 0;
+    }
     return status;
 }
 
-void RPrefsSectionForCode(uint32_t code, char *out) { sprintf(out, "%u", code); }
+void RPrefsSectionForCode(uint32_t code, char *out)
+{
+    sprintf(out, "%u", code);
+}
 
 void RPanelPrefsLoad(const RPrefs *p, const char *section, int count, int16_t *values)
 {
@@ -64,11 +78,14 @@ void RToonsPrefsLoad(const RPrefs *p, RToonsPrefs *out)
 {
     char section[16];
     int16_t s[3];
-    RPrefsSectionForCode(0x544f4f4e, section);   // 'TOON'
+    RPrefsSectionForCode(0x544f4f4e, section); // 'TOON'
     RPanelPrefsLoad(p, section, 3, s);
     out->id = (uint32_t)(uint16_t)s[0] | ((uint32_t)(uint16_t)s[1] << 16);
     out->index = s[2];
-    if ((int16_t)(out->id & 0xffff) == -1) { out->id = 0; out->index = 0; }
+    if ((int16_t)(out->id & 0xffff) == -1) {
+        out->id = 0;
+        out->index = 0;
+    }
 }
 
 void RToonsPrefsSave(RPrefs *p, const RToonsPrefs *in)

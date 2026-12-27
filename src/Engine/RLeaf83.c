@@ -1,7 +1,7 @@
 #include "RLeaf83.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C0(f)       (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)    (f)((a), 0, 0, 0, 0, 0, 0, 0)
 #define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
 
 void RFreeBlock48(const RGuest70 *g, uint32_t obj, RCall8 a, RCall8 free_)
@@ -26,7 +26,8 @@ void RResetArray208(const RGuest70 *g, uint32_t obj, RCall8 arrdel)
     }
 }
 
-void RCallWithGlobalPick(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, int16_t s, uint32_t pa, uint32_t pb, RCall8 call)
+void RCallWithGlobalPick(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, int16_t s, uint32_t pa, uint32_t pb,
+                         RCall8 call)
 {
     call(a, b, c, g->rd32(s != 0 ? pb : pa), 0, 0, 0, 0);
 }

@@ -14,22 +14,72 @@ static void setSizeIndex(RToolBase *self, uint16_t index)
     if (index < 3) self->ops->setPenSize(self, (int16_t)index);
 }
 
-static void segment(RToolBase *self, int16_t dx, int16_t dy, void *arg) { (void)self; (void)dx; (void)dy; (void)arg; }
-static void started(RToolBase *self) { (void)self; }
-static void prepare(RToolBase *self) { self->prepared = 1; }
-static void loadSettings(RToolBase *self, int32_t toolId) { (void)self; (void)toolId; }
-static void noClip(RToolBase *self) { (void)self; }
-static void *newSound(RToolBase *self, int16_t id) { (void)self; (void)id; return NULL; }
-static bool soundPlaying(void *sound) { (void)sound; return false; }
-static void soundDo(void *sound) { (void)sound; }
-static int soundSwitch(RToolBase *self) { (void)self; return 0; }
-static uint32_t now(void) { return 0; }
-static void enabledChanged(RToolBase *self, int16_t old) { (void)self; (void)old; }
+static void segment(RToolBase *self, int16_t dx, int16_t dy, void *arg)
+{
+    (void)self;
+    (void)dx;
+    (void)dy;
+    (void)arg;
+}
+static void started(RToolBase *self)
+{
+    (void)self;
+}
+static void prepare(RToolBase *self)
+{
+    self->prepared = 1;
+}
+static void loadSettings(RToolBase *self, int32_t toolId)
+{
+    (void)self;
+    (void)toolId;
+}
+static void noClip(RToolBase *self)
+{
+    (void)self;
+}
+static void *newSound(RToolBase *self, int16_t id)
+{
+    (void)self;
+    (void)id;
+    return NULL;
+}
+static bool soundPlaying(void *sound)
+{
+    (void)sound;
+    return false;
+}
+static void soundDo(void *sound)
+{
+    (void)sound;
+}
+static int soundSwitch(RToolBase *self)
+{
+    (void)self;
+    return 0;
+}
+static uint32_t now(void)
+{
+    return 0;
+}
+static void enabledChanged(RToolBase *self, int16_t old)
+{
+    (void)self;
+    (void)old;
+}
 
-static void recenter(RToolBase *self, int32_t packedPoint) { RToolBaseRecenter(self, packedPoint); }
-static void setPenSize(RToolBase *self, int16_t size) { RToolBaseSetPenSize(self, size, self->displayScale); }
+static void recenter(RToolBase *self, int32_t packedPoint)
+{
+    RToolBaseRecenter(self, packedPoint);
+}
+static void setPenSize(RToolBase *self, int16_t size)
+{
+    RToolBaseSetPenSize(self, size, self->displayScale);
+}
 
-const RToolBaseOps kRToolBaseOps = {pointMoved, setSizeIndex, segment, recenter, started, setPenSize, prepare, loadSettings, soundPlaying, soundDo, soundDo, soundSwitch, now, newSound, noClip, noClip, enabledChanged};
+const RToolBaseOps kRToolBaseOps = {pointMoved, setSizeIndex, segment,      recenter, started,       setPenSize,
+                                    prepare,    loadSettings, soundPlaying, soundDo,  soundDo,       soundSwitch,
+                                    now,        newSound,     noClip,       noClip,   enabledChanged};
 
 void RToolBaseInit(RToolBase *tool)
 {
@@ -45,7 +95,8 @@ bool RToolBaseBegin(RToolBase *tool, int32_t start, const float *settings)
 {
     if (tool->active) return false;
     tool->active = 1;
-    for (int i = 0; i < 5; i++) tool->params[i] = (int32_t)settings[i];
+    for (int i = 0; i < 5; i++)
+        tool->params[i] = (int32_t)settings[i];
     tool->lastX = (int16_t)start;
     tool->lastY = (int16_t)(start >> 16);
     tool->ops->setSizeIndex(tool, (uint16_t)(int16_t)((int16_t)tool->params[0] - 1));
@@ -150,9 +201,9 @@ void RToolBaseGrowDirty(const RToolBase *tool, int16_t *dirty)
 
 // The keys of the original's two tables (0x355190, whose third entry is a null pointer, and 0x3551a0).
 static const char *const kFlagKeys[] = {"continuous", "lingers"};
-static const char *const kSoundKeys[14] = {"startSoundID", "stopSoundID", "loopSoundID", "specialFxID",
-    "directionNorth", "directionEast", "directionSouth", "directionWest",
-    "fastSound", "cruiseSound", "slowSound", "bigSound", "mediumSound", "smallSound"};
+static const char *const kSoundKeys[14] = {
+    "startSoundID",  "stopSoundID", "loopSoundID", "specialFxID", "directionNorth", "directionEast", "directionSouth",
+    "directionWest", "fastSound",   "cruiseSound", "slowSound",   "bigSound",       "mediumSound",   "smallSound"};
 
 int RToolBaseLoadSoundSettings(RToolBase *tool, const struct KPConfig *config, const char *toolName)
 {
@@ -246,10 +297,22 @@ int RToolBaseInitializeRect(RToolBase *tool, int32_t owner, const QDRect *rect)
     return code;
 }
 
-static bool soundsOn(RToolBase *t) { return t->ops->soundSwitch(t) == 1; }
-static bool playing(RToolBase *t, int i) { return t->sound[i] && t->ops->soundPlaying(t->sound[i]); }
-static void stopIfPlaying(RToolBase *t, int i) { if (playing(t, i)) t->ops->soundStop(t->sound[i]); }
-static void play(RToolBase *t, int i) { t->ops->soundPlay(t->sound[i]); }
+static bool soundsOn(RToolBase *t)
+{
+    return t->ops->soundSwitch(t) == 1;
+}
+static bool playing(RToolBase *t, int i)
+{
+    return t->sound[i] && t->ops->soundPlaying(t->sound[i]);
+}
+static void stopIfPlaying(RToolBase *t, int i)
+{
+    if (playing(t, i)) t->ops->soundStop(t->sound[i]);
+}
+static void play(RToolBase *t, int i)
+{
+    t->ops->soundPlay(t->sound[i]);
+}
 
 // the function-local statics of FUN_0013bdc8 (set the first time it runs)
 static bool clockStarted;
@@ -296,27 +359,50 @@ void RToolBaseUpdateSounds(RToolBase *tool, int32_t packedPoint)
     int ax = abs(tool->moveDx), ay = abs(tool->moveDy);
     if (ay < ax) {
         if (tool->sound[kEast] && tool->moveDx > 0 && tool->dirX != 5) {
-            stopIfPlaying(tool, kWest); stopIfPlaying(tool, kNorth); stopIfPlaying(tool, kSouth);
-            if (soundsOn(tool)) { play(tool, kEast); tool->dirX = 5; }
+            stopIfPlaying(tool, kWest);
+            stopIfPlaying(tool, kNorth);
+            stopIfPlaying(tool, kSouth);
+            if (soundsOn(tool)) {
+                play(tool, kEast);
+                tool->dirX = 5;
+            }
         }
         if (tool->sound[kWest] && tool->moveDx < 0 && tool->dirX != 7) {
-            stopIfPlaying(tool, kEast); stopIfPlaying(tool, kNorth); stopIfPlaying(tool, kSouth);
-            if (soundsOn(tool)) { play(tool, kWest); tool->dirX = 7; }
+            stopIfPlaying(tool, kEast);
+            stopIfPlaying(tool, kNorth);
+            stopIfPlaying(tool, kSouth);
+            if (soundsOn(tool)) {
+                play(tool, kWest);
+                tool->dirX = 7;
+            }
         }
     } else {
         if (tool->sound[kNorth] && tool->moveDy > 0 && tool->dirY != 4) {
-            stopIfPlaying(tool, kEast); stopIfPlaying(tool, kWest); stopIfPlaying(tool, kSouth);
-            if (soundsOn(tool)) { play(tool, kNorth); tool->dirY = 4; }
+            stopIfPlaying(tool, kEast);
+            stopIfPlaying(tool, kWest);
+            stopIfPlaying(tool, kSouth);
+            if (soundsOn(tool)) {
+                play(tool, kNorth);
+                tool->dirY = 4;
+            }
         }
         if (tool->sound[kSouth] && tool->moveDy < 0 && tool->dirY != 6) {
-            stopIfPlaying(tool, kEast); stopIfPlaying(tool, kWest); stopIfPlaying(tool, kNorth);
-            if (soundsOn(tool)) { play(tool, kSouth); tool->dirY = 6; }
+            stopIfPlaying(tool, kEast);
+            stopIfPlaying(tool, kWest);
+            stopIfPlaying(tool, kNorth);
+            if (soundsOn(tool)) {
+                play(tool, kSouth);
+                tool->dirY = 6;
+            }
         }
     }
     (void)moveTick;
 }
 
-void RToolBaseResetSoundClock(void) { clockStarted = false; }
+void RToolBaseResetSoundClock(void)
+{
+    clockStarted = false;
+}
 
 void RToolBaseStartSound(RToolBase *tool)
 {

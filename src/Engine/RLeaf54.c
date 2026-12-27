@@ -1,9 +1,22 @@
 #include "RLeaf54.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static int16_t rd16(const uint8_t *o, size_t off) { int16_t v; memcpy(&v, o + off, 2); return v; }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static int16_t rd16(const uint8_t *o, size_t off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
 
 void RClearTwoAt1f8(uint8_t *obj, void (*fn)(uint32_t h, int v))
 {
@@ -55,7 +68,8 @@ void RCopyTenAfter(const uint32_t *src, uint32_t *dst, void (*call)(void), void 
     call2();
 }
 
-void RComposeKeepFirst(uint32_t p, uint32_t q, uint32_t (*first)(uint32_t p, uint32_t q), void (*second)(uint32_t p, uint32_t v))
+void RComposeKeepFirst(uint32_t p, uint32_t q, uint32_t (*first)(uint32_t p, uint32_t q),
+                       void (*second)(uint32_t p, uint32_t v))
 {
     second(p, first(p, q));
 }
@@ -66,7 +80,8 @@ uint32_t RErrIfSecond(void (*first)(int v), int (*second)(void))
     return second() != 0 ? 0x2a37u : 0;
 }
 
-uint32_t RComposeTwoArgs(uint32_t a, uint32_t b, uint32_t (*first)(void), uint32_t (*second)(uint32_t v, uint32_t a, uint32_t b))
+uint32_t RComposeTwoArgs(uint32_t a, uint32_t b, uint32_t (*first)(void),
+                         uint32_t (*second)(uint32_t v, uint32_t a, uint32_t b))
 {
     return second(first(), a, b);
 }
@@ -77,7 +92,8 @@ void RColorBytesToFloats(uint32_t v, float *out)
         out[i] = (float)((double)((v >> (8 * i)) & 0xff) / 255.0);
 }
 
-void RCallOnGot(uint32_t a, uint32_t b, uint32_t (*first)(void), void (*second)(uint32_t g, uint32_t a, uint32_t b, int z))
+void RCallOnGot(uint32_t a, uint32_t b, uint32_t (*first)(void),
+                void (*second)(uint32_t g, uint32_t a, uint32_t b, int z))
 {
     second(first(), a, b, 0);
 }

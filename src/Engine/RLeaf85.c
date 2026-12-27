@@ -1,19 +1,41 @@
 #include "RLeaf85.h"
 
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)    (f)((a), 0, 0, 0, 0, 0, 0, 0)
 #define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
 
-void RSlot50Fwd(uint32_t obj, uint32_t argaddr, uint32_t b, uint32_t flag, RVcall75 vc) { vc(obj, 0x50, obj + 0x20, argaddr, b, flag, 0); }
+void RSlot50Fwd(uint32_t obj, uint32_t argaddr, uint32_t b, uint32_t flag, RVcall75 vc)
+{
+    vc(obj, 0x50, obj + 0x20, argaddr, b, flag, 0);
+}
 void RSetFromGlobalPlus(const RGuest70 *g, uint32_t obj, uint32_t global)
 {
     g->wr32(obj + 0x48, g->rd32(g->rd32(global) + 0x90) + g->rd32(obj + 0x4c));
 }
-void RSetInnerByte26(const RGuest70 *g, uint32_t obj, uint8_t v) { g->wr8(g->rd32(obj + 8) + 0x26, v); }
-void RSlot98Const(uint32_t obj, RVcall75 vc) { vc(obj, 0x98, 0x2718, 0, 0, 0, 0); }
-void RSlot54Holder(const RGuest70 *g, uint32_t holder, uint32_t a, RVcall75 vc) { vc(g->rd32(holder), 0x54, a, 0, 4, 0, 0); }
-void RSlot24Global(const RGuest70 *g, uint32_t global, RVcall75 vc) { vc(g->rd32(global), 0x24, 0, 0, 0, 0, 0); }
-void RSlot24Member3c(const RGuest70 *g, uint32_t obj, RVcall75 vc) { vc(g->rd32(obj + 0x3c), 0x24, 0, 0, 0, 0, 0); }
-void RCallPairArg(uint32_t p, RCall8 a, RCall8 b) { C1(a, p); b(0, 0, 0, 0, 0, 0, 0, 0); }
+void RSetInnerByte26(const RGuest70 *g, uint32_t obj, uint8_t v)
+{
+    g->wr8(g->rd32(obj + 8) + 0x26, v);
+}
+void RSlot98Const(uint32_t obj, RVcall75 vc)
+{
+    vc(obj, 0x98, 0x2718, 0, 0, 0, 0);
+}
+void RSlot54Holder(const RGuest70 *g, uint32_t holder, uint32_t a, RVcall75 vc)
+{
+    vc(g->rd32(holder), 0x54, a, 0, 4, 0, 0);
+}
+void RSlot24Global(const RGuest70 *g, uint32_t global, RVcall75 vc)
+{
+    vc(g->rd32(global), 0x24, 0, 0, 0, 0, 0);
+}
+void RSlot24Member3c(const RGuest70 *g, uint32_t obj, RVcall75 vc)
+{
+    vc(g->rd32(obj + 0x3c), 0x24, 0, 0, 0, 0, 0);
+}
+void RCallPairArg(uint32_t p, RCall8 a, RCall8 b)
+{
+    C1(a, p);
+    b(0, 0, 0, 0, 0, 0, 0, 0);
+}
 void RSlot30ThenCopy(const RGuest70 *g, uint32_t obj, uint32_t global, RVcall75 vc)
 {
     vc(obj + 0x34, 0x30, 0xffffffffu, 0, 0, 0, 0);
@@ -30,7 +52,11 @@ void RCopyQwordThen(const RGuest70 *g, uint32_t p, RCall8 a)
     g->wr32(p + 4, g->rd32(p + 12));
     a(0, 0, 0, 0, 0, 0, 0, 0);
 }
-void RBaseThenVptr(const RGuest70 *g, uint32_t obj, uint32_t vt, RCall8 base) { C1(base, obj); g->wr32(obj, vt + 8); }
+void RBaseThenVptr(const RGuest70 *g, uint32_t obj, uint32_t vt, RCall8 base)
+{
+    C1(base, obj);
+    g->wr32(obj, vt + 8);
+}
 void RBase2ThenVptr(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, uint32_t vt, RCall8 base)
 {
     base(obj, a, b, 0, 0, 0, 0, 0);
@@ -67,9 +93,18 @@ int16_t RSlot24Member1f4(const RGuest70 *g, uint32_t obj, int16_t s, uint32_t c,
 {
     return (int16_t)vc(g->rd32(obj + 500), 0x24, (uint32_t)(uint16_t)s, c, 0, 0, 0);
 }
-int16_t RSlot100Short(uint32_t obj, uint32_t a, RVcall75 vc) { return (int16_t)vc(obj, 100, a, 0, 0, 0, 0); }
-int16_t RSlot18Byte(uint32_t obj, uint8_t b, RVcall75 vc) { return (int16_t)vc(obj, 0x18, b, 0, 0, 0, 0); }
-int RSlot8Short(uint32_t obj, int16_t s, RVcall75 vc) { return (int16_t)vc(obj, 8, (uint32_t)(int32_t)s, 0, 0, 0, 0); }
+int16_t RSlot100Short(uint32_t obj, uint32_t a, RVcall75 vc)
+{
+    return (int16_t)vc(obj, 100, a, 0, 0, 0, 0);
+}
+int16_t RSlot18Byte(uint32_t obj, uint8_t b, RVcall75 vc)
+{
+    return (int16_t)vc(obj, 0x18, b, 0, 0, 0, 0);
+}
+int RSlot8Short(uint32_t obj, int16_t s, RVcall75 vc)
+{
+    return (int16_t)vc(obj, 8, (uint32_t)(int32_t)s, 0, 0, 0, 0);
+}
 void RBaseSaveWordThen(const RGuest70 *g, uint32_t obj, uint32_t global, RCall8 base, RCall8 a)
 {
     C1(base, obj);

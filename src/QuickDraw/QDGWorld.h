@@ -8,10 +8,10 @@ typedef struct {
     QDGrafPort port;
 } QDGWorld;
 
-QDGWorld *QDNewGWorld(const QDRect *bounds);                 // NULL for an empty rect or no memory
+QDGWorld *QDNewGWorld(const QDRect *bounds); // NULL for an empty rect or no memory
 void QDDisposeGWorld(QDGWorld *world);
 QDPixMap *QDGetGWorldPixMap(QDGWorld *world);
-void QDUpdateGWorld(QDGWorld *world, const QDRect *newBounds);   // new bounds, old pixels kept where they overlap
+void QDUpdateGWorld(QDGWorld *world, const QDRect *newBounds); // new bounds, old pixels kept where they overlap
 
 // Polygons: the even-odd filled region of the closed path through the points.
 void QDPaintPoly(QDGrafPort *port, const QDPoint *points, size_t count);

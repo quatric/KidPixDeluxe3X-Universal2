@@ -2,17 +2,23 @@
 
 static int16_t mapY(const RGuest70 *g, uint32_t self, int16_t y, int16_t (*scale)(int32_t v, uint32_t ratio))
 {
-    if ((int16_t)g->rd32(self + 0x58) == 0) return (int16_t)((int16_t)g->rd16(self + 0x26) - (int16_t)g->rd16(self + 0x2a) + y);
-    return (int16_t)(scale((int32_t)y - (int16_t)g->rd16(self + 0x2a), g->rd32(self + 0x60)) + (int16_t)g->rd16(self + 0x26));
+    if ((int16_t)g->rd32(self + 0x58) == 0)
+        return (int16_t)((int16_t)g->rd16(self + 0x26) - (int16_t)g->rd16(self + 0x2a) + y);
+    return (int16_t)(scale((int32_t)y - (int16_t)g->rd16(self + 0x2a), g->rd32(self + 0x60)) +
+                     (int16_t)g->rd16(self + 0x26));
 }
 
 static int16_t mapX(const RGuest70 *g, uint32_t self, int16_t x, int16_t (*scale)(int32_t v, uint32_t ratio))
 {
-    if ((int16_t)g->rd16(self + 0x56) == 0) return (int16_t)((int16_t)g->rd32(self + 0x24) - (int16_t)g->rd32(self + 0x28) + x);
-    return (int16_t)(scale((int32_t)x - (int16_t)g->rd32(self + 0x28), g->rd32(self + 0x5c)) + (int16_t)g->rd32(self + 0x24));
+    if ((int16_t)g->rd16(self + 0x56) == 0)
+        return (int16_t)((int16_t)g->rd32(self + 0x24) - (int16_t)g->rd32(self + 0x28) + x);
+    return (int16_t)(scale((int32_t)x - (int16_t)g->rd32(self + 0x28), g->rd32(self + 0x5c)) +
+                     (int16_t)g->rd32(self + 0x24));
 }
 
-uint32_t RScaledLineTo(const RGuest70 *g, uint32_t self, int16_t x, int16_t y, RVcall75 vc, RCall8 begin, RCall8 end, int16_t (*scale)(int32_t v, uint32_t ratio), uint32_t (*getPen)(void), void (*moveTo)(int16_t h, int16_t v), void (*lineTo)(int16_t h, int16_t v))
+uint32_t RScaledLineTo(const RGuest70 *g, uint32_t self, int16_t x, int16_t y, RVcall75 vc, RCall8 begin, RCall8 end,
+                       int16_t (*scale)(int32_t v, uint32_t ratio), uint32_t (*getPen)(void),
+                       void (*moveTo)(int16_t h, int16_t v), void (*lineTo)(int16_t h, int16_t v))
 {
     vc(self, 0x34, 0, 0, 0, 0, 0);
     begin(self, 0, 0, 0, 0, 0, 0, 0);

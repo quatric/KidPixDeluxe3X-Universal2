@@ -1,21 +1,55 @@
-// The drag-box tool on the base tool, driven by the tool manager: press, drags and release give one commit with the two corners.
+// The drag-box tool on the base tool, driven by the tool manager: press, drags and release give one commit with the two
+// corners.
 #include <stdio.h>
 #include "../src/Engine/RDragTool.h"
 static int fails;
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            fails++;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 static int commits, sx, sy, ex, ey;
-static void commit(RDragTool *t, void *ctx) { (void)ctx; commits++; sx = t->startX; sy = t->startY; ex = t->currentX; ey = t->currentY; }
-static void invalidate(RToolMgr *m, int32_t k, const int32_t *r, int32_t e, int32_t f) { (void)m; (void)k; (void)r; (void)e; (void)f; }
-static void refresh(RToolMgr *m, int32_t k, const int32_t *r) { (void)m; (void)k; (void)r; }
-static void releaseTool(RToolMgr *m) { m->tool = 0; }
-static int32_t pt(int x, int y) { return (int32_t)((uint16_t)x | ((uint32_t)y << 16)); }
+static void commit(RDragTool *t, void *ctx)
+{
+    (void)ctx;
+    commits++;
+    sx = t->startX;
+    sy = t->startY;
+    ex = t->currentX;
+    ey = t->currentY;
+}
+static void invalidate(RToolMgr *m, int32_t k, const int32_t *r, int32_t e, int32_t f)
+{
+    (void)m;
+    (void)k;
+    (void)r;
+    (void)e;
+    (void)f;
+}
+static void refresh(RToolMgr *m, int32_t k, const int32_t *r)
+{
+    (void)m;
+    (void)k;
+    (void)r;
+}
+static void releaseTool(RToolMgr *m)
+{
+    m->tool = 0;
+}
+static int32_t pt(int x, int y)
+{
+    return (int32_t)((uint16_t)x | ((uint32_t)y << 16));
+}
 
 int main(void)
 {
     RDragTool t;
     RDragToolInit(&t, commit, 0);
     RToolMgr m = {invalidate, refresh, releaseTool, &t.rtool};
-    m.active = 1; m.settings[0] = 1;
+    m.active = 1;
+    m.settings[0] = 1;
     RToolMgr_SetArea(&m, 0, 0, 200, 200);
     RToolMgr_MouseDown(&m, pt(20, 30), 0);
     CHECK(commits == 0 && t.startX == 20 && t.startY == 30);

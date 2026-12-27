@@ -1,12 +1,16 @@
 #include "RLeaf87.h"
 #include <string.h>
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C0(f)       (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)    (f)((a), 0, 0, 0, 0, 0, 0, 0)
 #define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
-static uint32_t vbase(const RGuest70 *g, uint32_t obj) { return obj + g->rd32(g->rd32(obj) - 0xc); }
+static uint32_t vbase(const RGuest70 *g, uint32_t obj)
+{
+    return obj + g->rd32(g->rd32(obj) - 0xc);
+}
 
-void RCtorTwoVptrEmbedded(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t vt1, uint32_t vt2, RCall8 a, RCall8 f)
+void RCtorTwoVptrEmbedded(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t vt1, uint32_t vt2, RCall8 a,
+                          RCall8 f)
 {
     g->wr32(p, vt1 + 8);
     g->wr32(p + 4, b);
@@ -28,7 +32,8 @@ void RDtorTwoVptrsThen(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h)
     g->wr32(p, 0x355b68);
     C0(h);
 }
-void RLazyRegisterThen(const RGuest70 *g, uint32_t flag, uint32_t callback, uint32_t list, uint32_t argaddr, RCall8 reg, RCall8 f)
+void RLazyRegisterThen(const RGuest70 *g, uint32_t flag, uint32_t callback, uint32_t list, uint32_t argaddr, RCall8 reg,
+                       RCall8 f)
 {
     if ((g->rd32(flag) & 0xff) == 0) {
         C1(reg, callback);
@@ -48,7 +53,8 @@ void RSwapShortAround(const RGuest70 *g, uint32_t obj, RCall8 f)
     C2(f, in, (uint32_t)(int32_t)g->rd16(obj + 0xc));
     g->wr16(obj + 0xc, u);
 }
-void RSlot20WithOutWord(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t scratch, RVcall75 vc)
+void RSlot20WithOutWord(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t scratch,
+                        RVcall75 vc)
 {
     g->wr32(scratch, 0);
     vc(p, 0x20, a, b, c, d, scratch);
@@ -93,7 +99,8 @@ uint32_t RPassIfConfigured(const RGuest70 *g, uint32_t p, RCall8 f)
 uint64_t RPackRectShorts(const RGuest70 *g, uint32_t obj)
 {
     uint32_t i = g->rd32(g->rd32(obj + 0x18));
-    return (uint64_t)(uint16_t)g->rd16(i + 10) | (uint64_t)(uint16_t)g->rd16(i + 8) << 16 | (uint64_t)(uint16_t)g->rd16(i + 0xe) << 32 | (uint64_t)(uint16_t)g->rd16(i + 0xc) << 48;
+    return (uint64_t)(uint16_t)g->rd16(i + 10) | (uint64_t)(uint16_t)g->rd16(i + 8) << 16 |
+           (uint64_t)(uint16_t)g->rd16(i + 0xe) << 32 | (uint64_t)(uint16_t)g->rd16(i + 0xc) << 48;
 }
 void RCtorCopyOwner(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f)
 {
@@ -103,7 +110,10 @@ void RCtorCopyOwner(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f)
     g->wr32(p + 0xc, g->rd32(q + 0xc));
     C0(f);
 }
-void RChainThree(uint32_t a, RCall8 f1, RCall8 f2, RCall8 f3) { C2(f3, a, C1(f2, C0(f1))); }
+void RChainThree(uint32_t a, RCall8 f1, RCall8 f2, RCall8 f3)
+{
+    C2(f3, a, C1(f2, C0(f1)));
+}
 void RForwardThenIfOwner(const RGuest70 *g, uint32_t p, uint32_t b, RCall8 f, RCall8 h)
 {
     C2(f, p, b);
@@ -118,7 +128,8 @@ void RStoreFromDoubles(const RGuest70 *g, uint32_t p, uint32_t out, uint32_t c, 
     memcpy(&d1, &v1, 8);
     g->wr32(out, f(c, (uint32_t)(int32_t)d0, (uint32_t)(int32_t)d1, 0, 0, 0, 0, 0));
 }
-void RRecordKindThen(const RGuest70 *g, uint32_t obj, uint32_t kind, uint32_t scratch, uint32_t argaddr, RCall8 f, RCall8 h)
+void RRecordKindThen(const RGuest70 *g, uint32_t obj, uint32_t kind, uint32_t scratch, uint32_t argaddr, RCall8 f,
+                     RCall8 h)
 {
     uint32_t r = g->rd32(obj + 0x38) * 0x18 + g->rd32(obj + 0x2c);
     g->wr32(scratch, kind);
@@ -131,7 +142,8 @@ void RBaseThenSendByte(const RGuest70 *g, uint32_t obj, uint32_t scratch, RCall8
     g->wr8(scratch, 0);
     h(g->rd32(obj + 0x108), 0xfa04, 0, 0, scratch, 1, 0, 0);
 }
-void RStoreLongFlagNotify(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t dstOff, uint8_t flag, uint32_t slot, RVcall75 vc)
+void RStoreLongFlagNotify(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t dstOff, uint8_t flag, uint32_t slot,
+                          RVcall75 vc)
 {
     g->wr32(p + dstOff, g->rd32(q));
     g->wr8(p + 0x12c, flag);
@@ -171,12 +183,18 @@ int16_t RSlot20Member1f4(const RGuest70 *g, uint32_t obj, int16_t s, uint32_t c,
 }
 uint32_t RToggleMenuCommand(const RGuest70 *g, uint32_t obj, uint32_t q, RCall8 enable, RCall8 disable)
 {
-    if (g->rd32(obj + 0xc4) == 0) C2(enable, 0, g->rd32(q + 4));
-    else C2(disable, 0, g->rd32(q + 4));
+    if (g->rd32(obj + 0xc4) == 0)
+        C2(enable, 0, g->rd32(q + 4));
+    else
+        C2(disable, 0, g->rd32(q + 4));
     return 1;
 }
-void RReleaseIfSet87(uint32_t p, RVcall75 vc) { if (p != 0) vc(p, 8, 0, 0, 0, 0, 0); }
-void RCtorThenMaybeInit(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t c, int16_t s, uint16_t d, uint32_t vt, RCall8 base, RCall8 h)
+void RReleaseIfSet87(uint32_t p, RVcall75 vc)
+{
+    if (p != 0) vc(p, 8, 0, 0, 0, 0, 0);
+}
+void RCtorThenMaybeInit(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t c, int16_t s, uint16_t d,
+                        uint32_t vt, RCall8 base, RCall8 h)
 {
     base(p, a, b, c, d, 0, 0, 0);
     g->wr32(p, vt + 8);

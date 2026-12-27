@@ -2,9 +2,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../src/Engine/RStaticInit.h"
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); exit(1); } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            exit(1);                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 static uint8_t image[0x20000];
-int main(void) {
+int main(void)
+{
     const uint32_t base = 0x370000;
     CHECK(RStaticInitCount > 25 && RStaticWriteCount > 100);
     /* FUN_00006608 sets the template rect at 0x37a6c0 to (0, 0, 40, 40) */

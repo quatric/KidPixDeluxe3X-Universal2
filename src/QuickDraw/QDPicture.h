@@ -17,7 +17,8 @@ void QDPicFrameRect(QDPicture *pic, const QDRect *r);
 void QDPicPaintOval(QDPicture *pic, const QDRect *r);
 void QDPicPaintPoly(QDPicture *pic, const QDPoint *pts, size_t count);
 void QDPicDrawString(QDPicture *pic, QDPoint at, const char *macRoman, const char *font, double size);
-void QDPicCopyBits(QDPicture *pic, const QDPixMap *src, const QDRect *srcRect, const QDRect *dstRect, int mode);   // keeps a copy of the pixels
+void QDPicCopyBits(QDPicture *pic, const QDPixMap *src, const QDRect *srcRect, const QDRect *dstRect,
+                   int mode); // keeps a copy of the pixels
 void QDClosePicture(QDPicture *pic);
 void QDDrawPicture(const QDPicture *pic, QDGrafPort *port, const QDRect *dest);
 void QDGetPictureFrame(const QDPicture *pic, QDRect *frame);

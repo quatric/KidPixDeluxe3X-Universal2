@@ -1,24 +1,24 @@
 #include "RObjcAccessors2.h"
 
 const RObjcAccessor2 kRObjcAccessors2[] = {
-    {0x0011c2d6, "_searchDirectoryUrl", 3, "", "", 0}, /* FUN_0011c2d6 */
-    {0x0011c31c, "_selectedFileUrl", 3, "", "", 0}, /* FUN_0011c31c */
-    {0x001a6cc7, "_cgImage", 0, "", "", 0}, /* FUN_001a6cc7 */
-    {0x001b0c4f, "_selectedTabFrameItems", 1, "NSMutableArray", "new", 0}, /* FUN_001b0c4f */
-    {0x001b0c82, "_frameItems", 2, "NSMutableArray", "init", 0}, /* FUN_001b0c82 */
-    {0x001c2793, "_cgImage", 0, "", "", 0}, /* FUN_001c2793 */
-    {0x001c43ae, "_bytes", 0, "", "", 0}, /* FUN_001c43ae */
-    {0x001caec5, "_elementNameStack", 1, "NSMutableArray", "new", 0}, /* FUN_001caec5 */
+    {0x0011c2d6, "_searchDirectoryUrl", 3, "", "", 0},                                      /* FUN_0011c2d6 */
+    {0x0011c31c, "_selectedFileUrl", 3, "", "", 0},                                         /* FUN_0011c31c */
+    {0x001a6cc7, "_cgImage", 0, "", "", 0},                                                 /* FUN_001a6cc7 */
+    {0x001b0c4f, "_selectedTabFrameItems", 1, "NSMutableArray", "new", 0},                  /* FUN_001b0c4f */
+    {0x001b0c82, "_frameItems", 2, "NSMutableArray", "init", 0},                            /* FUN_001b0c82 */
+    {0x001c2793, "_cgImage", 0, "", "", 0},                                                 /* FUN_001c2793 */
+    {0x001c43ae, "_bytes", 0, "", "", 0},                                                   /* FUN_001c43ae */
+    {0x001caec5, "_elementNameStack", 1, "NSMutableArray", "new", 0},                       /* FUN_001caec5 */
     {0x001caef8, "_restoringDictionary", 2, "NSMutableDictionary", "initWithCapacity_", 0}, /* FUN_001caef8 */
-    {0x001caf45, "_currentStringValue", 2, "NSMutableString", "initWithCapacity_", 0}, /* FUN_001caf45 */
-    {0x001cb7fa, "_parsingError", 3, "", "", 0}, /* FUN_001cb7fa */
-    {0x001cb840, "_elementNameStack", 3, "", "", 0}, /* FUN_001cb840 */
-    {0x001cb8cc, "_currentStringValue", 3, "", "", 0}, /* FUN_001cb8cc */
-    {0x001cb912, "_subParserDelegate", 3, "", "", 0}, /* FUN_001cb912 */
-    {0x001cb958, "_restoringDictionary", 3, "", "", 0}, /* FUN_001cb958 */
-    {0x001dd6f1, "_currentStringValue", 2, "NSMutableString", "initWithCapacity_", 0}, /* FUN_001dd6f1 */
-    {0x001dd9fb, "_currentStringValue", 3, "", "", 0}, /* FUN_001dd9fb */
-    {0x00200f82, "_filename", 3, "", "", 0}, /* FUN_00200f82 */
+    {0x001caf45, "_currentStringValue", 2, "NSMutableString", "initWithCapacity_", 0},      /* FUN_001caf45 */
+    {0x001cb7fa, "_parsingError", 3, "", "", 0},                                            /* FUN_001cb7fa */
+    {0x001cb840, "_elementNameStack", 3, "", "", 0},                                        /* FUN_001cb840 */
+    {0x001cb8cc, "_currentStringValue", 3, "", "", 0},                                      /* FUN_001cb8cc */
+    {0x001cb912, "_subParserDelegate", 3, "", "", 0},                                       /* FUN_001cb912 */
+    {0x001cb958, "_restoringDictionary", 3, "", "", 0},                                     /* FUN_001cb958 */
+    {0x001dd6f1, "_currentStringValue", 2, "NSMutableString", "initWithCapacity_", 0},      /* FUN_001dd6f1 */
+    {0x001dd9fb, "_currentStringValue", 3, "", "", 0},                                      /* FUN_001dd9fb */
+    {0x00200f82, "_filename", 3, "", "", 0},                                                /* FUN_00200f82 */
 };
 const unsigned kRObjcAccessor2Count = sizeof kRObjcAccessors2 / sizeof kRObjcAccessors2[0];
 

@@ -27,20 +27,19 @@ void RFlaggedRun(uint8_t flag, void (*run)(uint8_t *done), void (*notify)(void))
     uint8_t done = 0;
     if (flag != 0) {
         run(&done);
-        if (done != 0)
-            notify();
+        if (done != 0) notify();
     }
 }
 
 int RSpanWordsLocked(int32_t begin, int32_t end, uint8_t (*lock)(void), void (*unlock)(void))
 {
     uint8_t l = lock();
-    if (l != 0)
-        unlock();
+    if (l != 0) unlock();
     return (end - begin) >> 2;
 }
 
-void RSlotOrDirect(void *inner, uint32_t p, uint32_t (*make)(uint32_t p), void (*viaSelf)(uint32_t tmp), void (*direct)(void *inner, uint32_t p))
+void RSlotOrDirect(void *inner, uint32_t p, uint32_t (*make)(uint32_t p), void (*viaSelf)(uint32_t tmp),
+                   void (*direct)(void *inner, uint32_t p))
 {
     if (inner == NULL)
         viaSelf(make(p));
@@ -55,7 +54,8 @@ void RSwapCallRestore(uint32_t *word, uint32_t (*swap)(uint32_t h), void (*call)
     swap(v);
 }
 
-int32_t RIndexedCallErr(int16_t slot, const int16_t *table, int32_t (*fn)(void *item, uint32_t p), uint32_t p, int32_t *errOut)
+int32_t RIndexedCallErr(int16_t slot, const int16_t *table, int32_t (*fn)(void *item, uint32_t p), uint32_t p,
+                        int32_t *errOut)
 {
     void *item = NULL;
     if (slot >= 1 && slot <= table[0]) {

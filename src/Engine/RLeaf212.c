@@ -2,11 +2,25 @@
 #include <math.h>
 #include <string.h>
 
-static float F(uint32_t v) { float f; memcpy(&f, &v, 4); return f; }
-static uint32_t cnt(const RGuest70 *g, uint32_t vec) { return (uint32_t)((int32_t)(g->rd32(vec + 4) - g->rd32(vec)) >> 3); }
-static void put(const RGuest70 *g, uint32_t at, uint32_t x, uint32_t y) { g->wr32(at, x); g->wr32(at + 4, y); }
+static float F(uint32_t v)
+{
+    float f;
+    memcpy(&f, &v, 4);
+    return f;
+}
+static uint32_t cnt(const RGuest70 *g, uint32_t vec)
+{
+    return (uint32_t)((int32_t)(g->rd32(vec + 4) - g->rd32(vec)) >> 3);
+}
+static void put(const RGuest70 *g, uint32_t at, uint32_t x, uint32_t y)
+{
+    g->wr32(at, x);
+    g->wr32(at + 4, y);
+}
 
-void RFlattenFeedA(const RGuest70 *g, uint32_t self, uint32_t ax, uint32_t ay, uint32_t bx, uint32_t by, uint32_t out, uint32_t scratchA, uint32_t scratchB, RCall8 push, float (*lineY)(uint32_t self), float (*edgeLen)(uint32_t self, float x1, float y1, float x2, float y2))
+void RFlattenFeedA(const RGuest70 *g, uint32_t self, uint32_t ax, uint32_t ay, uint32_t bx, uint32_t by, uint32_t out,
+                   uint32_t scratchA, uint32_t scratchB, RCall8 push, float (*lineY)(uint32_t self),
+                   float (*edgeLen)(uint32_t self, float x1, float y1, float x2, float y2))
 {
     put(g, scratchA, ax, ay);
     put(g, scratchB, bx, by);
@@ -48,7 +62,9 @@ void RFlattenFeedA(const RGuest70 *g, uint32_t self, uint32_t ax, uint32_t ay, u
     g->wr32(self + 0xc, g->rd32(self + 8));
 }
 
-void RFlattenFeedB(const RGuest70 *g, uint32_t self, uint32_t ax, uint32_t ay, uint32_t bx, uint32_t by, uint32_t out, uint32_t scratchA, uint32_t scratchB, RCall8 push, float (*lineY)(uint32_t self), float (*dist)(uint32_t self, float x0, float y0, float ax, float ay, float x1, float y1))
+void RFlattenFeedB(const RGuest70 *g, uint32_t self, uint32_t ax, uint32_t ay, uint32_t bx, uint32_t by, uint32_t out,
+                   uint32_t scratchA, uint32_t scratchB, RCall8 push, float (*lineY)(uint32_t self),
+                   float (*dist)(uint32_t self, float x0, float y0, float ax, float ay, float x1, float y1))
 {
     put(g, scratchA, ax, ay);
     put(g, scratchB, bx, by);
@@ -65,7 +81,8 @@ void RFlattenFeedB(const RGuest70 *g, uint32_t self, uint32_t ax, uint32_t ay, u
             push(work, scratchA, 0, 0, 0, 0, 0, 0);
             return;
         }
-        float l = dist(self, F(g->rd32(base)), F(g->rd32(base + 4)), F(ax), F(ay), F(g->rd32(base + k * 8)), F(g->rd32(base + k * 8 + 4)));
+        float l = dist(self, F(g->rd32(base)), F(g->rd32(base + 4)), F(ax), F(ay), F(g->rd32(base + k * 8)),
+                       F(g->rd32(base + k * 8 + 4)));
         if (fabsf(F(ay) - lineY(self)) < 2.0f) {
             push(out, g->rd32(self + 8) + cnt(g, work) * 8 - 8, 0, 0, 0, 0, 0, 0);
             push(out, scratchA, 0, 0, 0, 0, 0, 0);

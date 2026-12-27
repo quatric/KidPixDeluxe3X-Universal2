@@ -6,11 +6,11 @@
 /* Data fields of the page-object family (RSoundPageObject 0x34b928, and the sibling
    RTextPageObject/RBitMapPageObject/RMoviePageObject which share the same ten slots). */
 typedef struct RPageObject {
-    uint32_t extent[2];    /* +0x20, +0x24 */
-    void *data;            /* +0x28 owned copy of the payload */
-    size_t dataSize;       /* +0x2c */
-    void *owner;           /* +0x30 */
-    uint32_t userValue;    /* +0x40 */
+    uint32_t extent[2]; /* +0x20, +0x24 */
+    void *data;         /* +0x28 owned copy of the payload */
+    size_t dataSize;    /* +0x2c */
+    void *owner;        /* +0x30 */
+    uint32_t userValue; /* +0x40 */
 } RPageObject;
 
 /* FUN_000c1a6e: copies the payload; the size is kept only when the allocation worked. */

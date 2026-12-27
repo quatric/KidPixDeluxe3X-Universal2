@@ -5,13 +5,17 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef struct { int16_t v, h; } QDPoint;
-typedef struct { int16_t top, left, bottom, right; } QDRect;
+typedef struct {
+    int16_t v, h;
+} QDPoint;
+typedef struct {
+    int16_t top, left, bottom, right;
+} QDRect;
 
 void QDSetRect(QDRect *r, int16_t left, int16_t top, int16_t right, int16_t bottom);
 void QDOffsetRect(QDRect *r, int16_t dh, int16_t dv);
 void QDInsetRect(QDRect *r, int16_t dh, int16_t dv);
-bool QDSectRect(const QDRect *a, const QDRect *b, QDRect *out);   // false (and out = 0) when they do not overlap
+bool QDSectRect(const QDRect *a, const QDRect *b, QDRect *out); // false (and out = 0) when they do not overlap
 void QDUnionRect(const QDRect *a, const QDRect *b, QDRect *out);
 bool QDEmptyRect(const QDRect *r);
 bool QDEqualRect(const QDRect *a, const QDRect *b);

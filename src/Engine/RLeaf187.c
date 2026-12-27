@@ -24,8 +24,10 @@ void RFlipWindowRecord(const RGuest70 *g, uint32_t p, uint32_t scratch, RVcall75
         }
     }
     uint32_t v = g->rd32(p + 0x10);
-    if (v == 3) g->wr32(p + 0x10, 2);
-    else if (v == 2) g->wr32(p + 0x10, 3);
+    if (v == 3)
+        g->wr32(p + 0x10, 2);
+    else if (v == 2)
+        g->wr32(p + 0x10, 3);
     vcall(w, 0x2c, (uint32_t)(int32_t)(int16_t)g->rd16(p + 0x14), 0, 0, 0, 0);
     g->wr16(p + 0x14, (int16_t)s);
     g->wr16(w + 0x3a, 0);

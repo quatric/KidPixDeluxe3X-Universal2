@@ -1,7 +1,12 @@
 #include "RLeaf44.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
 
 void RVecFill12(RVec44 *v, size_t n, const uint32_t *src, void (*init)(RVec44 *v, size_t n))
 {
@@ -13,7 +18,8 @@ void RVecFill12(RVec44 *v, size_t n, const uint32_t *src, void (*init)(RVec44 *v
     v->end = v->begin + n * 12;
 }
 
-int RFindEntryByIdSub(const uint8_t *const *b, const uint8_t *const *e, int32_t sub, uint32_t id, uint32_t *out2, uint32_t *out3)
+int RFindEntryByIdSub(const uint8_t *const *b, const uint8_t *const *e, int32_t sub, uint32_t id, uint32_t *out2,
+                      uint32_t *out3)
 {
     for (; b != e; b++) {
         const uint8_t *p = *b;
@@ -42,8 +48,7 @@ int RRemoveMatching12(RVec44 *v, uint32_t a, uint32_t b, void (*erase)(RVec44 *v
     long n = (long)((v->end - v->begin) / 12);
     for (long i = n - 1; i >= 0; i--) {
         uint8_t *it = v->begin + i * 12;
-        if (rd32(it, 0) == a && rd32(it, 4) == b)
-            erase(v, it);
+        if (rd32(it, 0) == a && rd32(it, 4) == b) erase(v, it);
     }
     return 0;
 }
@@ -73,7 +78,8 @@ int RShortResultVirt(int16_t (*fn)(int a, int b, int c, int d), int a, int b, in
     return (int)fn(a, b, c, d);
 }
 
-void RCopyQuadsApply(const uint8_t *obj, void (*apply)(const uint8_t *obj, uint32_t *q8, uint32_t *q18), void (*finish)(const uint8_t *obj))
+void RCopyQuadsApply(const uint8_t *obj, void (*apply)(const uint8_t *obj, uint32_t *q8, uint32_t *q18),
+                     void (*finish)(const uint8_t *obj))
 {
     uint32_t q18[4], q8[4];
     memcpy(q18, obj + 0x18, 16);

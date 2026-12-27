@@ -1,15 +1,22 @@
 #include "RLeaf119.h"
 #include <math.h>
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-void REqualRangeCmp(const RGuest70 *g, uint32_t first, uint32_t last, uint32_t keyp, RCall8 cmp, RCall8 lo, RCall8 hi, uint32_t out[2])
+void REqualRangeCmp(const RGuest70 *g, uint32_t first, uint32_t last, uint32_t keyp, RCall8 cmp, RCall8 lo, RCall8 hi,
+                    uint32_t out[2])
 {
     uint32_t local = first;
     int32_t len = (int32_t)(last - first) >> 2;
     for (;;) {
         int32_t len5 = len;
-        if (len5 < 1) { out[0] = out[1] = local; return; }
+        if (len5 < 1) {
+            out[0] = out[1] = local;
+            return;
+        }
         int32_t half = len5 >> 1;
         uint32_t mid = local + (uint32_t)half * 4;
         if ((cmp(g->rd32(mid), g->rd32(keyp), 0, 0, 0, 0, 0, 0) & 0xff) != 0) {
@@ -17,7 +24,10 @@ void REqualRangeCmp(const RGuest70 *g, uint32_t first, uint32_t last, uint32_t k
             len = len5 - half - 1;
             continue;
         }
-        if ((cmp(g->rd32(keyp), g->rd32(mid), 0, 0, 0, 0, 0, 0) & 0xff) != 0) { len = half; continue; }
+        if ((cmp(g->rd32(keyp), g->rd32(mid), 0, 0, 0, 0, 0, 0) & 0xff) != 0) {
+            len = half;
+            continue;
+        }
         out[0] = lo(local, mid, keyp, 0, 0, 0, 0, 0);
         out[1] = hi(mid + 4, local + (uint32_t)len5 * 4, keyp, 0, 0, 0, 0, 0);
         return;
@@ -42,7 +52,8 @@ void RRadialPaletteFill(const RGuest70 *g, uint32_t out, uint32_t a, uint32_t b,
     }
 }
 
-uint32_t RFindOrAddNode(const RGuest70 *g, uint32_t p, uint32_t key, uint32_t val, uint32_t scratch, RCall8 find, RCall8 alloc, RCall8 insert)
+uint32_t RFindOrAddNode(const RGuest70 *g, uint32_t p, uint32_t key, uint32_t val, uint32_t scratch, RCall8 find,
+                        RCall8 alloc, RCall8 insert)
 {
     g->wr32(scratch, key);
     uint32_t hit = find(g->rd32(p + 0x14), g->rd32(p + 0x18), scratch, 0, 0, 0, 0, 0);
@@ -81,7 +92,8 @@ void RFanOutQuadword(const RGuest70 *g, uint32_t p, uint32_t scratch, RVcall64_1
     }
 }
 
-uint32_t RRemoveEntry(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, RCall8 find, RCall8 find2, RCall8 fin, RCall8 del, RCall8 erase, RCall8 erase2)
+uint32_t RRemoveEntry(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, RCall8 find, RCall8 find2, RCall8 fin,
+                      RCall8 del, RCall8 erase, RCall8 erase2)
 {
     uint32_t e = find(g->rd32(p + 4), g->rd32(p + 8), a & 0xffff, b, 0, 0, 0, 0);
     if (g->rd32(p + 8) == e) return 1;

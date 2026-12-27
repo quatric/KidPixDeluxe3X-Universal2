@@ -8,7 +8,8 @@ static uint32_t toUint(float f)
     return (uint32_t)(int32_t)f;
 }
 
-uint32_t RSetRoundedFloat(const RGuest70 *g, uint32_t p1, uint32_t kind, uint32_t p3, uint32_t p4, float f, uint32_t p6, RGetIdx155 get, RFloatApply155 apply, RSetIdxFloat155 set)
+uint32_t RSetRoundedFloat(const RGuest70 *g, uint32_t p1, uint32_t kind, uint32_t p3, uint32_t p4, float f, uint32_t p6,
+                          RGetIdx155 get, RFloatApply155 apply, RSetIdxFloat155 set)
 {
     if (kind < 6) {
         uint32_t bit = 1u << (kind & 0x1f);
@@ -38,7 +39,9 @@ uint32_t RSetRoundedFloat(const RGuest70 *g, uint32_t p1, uint32_t kind, uint32_
     return r;
 }
 
-void RDefaultFontList(const RGuest70 *g, uint32_t p1, uint32_t out, uint32_t defTok, uint32_t nameB, uint32_t nameC, uint32_t cmpTok, uint32_t cbs, uint32_t scratch, RCall8 prep, RCall8 getDefault, RCallPair151 find, RCall8 build, RCall8 release, RCall8 array)
+void RDefaultFontList(const RGuest70 *g, uint32_t p1, uint32_t out, uint32_t defTok, uint32_t nameB, uint32_t nameC,
+                      uint32_t cmpTok, uint32_t cbs, uint32_t scratch, RCall8 prep, RCall8 getDefault,
+                      RCallPair151 find, RCall8 build, RCall8 release, RCall8 array)
 {
     if (out == 0) return;
     prep(p1, 0, 0, 0, 0, 0, 0, 0);
@@ -52,7 +55,8 @@ void RDefaultFontList(const RGuest70 *g, uint32_t p1, uint32_t out, uint32_t def
             uint64_t r = find(g->rd32(p1 + 0x48), g->rd32(p1 + 0x4c), scratch + 4 * i, cmpTok);
             uint32_t lo = (uint32_t)r, hi = (uint32_t)(r >> 32);
             if (lo != hi) {
-                g->wr32(scratch + 12, build(p1, (uint32_t)(((int32_t)(lo - g->rd32(p1 + 0x48)) >> 3) * 0xaaaaaaabu), 0, 0, 0, 0, 0, 0));
+                g->wr32(scratch + 12, build(p1, (uint32_t)(((int32_t)(lo - g->rd32(p1 + 0x48)) >> 3) * 0xaaaaaaabu), 0,
+                                            0, 0, 0, 0, 0));
                 break;
             }
         }

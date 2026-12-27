@@ -5,10 +5,12 @@
 
 /* Ninth batch: small stores, copies and predicates. Identical copies are cited next to the canonical one. */
 
-/* FUN_000200d4: stores a nonzero short at +0x60. FUN_000b1006 / FUN_000b101a store a short at +100 / +0x66 of a non-null second object. */
+/* FUN_000200d4: stores a nonzero short at +0x60. FUN_000b1006 / FUN_000b101a store a short at +100 / +0x66 of a
+ * non-null second object. */
 void RSetShortIfNonZero(uint8_t *obj, int16_t v);
 void RSetShortAtIfObj(uint8_t *obj, int off, int16_t v);
-/* FUN_0011b20c and FUN_0012db9e (2, 10, 20), FUN_00137ec8 (0, 1, 2), FUN_00137ee2 (0x20, 0x40, 0x80), FUN_00139bf8 (1, 2, 3): three shorts at +0x3c. */
+/* FUN_0011b20c and FUN_0012db9e (2, 10, 20), FUN_00137ec8 (0, 1, 2), FUN_00137ee2 (0x20, 0x40, 0x80), FUN_00139bf8 (1,
+ * 2, 3): three shorts at +0x3c. */
 void RSetThreeShorts(uint8_t *obj, int16_t a, int16_t b, int16_t c);
 /* FUN_0012d0c6: three bytes read from +0x5b6. */
 void RGetThreeBytes(const uint8_t *obj, uint8_t *a, uint8_t *b, uint8_t *c);
@@ -23,13 +25,16 @@ void RRetainCount(uint8_t *obj);
 void RInitFlagsWord(uint32_t *obj, int16_t v);
 /* FUN_001ef5fe: {0, -1.0 as a double high word, -1}; returns 0. */
 int RInitMarker(uint8_t *obj);
-/* FUN_001f68e4, FUN_001ab8e8, FUN_00182a70, FUN_00107952: copy three words (from p[0..2]) or two words (p[0..1]) into an object at fixed offsets. */
+/* FUN_001f68e4, FUN_001ab8e8, FUN_00182a70, FUN_00107952: copy three words (from p[0..2]) or two words (p[0..1]) into
+ * an object at fixed offsets. */
 void RCopy3To4(uint8_t *obj, const uint32_t *p);
-/* FUN_00205220, FUN_00206a88, FUN_0020a3ec, FUN_0020b236, FUN_0020cc16, FUN_0020cec6, FUN_0020ea24, FUN_0021260e, FUN_00213ec8: stores *src into *dst when dst is non-null (template instances). */
+/* FUN_00205220, FUN_00206a88, FUN_0020a3ec, FUN_0020b236, FUN_0020cc16, FUN_0020cec6, FUN_0020ea24, FUN_0021260e,
+ * FUN_00213ec8: stores *src into *dst when dst is non-null (template instances). */
 void RCopyWordIfDst(uint32_t *dst, const uint32_t *src);
 /* FUN_0020e8ca and FUN_0020ea38: the same for a short plus a byte. */
 void RCopyShortByteIfDst(uint8_t *dst, const uint8_t *src);
-/* FUN_001b9f6a, FUN_00209930 (3 words) and FUN_001aee0c (four words at 0, 4, 8 and 0x10), FUN_00237922, FUN_002589de (4 words). */
+/* FUN_001b9f6a, FUN_00209930 (3 words) and FUN_001aee0c (four words at 0, 4, 8 and 0x10), FUN_00237922, FUN_002589de (4
+ * words). */
 void RZero3(uint32_t *p);
 void RZero4Words(uint32_t *p);
 /* FUN_002116a2: stores three words. */

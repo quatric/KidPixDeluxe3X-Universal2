@@ -1,8 +1,12 @@
 #include "RLeaf121.h"
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-uint32_t RWheelStep(const RGuest70 *g, uint32_t p, int16_t wheel, int16_t delta, uint32_t pt, uint32_t dat, uint32_t gAddr, RCall8 get, RVcall75 vcall, RCall8 busy)
+uint32_t RWheelStep(const RGuest70 *g, uint32_t p, int16_t wheel, int16_t delta, uint32_t pt, uint32_t dat,
+                    uint32_t gAddr, RCall8 get, RVcall75 vcall, RCall8 busy)
 {
     if (get(dat, 0, 0, 0, 0, 0, 0, 0) == 0) return 0;
     uint32_t owner = get(dat, 0, 0, 0, 0, 0, 0, 0);
@@ -21,7 +25,8 @@ uint32_t RWheelStep(const RGuest70 *g, uint32_t p, int16_t wheel, int16_t delta,
     return 1;
 }
 
-void RListenerAdd(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t scratch, RCall8 thrower, RCall8 append, RVcall75 vcall)
+void RListenerAdd(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t scratch, RCall8 thrower,
+                  RCall8 append, RVcall75 vcall)
 {
     if (a == 0) {
         thrower(0xffffffce, 0, 0, 0, 0, 0, 0, 0);
@@ -59,7 +64,9 @@ void RListenerRemove(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, RCal
     }
 }
 
-void RRestartTimer121(const RGuest70 *g, uint32_t p, uint32_t alloc, uint32_t mode, uint32_t scratch, RCall8 reset, RCall8 invalidate, RCall8 release, double (*now)(void), RTimerCreate118 create, uint32_t (*current)(void), RCall8 add)
+void RRestartTimer121(const RGuest70 *g, uint32_t p, uint32_t alloc, uint32_t mode, uint32_t scratch, RCall8 reset,
+                      RCall8 invalidate, RCall8 release, double (*now)(void), RTimerCreate118 create,
+                      uint32_t (*current)(void), RCall8 add)
 {
     reset(p, 0, 0, 0, 0, 0, 0, 0);
     if (g->rd32(p + 0x238) != 0) {

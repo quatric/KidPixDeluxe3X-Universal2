@@ -2,7 +2,8 @@
 #include <math.h>
 #include <string.h>
 
-void RPrintColorBox(uint32_t p1, uint32_t out, const char *text, uint32_t width, RPuts178 puts, RPutNum178 putNum, RCall8 color, RCall8 endl)
+void RPrintColorBox(uint32_t p1, uint32_t out, const char *text, uint32_t width, RPuts178 puts, RPutNum178 putNum,
+                    RCall8 color, RCall8 endl)
 {
     if (text != 0) puts(out, text);
     puts(out, "{width = ");
@@ -13,7 +14,8 @@ void RPrintColorBox(uint32_t p1, uint32_t out, const char *text, uint32_t width,
     if (text != 0) endl(out, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void RPrintRemoveAction(uint32_t p1, uint32_t out, const char *text, int hasId, uint32_t identifier, uint32_t depth, RPuts178 puts, RPutNum178 putNum, RCall8 dump, RCall8 endl)
+void RPrintRemoveAction(uint32_t p1, uint32_t out, const char *text, int hasId, uint32_t identifier, uint32_t depth,
+                        RPuts178 puts, RPutNum178 putNum, RCall8 dump, RCall8 endl)
 {
     if (text != 0) puts(out, text);
     puts(out, "Remove Object Action: ");
@@ -27,7 +29,8 @@ void RPrintRemoveAction(uint32_t p1, uint32_t out, const char *text, int hasId, 
     if (text != 0) endl(out, 0, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RReadFloatProperty(const RGuest70 *g, uint32_t self, uint32_t p2, int32_t mode, uint32_t p4, uint32_t out, RVcall75 vcall, RCall8 conv, RDouble2_118 lookup)
+uint32_t RReadFloatProperty(const RGuest70 *g, uint32_t self, uint32_t p2, int32_t mode, uint32_t p4, uint32_t out,
+                            RVcall75 vcall, RCall8 conv, RDouble2_118 lookup)
 {
     if (mode == 3) return vcall(self, 0x4c, p2, 3, p4, out, 0);
     uint32_t t = conv(self, (uint32_t)mode, p4, 0, 0, 0, 0, 0);

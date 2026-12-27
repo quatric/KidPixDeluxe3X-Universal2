@@ -5,17 +5,20 @@
 #include "RLeaf75.h"
 #include "RLeaf78.h"
 
-/* Eighty-third batch: teardown and forwarding helpers of the 0xc0000-0x102000 window classes. Callees are RCall8; virtual calls use RVcall75; globals are guest addresses. */
+/* Eighty-third batch: teardown and forwarding helpers of the 0xc0000-0x102000 window classes. Callees are RCall8;
+ * virtual calls use RVcall75; globals are guest addresses. */
 
 /* FUN_000c2d78: when word +0x48 is set: a(); free the word, clear it and the short +0x4c. */
 void RFreeBlock48(const RGuest70 *g, uint32_t obj, RCall8 a, RCall8 free_);
 /* FUN_000c6358: word +0x24c = -1; array-delete word +0x208 when set and clear it. */
 void RResetArray208(const RGuest70 *g, uint32_t obj, RCall8 arrdel);
 /* FUN_000cda04: call(a, b, c, word(s != 0 ? pb : pa)). */
-void RCallWithGlobalPick(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, int16_t s, uint32_t pa, uint32_t pb, RCall8 call);
+void RCallWithGlobalPick(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, int16_t s, uint32_t pa, uint32_t pb,
+                         RCall8 call);
 /* FUN_000c61e6 (vptr 0x34bc80): store vptr; array-delete word 7 and clear it when set; sub(obj + 0xc); base(). */
 void RDtorSubArray(const RGuest70 *g, uint32_t obj, RCall8 arrdel, RCall8 sub, RCall8 base);
-/* FUN_000c30e0 / FUN_000c3134 (vptr 0x34baa8): store vptr; a(obj) when short +0x64 is set; clear word +0x60; b(obj); c() when non-NULL (FUN_000c30e0 only). */
+/* FUN_000c30e0 / FUN_000c3134 (vptr 0x34baa8): store vptr; a(obj) when short +0x64 is set; clear word +0x60; b(obj);
+ * c() when non-NULL (FUN_000c30e0 only). */
 void RDtorGated(const RGuest70 *g, uint32_t obj, RCall8 a, RCall8 b, RCall8 c);
 /* FUN_000d1220: a(word +200, (short +0x62 + short +0x66) << 16 | (short +0x60 + short +100) & 0xffff); b(). */
 void RForwardSummedPoint(const RGuest70 *g, uint32_t obj, RCall8 a, RCall8 b);

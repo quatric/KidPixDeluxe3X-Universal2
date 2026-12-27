@@ -2,9 +2,15 @@
 #include <string.h>
 #include "RLibraryList.h"
 
-void RLibraryListInit(RLibraryList *list) { memset(list, 0, sizeof *list); }
+void RLibraryListInit(RLibraryList *list)
+{
+    memset(list, 0, sizeof *list);
+}
 
-void RLibraryListAdd(RLibraryList *list, const char *fileName, int regular) { RLibraryListAddCategory(list, fileName, regular ? 1 : 0); }
+void RLibraryListAdd(RLibraryList *list, const char *fileName, int regular)
+{
+    RLibraryListAddCategory(list, fileName, regular ? 1 : 0);
+}
 
 void RLibraryListAddCategory(RLibraryList *list, const char *fileName, int category)
 {
@@ -20,7 +26,7 @@ void RLibraryListAddCategory(RLibraryList *list, const char *fileName, int categ
 static int compare(const void *a, const void *b)
 {
     const RLibraryItem *x = a, *y = b;
-    if (x->category != y->category) return y->category - x->category;   // regular (1) first
+    if (x->category != y->category) return y->category - x->category; // regular (1) first
     return strcmp(x->name, y->name);
 }
 
@@ -28,7 +34,8 @@ void RLibraryListSort(RLibraryList *list)
 {
     qsort(list->items, (size_t)list->count, sizeof(RLibraryItem), compare);
     int counters[RLIB_MAX_TABS] = {0};
-    for (int i = 0; i < list->count; i++) list->items[i].number = counters[list->items[i].category]++;
+    for (int i = 0; i < list->count; i++)
+        list->items[i].number = counters[list->items[i].category]++;
 }
 
 int RLibraryListFirstOfSecondCategory(const RLibraryList *list)
@@ -59,7 +66,7 @@ int RLibraryListStep(RLibraryList *list, int direction)
         int target = strcmp(list->items[current - 1].name, "-") == 0 ? current - 2 : current - 1;
         return RLibraryListSelect(list, target) < 0 ? current : target;
     }
-    if (current + 1 >= list->count) return current;   // the original: (count - 1) <= index leaves it
+    if (current + 1 >= list->count) return current; // the original: (count - 1) <= index leaves it
     int target = strcmp(list->items[current + 1].name, "-") == 0 ? current + 2 : current + 1;
     return RLibraryListSelect(list, target) < 0 ? current : target;
 }

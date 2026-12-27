@@ -1,10 +1,21 @@
 #include "RLeaf174.h"
 #include <string.h>
 
-static float bitsf(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-static uint32_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static float bitsf(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+static uint32_t fbits(float f)
+{
+    uint32_t u;
+    memcpy(&u, &f, 4);
+    return u;
+}
 
-void RSlideShowWindowDidLoad(const RGuest70 *g, uint32_t self, uint32_t scratch, RMsg113 msg, RCall8 levelFor, RCall8 frame, RCall8 setOrigin)
+void RSlideShowWindowDidLoad(const RGuest70 *g, uint32_t self, uint32_t scratch, RMsg113 msg, RCall8 levelFor,
+                             RCall8 frame, RCall8 setOrigin)
 {
     msg(self, "super windowDidLoad", 0, 0);
     uint32_t win = msg(self, "window", 0, 0);
@@ -38,7 +49,9 @@ void RSlideShowWindowDidLoad(const RGuest70 *g, uint32_t self, uint32_t scratch,
     }
 }
 
-void RSetFileCatalogWords(const RGuest70 *g, uint32_t self, uint32_t p2, uint32_t p3, uint32_t scratch, uint32_t statBuf, RCall8 statF, RCall8 errnoF, RCall8 setErrno, RCall8 lastError, RCall8 mode, RCall8 refOf, RCall8 resolve, RCall8 get, RCall8 set, RCall8 report)
+void RSetFileCatalogWords(const RGuest70 *g, uint32_t self, uint32_t p2, uint32_t p3, uint32_t scratch,
+                          uint32_t statBuf, RCall8 statF, RCall8 errnoF, RCall8 setErrno, RCall8 lastError, RCall8 mode,
+                          RCall8 refOf, RCall8 resolve, RCall8 get, RCall8 set, RCall8 report)
 {
     uint32_t code;
     uint32_t obj = g->rd32(self);
@@ -59,7 +72,8 @@ void RSetFileCatalogWords(const RGuest70 *g, uint32_t self, uint32_t p2, uint32_
         } else {
             uint32_t ref = refOf(statBuf, 0, 0, 0, 0, 0, 0, 0);
             if (resolve(self, ref, 0, 0, 0, 0, 0, 0) != 0) return;
-            for (uint32_t i = 0; i < 0x90; i += 4) g->wr32(scratch + i, 0);
+            for (uint32_t i = 0; i < 0x90; i += 4)
+                g->wr32(scratch + i, 0);
             code = 0x2846;
             if ((int16_t)get(ref, 0x800, scratch, 0, 0, 0, 0, 0) == 0) {
                 g->wr32(scratch + 0x48, p2);

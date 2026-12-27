@@ -1,9 +1,33 @@
 #include "RLeaf166.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static float bitsf(uint32_t u) { union { uint32_t u; float f; } c; c.u = u; return c.f; }
-static uint32_t fbits(float f) { union { uint32_t u; float f; } c; c.f = f; return c.u; }
-static float rf(const RGuest70 *g, uint32_t a) { return bitsf(g->rd32(a)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static float bitsf(uint32_t u)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.u = u;
+    return c.f;
+}
+static uint32_t fbits(float f)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.f = f;
+    return c.u;
+}
+static float rf(const RGuest70 *g, uint32_t a)
+{
+    return bitsf(g->rd32(a));
+}
 
 static void addPoint(const RGuest70 *g, uint32_t vec, float x, float y, uint32_t scratch, RCall8 push)
 {
@@ -26,13 +50,15 @@ static void addPoint(const RGuest70 *g, uint32_t vec, float x, float y, uint32_t
     push(vec, scratch, 0, 0, 0, 0, 0, 0);
 }
 
-void RAppendPolylinePoints(const RGuest70 *g, uint32_t vec, float x1, float y1, float x2, float y2, uint32_t scratch, RCall8 push)
+void RAppendPolylinePoints(const RGuest70 *g, uint32_t vec, float x1, float y1, float x2, float y2, uint32_t scratch,
+                           RCall8 push)
 {
     addPoint(g, vec, x1, y1, scratch, push);
     addPoint(g, vec, x2, y2, scratch, push);
 }
 
-uint64_t RStyleEntryLookup(const RGuest70 *g, uint32_t table, uint32_t count, int16_t idx, uint32_t obj, uint32_t out, uint32_t defaultEntry)
+uint64_t RStyleEntryLookup(const RGuest70 *g, uint32_t table, uint32_t count, int16_t idx, uint32_t obj, uint32_t out,
+                           uint32_t defaultEntry)
 {
     uint32_t ent;
     if ((rb(g, out + 4) & 2) == 0) {
@@ -64,7 +90,8 @@ uint64_t RStyleEntryLookup(const RGuest70 *g, uint32_t table, uint32_t count, in
     return (uint64_t)g->rd32(ent) | ((uint64_t)g->rd32(ent + 4) << 32);
 }
 
-void RRenderSampleSteps(const RGuest70 *g, uint32_t p, uint32_t limit, uint32_t scratch, RVcall75 vcall, RCall8 init, RCall8 pos, RCall8 busy, RCall8 render)
+void RRenderSampleSteps(const RGuest70 *g, uint32_t p, uint32_t limit, uint32_t scratch, RVcall75 vcall, RCall8 init,
+                        RCall8 pos, RCall8 busy, RCall8 render)
 {
     uint32_t rec = scratch, out = scratch + 0x40;
     init(rec, 0, 0, 0, 0, 0, 0, 0);

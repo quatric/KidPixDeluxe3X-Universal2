@@ -4,22 +4,30 @@
 #include <stddef.h>
 #include "RLeaf75.h"
 
-/* Seventy-seventh batch: hand-ported handle-guarded toolbox wrappers, lazy singletons and members, member teardown helpers and guarded slot calls over the RGuest70 accessor and the RVcall75 dispatch; callees are passed in. */
+/* Seventy-seventh batch: hand-ported handle-guarded toolbox wrappers, lazy singletons and members, member teardown
+ * helpers and guarded slot calls over the RGuest70 accessor and the RVcall75 dispatch; callees are passed in. */
 
-/* FUN_00245c66, FUN_00245d62, FUN_00245e18, FUN_00245f32 (handle at +4), FUN_0025fd72, FUN_0026050c, FUN_00260524, FUN_00260e10 (handle at +0x30): call(handle) when the word at off is non-zero. */
+/* FUN_00245c66, FUN_00245d62, FUN_00245e18, FUN_00245f32 (handle at +4), FUN_0025fd72, FUN_0026050c, FUN_00260524,
+ * FUN_00260e10 (handle at +0x30): call(handle) when the word at off is non-zero. */
 void RCallIfHandleAt(const RGuest70 *g, uint32_t obj, uint32_t off, void (*call)(uint32_t h));
 /* FUN_00245d92: call(handle at +4) or 0 when it is zero. FUN_00245c10: call(handle, *p, q) or 0. */
 uint32_t RCallIfHandleRet(const RGuest70 *g, uint32_t obj, uint32_t (*call)(uint32_t h));
-uint32_t RTrackIfHandle(const RGuest70 *g, uint32_t obj, const uint32_t *p, uint32_t q, uint32_t (*call)(uint32_t h, uint32_t p, uint32_t q));
-/* FUN_0016fb2b (size 0x48) and FUN_0016fc77 (size 0x10): *gl becomes alloc(size) initialised by init(p) when zero; returns *gl. */
+uint32_t RTrackIfHandle(const RGuest70 *g, uint32_t obj, const uint32_t *p, uint32_t q,
+                        uint32_t (*call)(uint32_t h, uint32_t p, uint32_t q));
+/* FUN_0016fb2b (size 0x48) and FUN_0016fc77 (size 0x10): *gl becomes alloc(size) initialised by init(p) when zero;
+ * returns *gl. */
 uint32_t RLazyObject(uint32_t *gl, uint32_t size, uint32_t (*alloc)(uint32_t size), void (*init)(uint32_t p));
-/* FUN_0024379d, FUN_0024777c (4 byte cell zeroed) and FUN_0023e205 (0x70 byte block zeroed): *gl becomes alloc(size) with zeroed memory when zero; returns *gl. */
+/* FUN_0024379d, FUN_0024777c (4 byte cell zeroed) and FUN_0023e205 (0x70 byte block zeroed): *gl becomes alloc(size)
+ * with zeroed memory when zero; returns *gl. */
 uint32_t RLazyZeroed77(const RGuest70 *g, uint32_t *gl, uint32_t size, uint32_t (*alloc)(uint32_t size));
-/* FUN_000340b4 (word +0x84, base obj + 8), FUN_0007750a (word +0x74, base obj): a zero member becomes alloc(0x58) initialised by init(p, base, word at (link) + 4); returns the member. */
-uint32_t RLazyMember(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t base, uint32_t link, uint32_t (*alloc)(uint32_t size), void (*init)(uint32_t p, uint32_t base, uint32_t w));
+/* FUN_000340b4 (word +0x84, base obj + 8), FUN_0007750a (word +0x74, base obj): a zero member becomes alloc(0x58)
+ * initialised by init(p, base, word at (link) + 4); returns the member. */
+uint32_t RLazyMember(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t base, uint32_t link,
+                     uint32_t (*alloc)(uint32_t size), void (*init)(uint32_t p, uint32_t base, uint32_t w));
 /* FUN_00076668: a non-zero word at +0x5c gets slot 4 and is cleared; returns whether it was set. */
 int RReleaseMember5c(const RGuest70 *g, uint32_t obj, RVcall75 vc);
-/* FUN_0014cf28: a non-zero word at +4 gets slot 0xc of obj and free1(word); the word is cleared. FUN_0014d056: slot 0xc of obj then free2(word) when non-zero; the word is cleared. */
+/* FUN_0014cf28: a non-zero word at +4 gets slot 0xc of obj and free1(word); the word is cleared. FUN_0014d056: slot 0xc
+ * of obj then free2(word) when non-zero; the word is cleared. */
 void RCloseThenFree(const RGuest70 *g, uint32_t obj, RVcall75 vc, void (*free1)(uint32_t w));
 void RSlotThenFreeWord(const RGuest70 *g, uint32_t obj, RVcall75 vc, void (*free2)(uint32_t w));
 /* FUN_00241ca4: slot 4 of *gl when non-zero and *gl is cleared. */
@@ -45,6 +53,8 @@ uint32_t RSlot44OrError(uint32_t obj, uint32_t a, uint32_t b, uint32_t c, uint32
 int RSlotShortNonZero(const RGuest70 *g, uint32_t obj, uint32_t a, RVcall75 vc);
 /* FUN_0024c910: with the short at +0x24 set show(word +0x2c, byte +0x1a) runs and the short is cleared. */
 void RShowHideAndClear(const RGuest70 *g, uint32_t obj, void (*show)(uint32_t w, uint32_t b));
-/* FUN_00138b10: the short at +0xec is saved, r = base(obj, a, b); when it was non-zero and is now zero slot 0x98 of obj with 0 runs; returns r. */
-uint32_t RBaseThenSlotOnChange(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, RVcall75 vc, uint32_t (*base)(uint32_t obj, uint32_t a, uint32_t b));
+/* FUN_00138b10: the short at +0xec is saved, r = base(obj, a, b); when it was non-zero and is now zero slot 0x98 of obj
+ * with 0 runs; returns r. */
+uint32_t RBaseThenSlotOnChange(const RGuest70 *g, uint32_t obj, uint32_t a, uint32_t b, RVcall75 vc,
+                               uint32_t (*base)(uint32_t obj, uint32_t a, uint32_t b));
 #endif

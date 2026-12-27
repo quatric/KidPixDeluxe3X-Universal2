@@ -1,17 +1,25 @@
 #include "RLeaf139.h"
 
-static uint16_t lu(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
+static uint16_t lu(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
 
-void RLookupDispatch(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 find, RCall8 none, RCall8 with, RCall8 release)
+void RLookupDispatch(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 find, RCall8 none,
+                     RCall8 with, RCall8 release)
 {
     find(scratch, p1, p2, 0, 0, 0, 0, 0);
     uint32_t buf = g->rd32(scratch + 8), len = g->rd32(scratch + 4);
-    if (buf == 0) none(p1, p2, p2 & 0xff, 0, 0, 0, 0, 0);
-    else with(p1, p2, buf, len, p2 & 0xff, 0, 0, 0);
+    if (buf == 0)
+        none(p1, p2, p2 & 0xff, 0, 0, 0, 0, 0);
+    else
+        with(p1, p2, buf, len, p2 & 0xff, 0, 0, 0);
     release(buf, 0, 0, 0, 0, 0, 0, 0);
 }
 
-int RSelectionInRange(const RGuest70 *g, uint32_t ctl, uint32_t cbTok, uint32_t tokA, uint32_t tokB, int32_t lo, int32_t hi, uint32_t scratch, RCall8 getData, RCall8 copy, RCall8 del, RCall8 getInt, RCall8 release)
+int RSelectionInRange(const RGuest70 *g, uint32_t ctl, uint32_t cbTok, uint32_t tokA, uint32_t tokB, int32_t lo,
+                      int32_t hi, uint32_t scratch, RCall8 getData, RCall8 copy, RCall8 del, RCall8 getInt,
+                      RCall8 release)
 {
     int ok = 1;
     g->wr32(scratch + 8, 0);
@@ -32,7 +40,9 @@ int RSelectionInRange(const RGuest70 *g, uint32_t ctl, uint32_t cbTok, uint32_t 
     return ok;
 }
 
-int32_t RCreateRegistered(const RGuest70 *g, uint32_t p1, uint16_t id, uint32_t p3, uint32_t out, uint32_t pairAddr, uint32_t vtbl, uint32_t scratch, RCall8 check, RCall8 alloc, RCall8 init, RCall8 reg, RVcall75 vcall)
+int32_t RCreateRegistered(const RGuest70 *g, uint32_t p1, uint16_t id, uint32_t p3, uint32_t out, uint32_t pairAddr,
+                          uint32_t vtbl, uint32_t scratch, RCall8 check, RCall8 alloc, RCall8 init, RCall8 reg,
+                          RVcall75 vcall)
 {
     uint32_t a = g->rd32(pairAddr), b = g->rd32(pairAddr + 4);
     g->wr32(out, a);
@@ -56,7 +66,8 @@ int32_t RCreateRegistered(const RGuest70 *g, uint32_t p1, uint16_t id, uint32_t 
     return st;
 }
 
-uint32_t RFindKeyedEntry(const RGuest70 *g, uint32_t p1, uint16_t id, uint32_t scratch, RCall8 get, RCall8 prep, RCall8 fix, RCall8 finish)
+uint32_t RFindKeyedEntry(const RGuest70 *g, uint32_t p1, uint16_t id, uint32_t scratch, RCall8 get, RCall8 prep,
+                         RCall8 fix, RCall8 finish)
 {
     uint32_t t = get(p1, 0, 0, 0, 0, 0, 0, 0);
     uint32_t r = 0x28a3;

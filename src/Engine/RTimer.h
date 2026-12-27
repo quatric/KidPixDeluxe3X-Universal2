@@ -6,14 +6,14 @@
 /* RTimer (vtable 0x355ce8) and RandomPeriodicTimer (0x355c48). Times are the engine's tick
    counter (FUN_0023e2ac, milliseconds since start). */
 typedef struct RTimer {
-    uint32_t flags;        /* +0x54: 1 one-shot, 2 repeat */
-    uint32_t deadline;     /* +0x58 */
-    uint32_t interval;     /* +0x5c */
-    uint32_t pausedAt;     /* +0x60 */
-    int16_t running;       /* +0x64 registered with the scheduler */
-    int16_t armed;         /* +0x66 */
-    uint32_t message, arg; /* +0x68, +0x6c */
-    int16_t argShort;      /* +0x70 */
+    uint32_t flags;           /* +0x54: 1 one-shot, 2 repeat */
+    uint32_t deadline;        /* +0x58 */
+    uint32_t interval;        /* +0x5c */
+    uint32_t pausedAt;        /* +0x60 */
+    int16_t running;          /* +0x64 registered with the scheduler */
+    int16_t armed;            /* +0x66 */
+    uint32_t message, arg;    /* +0x68, +0x6c */
+    int16_t argShort;         /* +0x70 */
     int32_t randMin, randMax; /* +0x74, +0x78 (units of 100 ticks) */
 } RTimer;
 

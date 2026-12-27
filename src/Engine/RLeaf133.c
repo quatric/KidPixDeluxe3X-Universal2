@@ -1,20 +1,39 @@
 #include "RLeaf133.h"
 #include <string.h>
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t ld(const RGuest70 *g, uint32_t a) { return (uint16_t)g->rd16(a); }
-static float rf(const RGuest70 *g, uint32_t a) { uint32_t w = g->rd32(a); float f; memcpy(&f, &w, 4); return f; }
-static void wf(const RGuest70 *g, uint32_t a, float f) { uint32_t w; memcpy(&w, &f, 4); g->wr32(a, w); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)g->rd16(a);
+}
+static float rf(const RGuest70 *g, uint32_t a)
+{
+    uint32_t w = g->rd32(a);
+    float f;
+    memcpy(&f, &w, 4);
+    return f;
+}
+static void wf(const RGuest70 *g, uint32_t a, float f)
+{
+    uint32_t w;
+    memcpy(&w, &f, 4);
+    g->wr32(a, w);
+}
 
 static uint8_t bitLength(const RGuest70 *g, uint32_t a)
 {
     if (a == 0 || ld(g, a) == 0) return 0;
     uint32_t bit = 0x80000000u, n = 0x20;
-    for (; (ld(g, a) & bit) == 0 && 1 < n; n--) bit >>= 1;
+    for (; (ld(g, a) & bit) == 0 && 1 < n; n--)
+        bit >>= 1;
     return (uint8_t)n;
 }
 
-uint32_t RPutPairedRecord(const RGuest70 *g, uint32_t p, uint32_t rec, uint32_t extra, uint32_t scratch, RCall8 put509, RCall8 put4ff, RCall8 put9b4, RCall8 putbb6)
+uint32_t RPutPairedRecord(const RGuest70 *g, uint32_t p, uint32_t rec, uint32_t extra, uint32_t scratch, RCall8 put509,
+                          RCall8 put4ff, RCall8 put9b4, RCall8 putbb6)
 {
     uint32_t a = ld(g, rec) != 0 ? ld(g, rec) + rec : 0;
     uint32_t b = ld(g, rec + 2) != 0 ? ld(g, rec + 2) + rec : 0;
@@ -30,7 +49,8 @@ uint32_t RPutPairedRecord(const RGuest70 *g, uint32_t p, uint32_t rec, uint32_t 
     return g->rd32(p + 4);
 }
 
-uint32_t RAccumulateEntries(const RGuest70 *g, uint32_t p, uint32_t count, int16_t fromEnd, uint32_t out, uint32_t flag, uint32_t k)
+uint32_t RAccumulateEntries(const RGuest70 *g, uint32_t p, uint32_t count, int16_t fromEnd, uint32_t out, uint32_t flag,
+                            uint32_t k)
 {
     uint32_t n = (uint32_t)((int32_t)(g->rd32(p + 8) - g->rd32(p + 4)) >> 2) * 0xaaaaaaabu;
     uint32_t limit = n * k;
@@ -65,7 +85,8 @@ uint32_t RAccumulateEntries(const RGuest70 *g, uint32_t p, uint32_t count, int16
     return 1;
 }
 
-uint32_t RPutPagedRecord(const RGuest70 *g, uint32_t p, uint32_t a2, uint32_t out, uint32_t a4, uint32_t scratch, RCall8 eff8, RCall8 ef40, RCall8 f076, RCall8 f2f5e, RCall8 f27fa, RCall8 f0726, RCall8 f31f6)
+uint32_t RPutPagedRecord(const RGuest70 *g, uint32_t p, uint32_t a2, uint32_t out, uint32_t a4, uint32_t scratch,
+                         RCall8 eff8, RCall8 ef40, RCall8 f076, RCall8 f2f5e, RCall8 f27fa, RCall8 f0726, RCall8 f31f6)
 {
     uint32_t l10 = scratch, zero6 = scratch + 0x10, l20 = scratch + 0x20, l24 = scratch + 0x24;
     uint32_t l14 = scratch + 0x30, l18 = scratch + 0x32, l1c = scratch + 0x34;
@@ -88,7 +109,8 @@ uint32_t RPutPagedRecord(const RGuest70 *g, uint32_t p, uint32_t a2, uint32_t ou
                     r = f0726(a2, 4, l24, 0, 0, 0, 0, 0);
                     g->wr32(p + 4, r);
                     if (r == 0 && f31f6(p, a2, l1c, rb(g, l20), rb(g, l24), a4, 0, 0) == 0) {
-                        g->wr16(g->rd32(p + 0x18) + 4 + g->rd32(l10), (int16_t)(g->rd16(l1c) - ((int16_t)g->rd32(p + 0x18) - (int16_t)g->rd32(l10))));
+                        g->wr16(g->rd32(p + 0x18) + 4 + g->rd32(l10),
+                                (int16_t)(g->rd16(l1c) - ((int16_t)g->rd32(p + 0x18) - (int16_t)g->rd32(l10))));
                         g->wr32(out, g->rd32(l10) + g->rd32(p + 0x18));
                         g->wr32(p + 4, 0);
                         return 0;

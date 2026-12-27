@@ -1,12 +1,15 @@
 #include "RLeaf89.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
-#define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
-#define C3(f, a, b, c) (f)((a), (b), (c), 0, 0, 0, 0, 0)
+#define C0(f)             (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)          (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C2(f, a, b)       (f)((a), (b), 0, 0, 0, 0, 0, 0)
+#define C3(f, a, b, c)    (f)((a), (b), (c), 0, 0, 0, 0, 0)
 #define C4(f, a, b, c, d) (f)((a), (b), (c), (d), 0, 0, 0, 0)
-#define V0(vc, s, sl) (vc)((s), (sl), 0, 0, 0, 0, 0)
-static uint32_t vbase(const RGuest70 *g, uint32_t obj) { return obj + g->rd32(g->rd32(obj) - 0xc); }
+#define V0(vc, s, sl)     (vc)((s), (sl), 0, 0, 0, 0, 0)
+static uint32_t vbase(const RGuest70 *g, uint32_t obj)
+{
+    return obj + g->rd32(g->rd32(obj) - 0xc);
+}
 
 void RRunSlot78Then(const RGuest70 *g, uint32_t p, RVcall75 vc, RCall8 f, RCall8 h, RCall8 k)
 {
@@ -31,7 +34,8 @@ void RCtorRegisterSelf(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h)
     g->wr32(p + 4, u);
     C2(h, u, p);
 }
-void RCtorWithGlobalWord(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t global, uint32_t vt1, uint32_t vt2, RCall8 a, RCall8 c)
+void RCtorWithGlobalWord(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t global, uint32_t vt1, uint32_t vt2,
+                         RCall8 a, RCall8 c)
 {
     g->wr32(p, vt1 + 8);
     g->wr32(p + 4, g->rd32(global));
@@ -93,7 +97,10 @@ void RDtorWithCallback(const RGuest70 *g, uint32_t p, RCall8 a, RCall8 b, RCall8
     g->wr32(p + 100, 0);
     if (g->rd32(p + 0x90) != 0) cb(p + 0x90, 0x3bf, g->rd32(p + 0x94), 0, 0, 0, 0, 0);
 }
-uint32_t RCallIfNonZero(uint32_t p, RCall8 f) { return p != 0 ? C0(f) : 0; }
+uint32_t RCallIfNonZero(uint32_t p, RCall8 f)
+{
+    return p != 0 ? C0(f) : 0;
+}
 uint32_t RDefaultTenThousand(const RGuest70 *g, RCall8 get)
 {
     uint32_t a = C0(get);
@@ -122,12 +129,14 @@ void RSelectEach(const RGuest70 *g, uint32_t p, int16_t n, uint32_t arr, RCall8 
 uint32_t RSignExtendField(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t q, RCall8 f)
 {
     int i = (int)C3(f, p, b, q);
-    if (i == 0 && (((int32_t)g->rd32(q) >> ((b - 1) & 0x1f)) & 1u) != 0) g->wr32(q, (0xffffffffu << (b & 0x1f)) | g->rd32(q));
+    if (i == 0 && (((int32_t)g->rd32(q) >> ((b - 1) & 0x1f)) & 1u) != 0)
+        g->wr32(q, (0xffffffffu << (b & 0x1f)) | g->rd32(q));
     return g->rd32(p + 4);
 }
 void RForEachNode89(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h)
 {
-    for (uint32_t n = g->rd32(p + 0x7c); n != 0; n = g->rd32(n + 8)) C1(f, n);
+    for (uint32_t n = g->rd32(p + 0x7c); n != 0; n = g->rd32(n + 8))
+        C1(f, n);
     C0(h);
 }
 int RInitLinkOwner(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, RCall8 f)
@@ -172,7 +181,8 @@ void RDtorWindowE(const RGuest70 *g, uint32_t p, uint32_t d, RCall8 a, RCall8 b)
     g->wr32(p + 0x108, 0x360b20);
     g->wr32(p + 0x120, 0x360b84);
 }
-void RDtorTripleVptr(const RGuest70 *g, uint32_t p, uint32_t vt, uint32_t k0, uint32_t k1, uint32_t k2, RCall8 a, RCall8 b)
+void RDtorTripleVptr(const RGuest70 *g, uint32_t p, uint32_t vt, uint32_t k0, uint32_t k1, uint32_t k2, RCall8 a,
+                     RCall8 b)
 {
     g->wr32(p, vt + 8);
     C1(a, p + 4);
@@ -237,7 +247,8 @@ void RForwardThenSlot20(const RGuest70 *g, uint32_t p, uint32_t b, RCall8 f, RVc
     uint32_t w = g->rd32(p + 0x98);
     if (w != 0) V0(vc, w + 0x100, 0x20);
 }
-void RSendThreeValues(const RGuest70 *g, uint32_t p, uint8_t b1, uint8_t b2, uint8_t b3, uint32_t app, RCall8 f, RVcall75 vc)
+void RSendThreeValues(const RGuest70 *g, uint32_t p, uint8_t b1, uint8_t b2, uint8_t b3, uint32_t app, RCall8 f,
+                      RVcall75 vc)
 {
     C1(f, app);
     uint32_t s = g->rd32(p + 0x230);
@@ -255,8 +266,10 @@ void RNotifyOnOne(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t scratch, R
 void RSlotOfInnerOrCall(const RGuest70 *g, uint32_t p, RVcall75 vc, RCall8 f)
 {
     uint32_t w = g->rd32(p + 0x88);
-    if (w != 0) V0(vc, w + 0x34, 0xc);
-    else C0(f);
+    if (w != 0)
+        V0(vc, w + 0x34, 0xc);
+    else
+        C0(f);
 }
 void RForwardIfApp(uint32_t b, int16_t s, uint32_t global, RCall8 get, RCall8 a, RCall8 c)
 {
@@ -266,7 +279,10 @@ void RForwardIfApp(uint32_t b, int16_t s, uint32_t global, RCall8 get, RCall8 a,
         C4(c, b, i, 1, (uint32_t)(uint16_t)s);
     }
 }
-void RReleaseThird(uint32_t p, RVcall75 vc) { if (p != 0) V0(vc, p, 8); }
+void RReleaseThird(uint32_t p, RVcall75 vc)
+{
+    if (p != 0) V0(vc, p, 8);
+}
 void RSetupPageA(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h)
 {
     f(0x467a, 0, 1, 0, 0, 0, 0, 0);
@@ -307,7 +323,8 @@ void RSelectIndexedItem(const RGuest70 *g, uint32_t p, int16_t s, RVcall75 vc)
     vc(w, 0x10, v, 0, 0, 0, 0);
     vc(w, 0x3c, v, 1, 0, 0, 0);
 }
-int16_t RMatchPairThenForward(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t c, uint32_t lowOff, uint32_t highOff, RVcall75 vc, RCall8 f)
+int16_t RMatchPairThenForward(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t c, uint32_t lowOff, uint32_t highOff,
+                              RVcall75 vc, RCall8 f)
 {
     if ((int16_t)a == g->rd16(p + lowOff) && g->rd16(p + highOff) == (int16_t)(a >> 16)) vc(p, 0x4c, 0, 0, c, 0, 0);
     return (int16_t)C3(f, p, a, c);
@@ -326,7 +343,8 @@ int RReallocBuffer(const RGuest70 *g, uint32_t p, uint32_t argaddr, RCall8 a, RC
     g->wr32(p + 4, i);
     return (i == 0 ? 2 : 0) + 0x378;
 }
-int16_t RSlotCcThenForward(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t c, RVcall75 vc, RCall8 f, RCall8 h, RCall8 k)
+int16_t RSlotCcThenForward(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t c, RVcall75 vc, RCall8 f, RCall8 h,
+                           RCall8 k)
 {
     V0(vc, p, 0xcc);
     uint32_t q = C1(f, p);
@@ -341,7 +359,8 @@ void RDtorFreeMemberThen(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 h)
     g->wr32(p, 0x355b68);
     C0(h);
 }
-uint32_t RGuardedForward(uint32_t a, uint32_t b, uint32_t scratch, uint32_t name, RCall8 f, RCall8 h, RCall8 k, RCall8 m)
+uint32_t RGuardedForward(uint32_t a, uint32_t b, uint32_t scratch, uint32_t name, RCall8 f, RCall8 h, RCall8 k,
+                         RCall8 m)
 {
     C1(f, scratch);
     C1(h, name);

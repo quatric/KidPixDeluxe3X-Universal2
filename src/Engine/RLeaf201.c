@@ -1,7 +1,8 @@
 #include "RLeaf201.h"
 #include <string.h>
 
-uint32_t RProgressIndicatorInit(const RGuest70 *g, uint32_t obj, uint32_t bundleCls, uint32_t imageCls, uint32_t resName, RMsg113 msg, void (*size)(uint32_t img, uint32_t *w, uint32_t *h))
+uint32_t RProgressIndicatorInit(const RGuest70 *g, uint32_t obj, uint32_t bundleCls, uint32_t imageCls,
+                                uint32_t resName, RMsg113 msg, void (*size)(uint32_t img, uint32_t *w, uint32_t *h))
 {
     if (obj == 0) return 0;
     uint32_t cls = msg(obj, "class", 0, 0);
@@ -29,10 +30,15 @@ uint32_t RProgressIndicatorInit(const RGuest70 *g, uint32_t obj, uint32_t bundle
     return obj;
 }
 
-void RInstallEditKeyFilter(const RGuest70 *g, uint32_t control, uint16_t flags, uint32_t filter, uint8_t b4, uint32_t p5, uint32_t userData, int32_t userCount, uint8_t b8, uint32_t p9, uint32_t p10, uint32_t rec, uint32_t handlerFn, uint32_t eventSpec, RCall8 setProp, RCall8 getTarget, RCall8 install, void (*fail)(uint32_t line, const char *expr))
+void RInstallEditKeyFilter(const RGuest70 *g, uint32_t control, uint16_t flags, uint32_t filter, uint8_t b4,
+                           uint32_t p5, uint32_t userData, int32_t userCount, uint8_t b8, uint32_t p9, uint32_t p10,
+                           uint32_t rec, uint32_t handlerFn, uint32_t eventSpec, RCall8 setProp, RCall8 getTarget,
+                           RCall8 install, void (*fail)(uint32_t line, const char *expr))
 {
-    if (control == 0) fail(0x1e7, "inControl != NULL");
-    else if (filter == 0) fail(0x1e8, "inKeyFilterProc != NULL");
+    if (control == 0)
+        fail(0x1e7, "inControl != NULL");
+    else if (filter == 0)
+        fail(0x1e8, "inKeyFilterProc != NULL");
     g->wr32(rec, control);
     g->wr32(rec + 4, flags);
     g->wr32(rec + 8, filter);
@@ -41,7 +47,8 @@ void RInstallEditKeyFilter(const RGuest70 *g, uint32_t control, uint16_t flags, 
     g->wr32(rec + 20, p9);
     g->wr32(rec + 24, p10);
     setProp(control, 0x454b4663, 0x454b4669, 0x1c, rec, 0, 0, 0);
-    if (userData != 0 && userCount > 0) setProp(control, 0x454b4663, 0x454b4664, (uint32_t)userCount, userData, 0, 0, 0);
+    if (userData != 0 && userCount > 0)
+        setProp(control, 0x454b4663, 0x454b4664, (uint32_t)userCount, userData, 0, 0, 0);
     uint32_t tgt = getTarget(control, 0, 0, 0, 0, 0, 0, 0);
     install(tgt, handlerFn, 6, eventSpec, control, 0, 0, 0);
 }

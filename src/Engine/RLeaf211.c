@@ -1,16 +1,21 @@
 #include "RLeaf211.h"
 #include <string.h>
 
-uint32_t RGetLayerProperty(const RGuest70 *g, uint32_t self, uint32_t id, uint32_t a, uint32_t b, uint32_t out, uint32_t buf, double (*getScale)(uint32_t at), void (*fillMatrix)(const RGuest70 *g, uint32_t buf, double d), void (*fillRect)(const RGuest70 *g, uint32_t buf, uint32_t at), RCall8 base)
+uint32_t RGetLayerProperty(const RGuest70 *g, uint32_t self, uint32_t id, uint32_t a, uint32_t b, uint32_t out,
+                           uint32_t buf, double (*getScale)(uint32_t at),
+                           void (*fillMatrix)(const RGuest70 *g, uint32_t buf, double d),
+                           void (*fillRect)(const RGuest70 *g, uint32_t buf, uint32_t at), RCall8 base)
 {
     if (id == 0xfa01) {
         fillMatrix(g, buf, getScale(self + 0xec));
-        for (uint32_t i = 0; i < 16; i++) g->wr32(out + i * 4, g->rd32(buf + i * 4));
+        for (uint32_t i = 0; i < 16; i++)
+            g->wr32(out + i * 4, g->rd32(buf + i * 4));
     } else if (id == 64000) {
         g->wr32(out, g->rd32(self + 0xf8));
     } else if (id == 0xfa02) {
         fillRect(g, buf, self + 0xec);
-        for (uint32_t i = 0; i < 4; i++) g->wr32(out + i * 4, g->rd32(buf + i * 4));
+        for (uint32_t i = 0; i < 4; i++)
+            g->wr32(out + i * 4, g->rd32(buf + i * 4));
     } else if (id == 0xfa03) {
         g->wr8(out, (uint8_t)g->rd32(self + 0x308));
     } else {
@@ -59,8 +64,10 @@ uint32_t RMotionPathStep(const RGuest70 *g, uint32_t out, uint32_t obj, uint32_t
         int atEndFlag = (s34 != 0 && idx == 0) ? 1 : (s34 == 0 && last);
         flag = (uint16_t)atEndFlag;
         if (s32 == 0 || s36 != 0 || !atEndFlag) {
-            if (s30 == 0 || s32 != 0 || !last) g->wr32(obj + 0x10, cur - 1 + (s34 == 0 ? 2u : 0u));
-            else g->wr32(obj + 0x10, 0);
+            if (s30 == 0 || s32 != 0 || !last)
+                g->wr32(obj + 0x10, cur - 1 + (s34 == 0 ? 2u : 0u));
+            else
+                g->wr32(obj + 0x10, 0);
         } else {
             g->wr16(obj + 0x34, (int16_t)(s34 == 0));
         }

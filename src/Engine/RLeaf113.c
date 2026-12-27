@@ -2,9 +2,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-uint32_t REnumerateChunks(const RGuest70 *g, uint32_t self, uint32_t enumerate, uint32_t cls, RCall8 fallback, RMsg113 msg)
+uint32_t REnumerateChunks(const RGuest70 *g, uint32_t self, uint32_t enumerate, uint32_t cls, RCall8 fallback,
+                          RMsg113 msg)
 {
     if (enumerate == 0) return fallback(0, 0, 0, 0, 0, 0, 0, 0);
     return msg(cls, "enumerateChunksAtURL:processor:", g->rd32(self + 4), enumerate);
@@ -30,7 +34,8 @@ void RUpdateDevicePopUp(const RGuest70 *g, uint32_t self, uint32_t popOff, uint3
     msg(pop, "setEnabled:", en, 0);
 }
 
-uint32_t RInitRegistryDelegate(const RGuest70 *g, uint32_t self, uint32_t resource, uint32_t builder, RCall8 superInit, RMsg113 msg)
+uint32_t RInitRegistryDelegate(const RGuest70 *g, uint32_t self, uint32_t resource, uint32_t builder, RCall8 superInit,
+                               RMsg113 msg)
 {
     uint32_t r = superInit(self, 0, 0, 0, 0, 0, 0, 0);
     if (r != 0) {
@@ -85,7 +90,8 @@ char *RPascalToCString(const uint8_t *s)
 
 void RControlBounds(const RGuest70 *g, uint32_t self, uint32_t buf, RCall8 getBounds)
 {
-    for (uint32_t k = 0; k < 8; k += 2) g->wr16(buf + k, 0);
+    for (uint32_t k = 0; k < 8; k += 2)
+        g->wr16(buf + k, 0);
     if (g->rd32(self + 4) != 0) getBounds(g->rd32(self + 4), buf, 0, 0, 0, 0, 0, 0);
 }
 

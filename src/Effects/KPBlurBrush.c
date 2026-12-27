@@ -2,8 +2,8 @@
 #include <string.h>
 #include "KPBlurBrush.h"
 
-void KPBlurBrushStamp(uint8_t *pixels, int width, int height, size_t rowBytes,
-                      const uint8_t *pad, int padWidth, int padHeight, int left, int top)
+void KPBlurBrushStamp(uint8_t *pixels, int width, int height, size_t rowBytes, const uint8_t *pad, int padWidth,
+                      int padHeight, int left, int top)
 {
     // the part of the pad inside the picture, less its outermost pixels
     int x0 = left < 1 ? 1 : left, y0 = top < 1 ? 1 : top;

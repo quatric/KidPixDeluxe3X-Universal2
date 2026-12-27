@@ -1,8 +1,12 @@
 #include "RLeaf175.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-uint32_t RWritePackedTable(const RGuest70 *g, uint32_t p, uint32_t tbl, int16_t wide, uint32_t scratch, RCall8 emit, RCall8 pack)
+uint32_t RWritePackedTable(const RGuest70 *g, uint32_t p, uint32_t tbl, int16_t wide, uint32_t scratch, RCall8 emit,
+                           RCall8 pack)
 {
     uint32_t start = g->rd32(p + 8);
     uint32_t step = wide == 0 ? 2 : 4;

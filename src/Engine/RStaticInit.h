@@ -6,8 +6,16 @@
 /* Initial values of the engine's global tables. Each of the original's static initialisers is
    `if (phase == 1 && flag == 0xffff) { stores of constants }`; the stores are listed here per
    function. Addresses are the original virtual addresses of the data (0x37xxxx range). */
-typedef struct { uint32_t address; uint8_t width; uint32_t value; } RStaticWrite;
-typedef struct { uint32_t function; int first; int count; } RStaticInit;
+typedef struct {
+    uint32_t address;
+    uint8_t width;
+    uint32_t value;
+} RStaticWrite;
+typedef struct {
+    uint32_t function;
+    int first;
+    int count;
+} RStaticInit;
 
 extern const RStaticWrite RStaticWrites[];
 extern const RStaticInit RStaticInits[];

@@ -1,17 +1,24 @@
 #include "RShapes.h"
 #include <string.h>
 
-#define RSHAPE(name) extern const RShapeMember kRShape_##name[]; extern const unsigned kRShapeCount_##name;
+#define RSHAPE(name)                                                                                                   \
+    extern const RShapeMember kRShape_##name[];                                                                        \
+    extern const unsigned kRShapeCount_##name;
 #include "RShapeNames.inc"
 #undef RSHAPE
 
 const RShapeMember *RShapeMembers(int family, unsigned *count)
 {
     switch (family) {
-#define RSHAPE(name) case RS_##name: *count = kRShapeCount_##name; return kRShape_##name;
+#define RSHAPE(name)                                                                                                   \
+    case RS_##name:                                                                                                    \
+        *count = kRShapeCount_##name;                                                                                  \
+        return kRShape_##name;
 #include "RShapeNames.inc"
 #undef RSHAPE
-    default: *count = 0; return 0;
+    default:
+        *count = 0;
+        return 0;
     }
 }
 
@@ -22,7 +29,10 @@ const RShapeMember *RShapeFind(int family, uint32_t addr)
     unsigned lo = 0, hi = n;
     while (lo < hi) {
         unsigned mid = (lo + hi) / 2;
-        if (m[mid].addr < addr) lo = mid + 1; else hi = mid;
+        if (m[mid].addr < addr)
+            lo = mid + 1;
+        else
+            hi = mid;
     }
     return lo < n && m[lo].addr == addr ? &m[lo] : 0;
 }
@@ -31,12 +41,20 @@ int RShapeFamilyOf(uint32_t addr, const RShapeMember **member)
 {
     for (int f = 0; f < RS_COUNT; f++) {
         const RShapeMember *m = RShapeFind(f, addr);
-        if (m) { if (member) *member = m; return f; }
+        if (m) {
+            if (member) *member = m;
+            return f;
+        }
     }
     return -1;
 }
 
-static int32_t ld32(const void *p) { int32_t v; memcpy(&v, p, 4); return v; }
+static int32_t ld32(const void *p)
+{
+    int32_t v;
+    memcpy(&v, p, 4);
+    return v;
+}
 
 intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const RShapeHooks *h)
 {
@@ -44,8 +62,11 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
     case RS_ALLOC_MUL:
     case RS_ALLOC_SHIFT: {
         uint32_t n = (uint32_t)p[1];
-        if ((uint32_t)m->k[0] < n) { if (h->fail) h->fail(h->ctx); }
-        size_t bytes = family == RS_ALLOC_MUL ? (size_t)(uint32_t)(n * (uint32_t)m->k[1]) : (size_t)(uint32_t)(n << m->k[1]);
+        if ((uint32_t)m->k[0] < n) {
+            if (h->fail) h->fail(h->ctx);
+        }
+        size_t bytes =
+            family == RS_ALLOC_MUL ? (size_t)(uint32_t)(n * (uint32_t)m->k[1]) : (size_t)(uint32_t)(n << m->k[1]);
         return (intptr_t)(h->alloc ? h->alloc(bytes, h->ctx) : NULL);
     }
     case RS_VCALL:
@@ -53,7 +74,8 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
     case RS_VCALL_GUARDED:
         return p[0] ? h->vcall((void *)p[0], m->k[1], h->ctx) : 0;
     case RS_VCALL2: {
-        void *inner; memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
+        void *inner;
+        memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
         return h->vcall(inner, m->k[1], h->ctx);
     }
     case RS_VCALL_SELF_RET:
@@ -71,7 +93,8 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return 0;
     }
     case RS_DELETE_THEN_CALL: {
-        void *q; memcpy(&q, (const void *)p[0], sizeof q);
+        void *q;
+        memcpy(&q, (const void *)p[0], sizeof q);
         if (q) h->release(q, h->ctx);
         h->call(m->callee[0], NULL, 0, h->ctx);
         return 0;
@@ -114,13 +137,16 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return 0;
     }
     case RS_FREE_IF_SET: {
-        void *q; memcpy(&q, (const void *)p[0], sizeof q);
+        void *q;
+        memcpy(&q, (const void *)p[0], sizeof q);
         if (q) h->release(q, h->ctx);
         return 0;
     }
     case RS_DEREF2_SHORT: {
-        const uint8_t *inner; memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
-        int16_t v; memcpy(&v, inner + m->k[1], 2);
+        const uint8_t *inner;
+        memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
+        int16_t v;
+        memcpy(&v, inner + m->k[1], 2);
         return (uint16_t)v;
     }
     case RS_CALL_FIELD: {
@@ -133,7 +159,8 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return (uint16_t)h->call(m->callee[0], a, 1, h->ctx);
     }
     case RS_DEREF_FIELD: {
-        const uint8_t *inner; memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
+        const uint8_t *inner;
+        memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
         return ld32(inner + m->k[1]);
     }
     case RS_COPY_THEN_CALL:
@@ -206,7 +233,8 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
     case RS_DEREF_OR_DEFAULT: {
         int32_t f = ld32((const uint8_t *)p[0] + m->k[1]);
         if (f == 0) return m->k[0];
-        const uint8_t *inner; memcpy(&inner, (const uint8_t *)p[0] + m->k[3], sizeof inner);
+        const uint8_t *inner;
+        memcpy(&inner, (const uint8_t *)p[0] + m->k[3], sizeof inner);
         return ld32(inner + m->k[4]);
     }
     case RS_P2_FIELD_EQ_CALL:
@@ -232,7 +260,8 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return h->vcall((void *)r, m->k[0], h->ctx);
     }
     case RS_VBASE_CALL: {
-        intptr_t vt; memcpy(&vt, (const void *)p[0], sizeof vt);
+        intptr_t vt;
+        memcpy(&vt, (const void *)p[0], sizeof vt);
         intptr_t a[2] = {p[0] + ld32((const uint8_t *)vt + m->k[0]), m->k[1]};
         h->call(m->callee[0], a, 2, h->ctx);
         return 0;
@@ -262,12 +291,15 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return ld32((const uint8_t *)p[0] + m->k[1]);
     }
     case RS_DEREF2_SHORT_B: {
-        const uint8_t *inner; memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
-        int16_t v; memcpy(&v, inner + m->k[1], 2);
+        const uint8_t *inner;
+        memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
+        int16_t v;
+        memcpy(&v, inner + m->k[1], 2);
         return (uint16_t)v;
     }
     case RS_FIELD_SHORT_EQ: {
-        int16_t v; memcpy(&v, (const uint8_t *)p[0] + m->k[0], 2);
+        int16_t v;
+        memcpy(&v, (const uint8_t *)p[0] + m->k[0], 2);
         return v == m->k[1];
     }
     case RS_CALL3_RET_CONST: {
@@ -301,7 +333,8 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return (uint16_t)h->call(m->callee[0], a, 5, h->ctx);
     }
     case RS_GUARDED_VCALL2: {
-        void *inner; memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
+        void *inner;
+        memcpy(&inner, (const uint8_t *)p[0] + m->k[0], sizeof inner);
         if (inner) h->vcall(inner, m->k[3], h->ctx);
         return 0;
     }
@@ -320,17 +353,22 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return 0;
     }
     case RS_STORE_TWO_SHORTS_DEEP: {
-        const uint8_t *a; memcpy(&a, (const uint8_t *)p[0] + m->k[0], sizeof a);
-        uint8_t *b; memcpy(&b, a + m->k[1], sizeof b);
+        const uint8_t *a;
+        memcpy(&a, (const uint8_t *)p[0] + m->k[0], sizeof a);
+        uint8_t *b;
+        memcpy(&b, a + m->k[1], sizeof b);
         int16_t v2 = (int16_t)p[1], v3 = (int16_t)p[2];
         memcpy(b + m->k[2], &v2, 2);
-        const uint8_t *a2; memcpy(&a2, (const uint8_t *)p[0] + m->k[3], sizeof a2);
-        uint8_t *b2; memcpy(&b2, a2 + m->k[4], sizeof b2);
+        const uint8_t *a2;
+        memcpy(&a2, (const uint8_t *)p[0] + m->k[3], sizeof a2);
+        uint8_t *b2;
+        memcpy(&b2, a2 + m->k[4], sizeof b2);
         memcpy(b2 + m->k[5], &v3, 2);
         return 0;
     }
     case RS_GUARD_VCALL_CLEAR_CALL: {
-        void *q; memcpy(&q, (const uint8_t *)p[0] + m->k[0], sizeof q);
+        void *q;
+        memcpy(&q, (const uint8_t *)p[0] + m->k[0], sizeof q);
         if (q) h->vcall(q, m->k[2], h->ctx);
         memset((uint8_t *)p[0] + m->k[3], 0, 4);
         h->call(m->callee[0], NULL, 0, h->ctx);
@@ -339,7 +377,10 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
     case RS_CALL_NULL_ELSE_VCALL: {
         intptr_t a[1] = {p[0]};
         intptr_t r = h->call(m->callee[0], a, 1, h->ctx);
-        if (r == 0) { h->call(m->callee[1], NULL, 0, h->ctx); return 0; }
+        if (r == 0) {
+            h->call(m->callee[1], NULL, 0, h->ctx);
+            return 0;
+        }
         return h->vcall((void *)r, m->k[1], h->ctx);
     }
     case RS_STORE_P2_CALL: {
@@ -355,11 +396,13 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
     case RS_FIELDS_DIFFER:
         return ld32((const uint8_t *)p[0] + m->k[0]) != ld32((const uint8_t *)p[0] + m->k[1]);
     case RS_DEREF_FIELD_PTR: {
-        const void *q; memcpy(&q, (const uint8_t *)p[0] + m->k[0], sizeof q);
+        const void *q;
+        memcpy(&q, (const uint8_t *)p[0] + m->k[0], sizeof q);
         return ld32(q);
     }
     case RS_VBASE_OFFSET_PLUS: {
-        intptr_t vt; memcpy(&vt, (const void *)p[0], sizeof vt);
+        intptr_t vt;
+        memcpy(&vt, (const void *)p[0], sizeof vt);
         return ld32((const uint8_t *)vt + m->k[0]) + m->k[1];
     }
     case RS_RET_P1:
@@ -372,7 +415,8 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         return 0;
     }
     case RS_INC_FIELD16: {
-        int16_t v; memcpy(&v, (const uint8_t *)p[0] + m->k[1], 2);
+        int16_t v;
+        memcpy(&v, (const uint8_t *)p[0] + m->k[1], 2);
         v = (int16_t)(v + m->k[2]);
         memcpy((uint8_t *)p[0] + m->k[0], &v, 2);
         return 0;
@@ -422,12 +466,14 @@ intptr_t RShapeRun(int family, const RShapeMember *m, const intptr_t *p, const R
         }
         return m->k[2];
     case RS_VBASE_BYTE_FIELD: {
-        intptr_t vt; memcpy(&vt, (const void *)p[0], sizeof vt);
+        intptr_t vt;
+        memcpy(&vt, (const void *)p[0], sizeof vt);
         return ((const uint8_t *)p[0])[ld32((const uint8_t *)vt + m->k[0]) + m->k[1]];
     }
     case RS_STORE_BYTE_VBASE_CALL: {
         ((uint8_t *)p[0])[m->k[0]] = (uint8_t)m->k[1];
-        intptr_t vt; memcpy(&vt, (const void *)p[0], sizeof vt);
+        intptr_t vt;
+        memcpy(&vt, (const void *)p[0], sizeof vt);
         intptr_t a[2] = {p[0] + ld32((const uint8_t *)vt + m->k[2]), m->k[3]};
         h->call(m->callee[0], a, 2, h->ctx);
         return 0;

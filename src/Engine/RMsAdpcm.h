@@ -15,5 +15,6 @@ extern const int32_t RMsAdpcmAdapt[16];
 /* `inputBytes` is the input length; it is replaced by the number of output bytes. `blockBytes`
    is the block size (param_5), `samplesPerBlock` (param_6) counts frames per block, `channels`
    is 1 or anything else for stereo. dst receives uint16 values in big endian byte order. */
-void RMsAdpcmDecode(const uint8_t *src, uint32_t *inputBytes, uint8_t *dst, int channels, uint32_t blockBytes, uint32_t samplesPerBlock);
+void RMsAdpcmDecode(const uint8_t *src, uint32_t *inputBytes, uint8_t *dst, int channels, uint32_t blockBytes,
+                    uint32_t samplesPerBlock);
 #endif

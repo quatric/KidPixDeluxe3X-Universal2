@@ -1,6 +1,9 @@
 #include "RLeaf81.h"
 
-static uint8_t rd8(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3) * 8)); }
+static uint8_t rd8(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3) * 8));
+}
 
 void RLazyWindowId(const RGuest70 *g, uint32_t obj, RCall8 make, RCall8 get, RCall8 init)
 {
@@ -22,12 +25,19 @@ uint32_t RPickByMode(const RGuest70 *g, uint32_t obj, uint32_t s, uint32_t p, RC
 void RResetTwice(const RGuest70 *g, uint32_t p2, RCall8 lookup, RCall8 reset, RCall8 release)
 {
     uint32_t r = lookup(g->rd32(p2), 0, 0, 0, 0, 0, 0, 0);
-    if (r != 0) { reset(r, 0, 0, 0, 0, 0, 0, 0); release(r, 0, 0, 0, 0, 0, 0, 0); }
+    if (r != 0) {
+        reset(r, 0, 0, 0, 0, 0, 0, 0);
+        release(r, 0, 0, 0, 0, 0, 0, 0);
+    }
     r = lookup(p2, 0, 0, 0, 0, 0, 0, 0);
-    if (r != 0) { reset(r, 0, 0, 0, 0, 0, 0, 0); release(r, 0, 0, 0, 0, 0, 0, 0); }
+    if (r != 0) {
+        reset(r, 0, 0, 0, 0, 0, 0, 0);
+        release(r, 0, 0, 0, 0, 0, 0, 0);
+    }
 }
 
-uint32_t RUnprepare(const RGuest70 *g, uint32_t obj, uint32_t rec, uint32_t msg, uint32_t tag, RCall8 pre, RCall8 unprepare, RCall8 log)
+uint32_t RUnprepare(const RGuest70 *g, uint32_t obj, uint32_t rec, uint32_t msg, uint32_t tag, RCall8 pre,
+                    RCall8 unprepare, RCall8 log)
 {
     pre(0, 0, 0, 0, 0, 0, 0, 0);
     if ((rd8(g, rec + 0x10) & 2) != 0 && (int16_t)unprepare(g->rd32(obj + 4), rec, 0x20, 0, 0, 0, 0, 0) != 0) {
@@ -50,18 +60,21 @@ uint32_t ROpenRecord(const RGuest70 *g, uint32_t obj, uint32_t cb, uint32_t msg,
 
 void RRecordStart(uint32_t obj, RCall8 open, RCall8 prepare, RCall8 start)
 {
-    if (open(obj, 0, 0, 0, 0, 0, 0, 0) == 0 && prepare(obj, 0, 0, 0, 0, 0, 0, 0) == 0)
-        start(0, 0, 0, 0, 0, 0, 0, 0);
+    if (open(obj, 0, 0, 0, 0, 0, 0, 0) == 0 && prepare(obj, 0, 0, 0, 0, 0, 0, 0) == 0) start(0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void RRecordCallback(const RGuest70 *g, int16_t msg, uint32_t f0, uint32_t f4, uint32_t doneflag, RCall8 pre, RCall8 post)
+void RRecordCallback(const RGuest70 *g, int16_t msg, uint32_t f0, uint32_t f4, uint32_t doneflag, RCall8 pre,
+                     RCall8 post)
 {
     pre(0, 0, 0, 0, 0, 0, 0, 0);
     if (g->rd32(f0) == 0) return;
     if (msg == 0x3c0) {
         uint32_t n = g->rd32(f4) - 1;
         g->wr32(f4, n);
-        if (n == 0) { g->wr32(f0, 0); g->wr16(doneflag, 1); }
+        if (n == 0) {
+            g->wr32(f0, 0);
+            g->wr16(doneflag, 1);
+        }
     }
     post(0, 0, 0, 0, 0, 0, 0, 0);
 }
@@ -70,7 +83,8 @@ void RRecordInit(const RGuest70 *g, uint32_t obj, uint32_t f4)
 {
     static const int zeros[] = {10, 11, 12, 1, 14, 15, 13, 16};
     g->wr32(obj, 0x34c0c8);
-    for (unsigned i = 0; i < sizeof zeros / sizeof *zeros; i++) g->wr32(obj + zeros[i] * 4, 0);
+    for (unsigned i = 0; i < sizeof zeros / sizeof *zeros; i++)
+        g->wr32(obj + zeros[i] * 4, 0);
     g->wr32(obj + 0x11 * 4, 0xd67a2);
     g->wr32(f4, 0);
 }

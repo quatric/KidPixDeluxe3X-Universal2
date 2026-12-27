@@ -1,10 +1,32 @@
 #include "RLeaf167.h"
 
-static uint32_t fbits(float f) { union { uint32_t u; float f; } c; c.f = f; return c.u; }
-static float bitsf(uint32_t u) { union { uint32_t u; float f; } c; c.u = u; return c.f; }
-static int16_t sh(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
+static uint32_t fbits(float f)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.f = f;
+    return c.u;
+}
+static float bitsf(uint32_t u)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.u = u;
+    return c.f;
+}
+static int16_t sh(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
 
-void RAddScanEdge(const RGuest70 *g, uint32_t table, uint32_t p1, uint32_t p2, uint32_t bucketVtable, uint32_t scratch, RCall8 alloc, RCall8 insertBucket, RCall8 appendEdge)
+void RAddScanEdge(const RGuest70 *g, uint32_t table, uint32_t p1, uint32_t p2, uint32_t bucketVtable, uint32_t scratch,
+                  RCall8 alloc, RCall8 insertBucket, RCall8 appendEdge)
 {
     if (sh(g, p1 + 2) == sh(g, p2 + 2)) return;
     uint32_t e = alloc(0x14, 0, 0, 0, 0, 0, 0, 0);
@@ -45,7 +67,8 @@ void RAddScanEdge(const RGuest70 *g, uint32_t table, uint32_t p1, uint32_t p2, u
     appendEdge(bucket + 4, bucket + 4, scratch + 4, 0, 0, 0, 0, 0);
 }
 
-void RFrameGridLayout(const RGuest70 *g, uint32_t self, uint32_t scratch, RCall8 frame, RDoubleCall111 widthF, RDoubleCall111 heightF, RCall8 count, RCall8 item, RCall8 setFrame)
+void RFrameGridLayout(const RGuest70 *g, uint32_t self, uint32_t scratch, RCall8 frame, RDoubleCall111 widthF,
+                      RDoubleCall111 heightF, RCall8 count, RCall8 item, RCall8 setFrame)
 {
     frame(scratch, self, 0, 0, 0, 0, 0, 0);
     float q = bitsf(g->rd32(scratch + 8)) / (float)widthF(self);

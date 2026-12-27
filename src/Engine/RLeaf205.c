@@ -1,6 +1,8 @@
 #include "RLeaf205.h"
 
-uint32_t RRemoveNamedEntry(const RGuest70 *g, uint32_t self, uint32_t name, int (*cmp)(uint32_t a, uint32_t b), RCall8 freeStr, RCall8 eraseEntry, RCall8 eraseShort, RCall8 refresh, RCall8 invalidate, RVcall75 vc)
+uint32_t RRemoveNamedEntry(const RGuest70 *g, uint32_t self, uint32_t name, int (*cmp)(uint32_t a, uint32_t b),
+                           RCall8 freeStr, RCall8 eraseEntry, RCall8 eraseShort, RCall8 refresh, RCall8 invalidate,
+                           RVcall75 vc)
 {
     uint32_t result = 0;
     uint32_t off = 0;
@@ -17,7 +19,8 @@ uint32_t RRemoveNamedEntry(const RGuest70 *g, uint32_t self, uint32_t name, int 
         eraseShort(self + 0x24c, i * 2 + g->rd32(self + 0x24c), 0, 0, 0, 0, 0, 0);
         if (g->rd32(self + 0x64) != 0) refresh(g->rd32(self + 0x64), 0, 0, 0, 0, 0, 0, 0);
         uint32_t n = (uint32_t)((int32_t)(g->rd32(self + 0x250) - g->rd32(self + 0x24c)) >> 1);
-        for (uint32_t k = 0; k < n; k++) g->wr16(g->rd32(self + 0x24c) + k * 2, 0);
+        for (uint32_t k = 0; k < n; k++)
+            g->wr16(g->rd32(self + 0x24c) + k * 2, 0);
         g->wr16(self + 0x232, (int16_t)0xffff);
         for (int16_t k = 0; k < (int16_t)g->rd16(self + 0x6a); k++)
             invalidate(g->rd32(self + (k * 2 + 0xdf) * 4), g->rd32(self + (k * 2 + 0xe0) * 4), 0, 0, 0, 0, 0, 0);
@@ -28,7 +31,9 @@ uint32_t RRemoveNamedEntry(const RGuest70 *g, uint32_t self, uint32_t name, int 
     return result;
 }
 
-void ROverlayControlSetup(const RGuest70 *g, uint32_t self, uint32_t app, uint32_t defaultRect, uint32_t gApp, uint32_t handlerA, uint32_t handlerB, uint32_t centreSlot, uint32_t rectSlot, RCall8 create, RCall8 fetch, RCall8 setup, RVcall75 vc)
+void ROverlayControlSetup(const RGuest70 *g, uint32_t self, uint32_t app, uint32_t defaultRect, uint32_t gApp,
+                          uint32_t handlerA, uint32_t handlerB, uint32_t centreSlot, uint32_t rectSlot, RCall8 create,
+                          RCall8 fetch, RCall8 setup, RVcall75 vc)
 {
     if (app != 0) {
         uint32_t doc = g->rd32(app + 0x80);

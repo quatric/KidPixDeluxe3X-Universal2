@@ -16,17 +16,21 @@ void LogWarning(const char *fmt, ...);
 void CADebuggerStop();
 
 class CAException : public std::exception {
-public:
+  public:
     CAException(int32_t err) : mError(err) {}
     virtual ~CAException() throw() {}
     virtual const char *what() const throw();
-    int32_t GetError() const { return mError; }
-private:
+    int32_t GetError() const
+    {
+        return mError;
+    }
+
+  private:
     int32_t mError;
 };
 
 class CAHostTimeBase {
-public:
+  public:
     static void Initialize();
     static uint64_t GetCurrentTime();
     static uint64_t ConvertToNanos(uint64_t host);
@@ -38,28 +42,33 @@ public:
 };
 
 class CAMutex {
-public:
+  public:
     CAMutex(const char *name);
     virtual ~CAMutex();
     virtual bool Lock();
     virtual void Unlock();
     virtual bool Try(bool &outWasLocked);
     class Locker {
-    public:
+      public:
         Locker(CAMutex &m) : mMutex(m), mNeedsRelease(m.Lock()) {}
-        ~Locker() { if (mNeedsRelease) mMutex.Unlock(); }
-    private:
+        ~Locker()
+        {
+            if (mNeedsRelease) mMutex.Unlock();
+        }
+
+      private:
         CAMutex &mMutex;
         bool mNeedsRelease;
     };
-protected:
+
+  protected:
     const char *mName;
     pthread_mutex_t mMutex;
     pthread_t mOwner;
 };
 
 class CAGuard : public CAMutex {
-public:
+  public:
     CAGuard(const char *name);
     virtual ~CAGuard();
     void Wait();
@@ -67,34 +76,38 @@ public:
     bool WaitUntil(uint64_t hostTime);
     void Notify();
     void NotifyAll();
-private:
+
+  private:
     pthread_cond_t mCondVar;
 };
 
 class CAConditionGuard : public CAGuard {
-public:
+  public:
     CAConditionGuard(const char *name, uint32_t cond = 0) : CAGuard(name), mCondition(cond) {}
     void LockWhenCondition(uint32_t cond);
     bool LockWhenConditionFor(uint32_t cond, uint64_t nanos, bool &outLocked);
     bool LockWhenConditionBefore(uint32_t cond, uint64_t hostTime, bool &outLocked);
     bool TryLockWhenCondition(uint32_t cond, bool &outLocked);
     void UnlockWithCondition(uint32_t cond);
-private:
+
+  private:
     uint32_t mCondition;
 };
 
 class CAPThread {
-public:
+  public:
     typedef void *(*ThreadRoutine)(void *);
     CAPThread(ThreadRoutine inThreadRoutine, void *inParameter, uint32_t inPriority, bool inFixedPriority);
-    CAPThread(ThreadRoutine inThreadRoutine, void *inParameter, uint32_t inPeriod, uint32_t inComputation, uint32_t inConstraint, bool inIsPreemptible);
+    CAPThread(ThreadRoutine inThreadRoutine, void *inParameter, uint32_t inPeriod, uint32_t inComputation,
+              uint32_t inConstraint, bool inIsPreemptible);
     virtual ~CAPThread();
     void Start();
     uint32_t GetScheduledPriority();
     void SetPriority(uint32_t inPriority, bool inFixedPriority);
     void SetTimeConstraints(uint32_t inPeriod, uint32_t inComputation, uint32_t inConstraint, bool inIsPreemptible);
     static uint32_t getScheduledPriority(pthread_t inThread, int inPriorityKind);
-private:
+
+  private:
     static void *Entry(CAPThread *inThread);
     pthread_t mPThread;
     uint32_t mSpawningThreadPriority;
@@ -105,17 +118,18 @@ private:
 };
 
 class CAAutoreleasePool {
-public:
+  public:
     CAAutoreleasePool();
     ~CAAutoreleasePool();
-private:
+
+  private:
     void *mPool;
 };
 
 class CAAutoRemovableObject;
 
 class CAAutoDeletePool {
-public:
+  public:
     static CAAutoDeletePool *GetSharedInstance();
     static double sFireInterval;
     void Init();
@@ -125,7 +139,8 @@ public:
     void RemoveObjects();
     void Add(CAAutoRemovableObject *o);
     void Remove(CAAutoRemovableObject *o);
-private:
+
+  private:
     CAAutoDeletePool();
     static void TimerCallback(CFRunLoopTimerRef timer, void *info);
     CFRunLoopTimerRef mTimer;
@@ -136,30 +151,44 @@ private:
 
 // An object that deletes itself once nobody has touched it for a while.
 class CAAutoRemovableObject {
-public:
+  public:
     static const double kDefaultDeleteInterval;
     static void Initialize(double deleteInterval);
     CAAutoRemovableObject();
     virtual ~CAAutoRemovableObject();
     virtual bool IsExpired();
     virtual void Remove();
-    double GetDeleteInterval() const { return mDeleteInterval; }
-    void SetDeleteInterval(double d) { mDeleteInterval = d; }
+    double GetDeleteInterval() const
+    {
+        return mDeleteInterval;
+    }
+    void SetDeleteInterval(double d)
+    {
+        mDeleteInterval = d;
+    }
     void Touch();
-private:
+
+  private:
     double mDeleteInterval;
     CFAbsoluteTime mLastUse;
 };
 
 class CACFString {
-public:
+  public:
     static uint32_t GetStringByteLength(const CFStringRef s, CFStringEncoding encoding);
     static void GetCString(const CFStringRef s, char *buf, uint32_t &ioSize, CFStringEncoding encoding);
     static void GetUnicodeString(const CFStringRef s, UniChar *buf, uint32_t &ioChars);
     CACFString(CFStringRef s = NULL, bool release = true) : mString(s), mRelease(release) {}
-    ~CACFString() { if (mRelease && mString) CFRelease(mString); }
-    CFStringRef GetCFString() const { return mString; }
-private:
+    ~CACFString()
+    {
+        if (mRelease && mString) CFRelease(mString);
+    }
+    CFStringRef GetCFString() const
+    {
+        return mString;
+    }
+
+  private:
     CFStringRef mString;
     bool mRelease;
 };
@@ -167,17 +196,18 @@ bool operator==(const CACFString &a, const CACFString &b);
 bool operator<(const CACFString &a, const CACFString &b);
 
 class CACFNumber {
-public:
+  public:
     CACFNumber(CFNumberRef n = NULL) : mNumber(n) {}
     // The value as a 16.16 fixed-point number, returned as a float.
     float GetFixed32() const;
     int32_t GetSInt32() const;
-private:
+
+  private:
     CFNumberRef mNumber;
 };
 
 class CACFDictionary {
-public:
+  public:
     static CFDictionaryRef DictionaryNamed(CFStringRef name, CFStringRef extension);
     static CFDictionaryRef DictionaryNamedInBundle(CFStringRef name, CFBundleRef bundle, CFStringRef extension);
     static CFDictionaryRef DictionaryWithContentsOfFile(CFURLRef url);
@@ -185,51 +215,61 @@ public:
 };
 
 class CACFMachPort {
-public:
+  public:
     typedef void (*Callback)(CFMachPortRef, void *, CFIndex, void *);
     CACFMachPort(Callback cb, void *info);
     virtual ~CACFMachPort();
-    CFMachPortRef GetMachPort() const { return mPort; }
-protected:
+    CFMachPortRef GetMachPort() const
+    {
+        return mPort;
+    }
+
+  protected:
     CFMachPortRef mPort;
     CFRunLoopSourceRef mSource;
 };
 
 class CACFLocalMessagePort {
-public:
+  public:
     typedef CFDataRef (*Callback)(CFMessagePortRef, SInt32, CFDataRef, void *);
     typedef void (*Invalidation)(CFMessagePortRef, void *);
     CACFLocalMessagePort(CFStringRef name, Callback cb, Invalidation inval, void *info);
     virtual ~CACFLocalMessagePort();
-private:
+
+  private:
     CFMessagePortRef mPort;
     CFRunLoopSourceRef mSource;
 };
 
 class CACFRemoteMessagePort {
-public:
+  public:
     typedef void (*Invalidation)(CFMessagePortRef, void *);
     CACFRemoteMessagePort(CFStringRef name, Invalidation inval);
     virtual ~CACFRemoteMessagePort();
-    CFMessagePortRef GetMessagePort() const { return mPort; }
-private:
+    CFMessagePortRef GetMessagePort() const
+    {
+        return mPort;
+    }
+
+  private:
     CFMessagePortRef mPort;
 };
 
 class CACFRunLoopTimer {
-public:
+  public:
     CACFRunLoopTimer(double interval, double firstFire);
     virtual ~CACFRunLoopTimer();
     void FireAt(double absoluteTime);
     virtual void Fire() {}
     void Cancel();
-private:
+
+  private:
     static void TimerCallBack(CFRunLoopTimerRef t, CACFRunLoopTimer *self);
     CFRunLoopTimerRef mTimer;
 };
 
 class CAFileManager {
-public:
+  public:
     static CAFileManager *GetDefaultManager();
     CAFileManager();
     virtual ~CAFileManager();
@@ -248,7 +288,7 @@ public:
 };
 
 class CAUserDefaults {
-public:
+  public:
     static CAUserDefaults *GetStandardUserDefaults();
     CAUserDefaults();
     void RegisterDefaults(CFDictionaryRef defaults);
@@ -264,12 +304,13 @@ struct CANotification {
     const void *mObject;
     void *mData;
     CANotification(CFStringRef name = NULL, const void *object = NULL, void *data = NULL)
-        : mName(name), mObject(object), mData(data) {}
+        : mName(name), mObject(object), mData(data)
+    {}
 };
 bool operator<(const CANotification &a, const CANotification &b);
 
 class CANotificationCenter {
-public:
+  public:
     typedef void (*Callback)(void *observer, const CANotification &notification);
     static CANotificationCenter *GetDefaultCenter();
     static CFStringRef EveryName;
@@ -278,19 +319,20 @@ public:
     void AddObserver(void *observer, Callback cb, CFStringRef name, const void *object);
     void RemoveObserver(void *observer, CFStringRef name, const void *object);
     void PostNotification(const CANotification &notification);
-private:
+
+  private:
     struct Observer {
         void *mObserver;
         Callback mCallback;
         bool operator<(const Observer &o) const;
     };
-    typedef std::map<CANotification, std::set<Observer> > Map;
+    typedef std::map<CANotification, std::set<Observer>> Map;
     Map mMap;
     CAMutex mMutex;
 };
 
 class CASharedLibrary {
-public:
+  public:
     static void *LoadLibraryAndGetRoutineAddress(const char *routine, const char *library, const char *path);
     static void *GetRoutineAddressIfLibraryLoaded(const char *routine, const char *library, const char *path);
 };

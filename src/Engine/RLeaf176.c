@@ -2,9 +2,15 @@
 #include <math.h>
 #include <string.h>
 
-static float bitsf(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
+static float bitsf(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
 
-void RReportMainDisplay(const RGuest70 *g, uint32_t gAddr, uint32_t scratch, RCall8 osVersion, RCall8 getMainDevice, RCall8 bounds, RCall8 bitsPerPixel, RCall8 report)
+void RReportMainDisplay(const RGuest70 *g, uint32_t gAddr, uint32_t scratch, RCall8 osVersion, RCall8 getMainDevice,
+                        RCall8 bounds, RCall8 bitsPerPixel, RCall8 report)
 {
     uint32_t depth, width, height;
     if (osVersion(0, 0, 0, 0, 0, 0, 0, 0) < 4) {

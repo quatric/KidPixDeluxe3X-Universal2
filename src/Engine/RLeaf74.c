@@ -19,7 +19,8 @@ void RCopyPairFrom(const RGuest70 *g, uint32_t obj, uint32_t src, void (*call)(v
     call();
 }
 
-void RResetListView(const RGuest70 *g, uint32_t obj, void (*reset)(uint32_t), void (*redraw)(uint32_t), void (*notify)(uint32_t, int))
+void RResetListView(const RGuest70 *g, uint32_t obj, void (*reset)(uint32_t), void (*redraw)(uint32_t),
+                    void (*notify)(uint32_t, int))
 {
     g->wr16(obj + 0xb96, 0);
     reset(obj + 0x248);
@@ -40,7 +41,8 @@ void RMarkFound(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t (*find)
     g->wr16(find(obj, item) + 0x14a, 1);
 }
 
-uint32_t RCallWithFlagShort(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t (*call)(uint32_t, uint32_t, int16_t))
+uint32_t RCallWithFlagShort(const RGuest70 *g, uint32_t obj, uint32_t item,
+                            uint32_t (*call)(uint32_t, uint32_t, int16_t))
 {
     return call(obj, item, g->rd16(obj + 0x14a));
 }
@@ -64,13 +66,16 @@ void RCallWithFieldAddrs(uint32_t obj, int16_t item, void (*call)(uint32_t, int,
     call(obj, item, obj + 0x54, obj + 0x72);
 }
 
-void RPostNamed(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t p, uint32_t (*name)(uint32_t, uint32_t), void (*post)(uint32_t, uint32_t, uint32_t, uint32_t, int, int))
+void RPostNamed(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t p, uint32_t (*name)(uint32_t, uint32_t),
+                void (*post)(uint32_t, uint32_t, uint32_t, uint32_t, int, int))
 {
     uint32_t u = name(obj, item);
     post(g->rd32(obj + 8), g->rd32(obj + 4), u, p, 0x802, 0);
 }
 
-uint32_t RPrepThenNext(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t p, void (*prep)(uint32_t, uint32_t, uint32_t, uint32_t), uint32_t (*next)(uint32_t, uint32_t, uint32_t))
+uint32_t RPrepThenNext(const RGuest70 *g, uint32_t obj, uint32_t item, uint32_t p,
+                       void (*prep)(uint32_t, uint32_t, uint32_t, uint32_t),
+                       uint32_t (*next)(uint32_t, uint32_t, uint32_t))
 {
     prep(obj, g->rd32(obj + 0x20), p, obj + 0x1a0);
     return next(obj, item, p);

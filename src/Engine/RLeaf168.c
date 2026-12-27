@@ -1,6 +1,8 @@
 #include "RLeaf168.h"
 
-void RCreateMediaItem(const RGuest70 *g, uint32_t owner, uint32_t src, int16_t flag, uint32_t scratch, RCall8 alloc, RCall8 ctor, RVcall75 vcall, RCall8 sizeFor, RCallPair151 pair, RCall8 setSize, RCall8 append, RCall8 select)
+void RCreateMediaItem(const RGuest70 *g, uint32_t owner, uint32_t src, int16_t flag, uint32_t scratch, RCall8 alloc,
+                      RCall8 ctor, RVcall75 vcall, RCall8 sizeFor, RCallPair151 pair, RCall8 setSize, RCall8 append,
+                      RCall8 select)
 {
     uint32_t lo = 0, hi = 0;
     uint32_t obj = alloc(0x24, 0, 0, 0, 0, 0, 0, 0);
@@ -31,7 +33,9 @@ void RCreateMediaItem(const RGuest70 *g, uint32_t owner, uint32_t src, int16_t f
     }
 }
 
-uint32_t RSaveChunkGroup(const RGuest70 *g, uint32_t self, uint32_t container, uint32_t scratch, RAssertFail127 assertFail, RCall8 count, RCall8 mallocF, RCall8 getKeys, RCall8 freeF, RCall8 err, RCall8 write)
+uint32_t RSaveChunkGroup(const RGuest70 *g, uint32_t self, uint32_t container, uint32_t scratch,
+                         RAssertFail127 assertFail, RCall8 count, RCall8 mallocF, RCall8 getKeys, RCall8 freeF,
+                         RCall8 err, RCall8 write)
 {
     uint32_t result = 0;
     if (container == 0) assertFail(self, 0x100);

@@ -10,17 +10,17 @@ extern "C" {
 #endif
 
 typedef struct {
-    uint16_t cel;  // cel number within the cel set, from 1
-    int16_t x, y;  // where the cel's hot spot goes, from the rectangle's top left
+    uint16_t cel; // cel number within the cel set, from 1
+    int16_t x, y; // where the cel's hot spot goes, from the rectangle's top left
 } MHKScriptCel;
 
 enum { MHKScriptCommandCels = 0x10, MHKScriptCommandFrame = 1 };
 
 typedef struct {
-    uint8_t op;           // MHKScriptCommandCels, MHKScriptCommandFrame, or another op
-    uint8_t wordCount;    // for other ops: the argument words that follow
-    uint32_t firstItem;   // index into cels (Cels) or args (other ops)
-    uint32_t itemCount;   // number of cels or argument words
+    uint8_t op;         // MHKScriptCommandCels, MHKScriptCommandFrame, or another op
+    uint8_t wordCount;  // for other ops: the argument words that follow
+    uint32_t firstItem; // index into cels (Cels) or args (other ops)
+    uint32_t itemCount; // number of cels or argument words
 } MHKScriptCommand;
 
 typedef struct {

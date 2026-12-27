@@ -8,8 +8,12 @@ int RFormatFloatTuple(const RFloatTuple *t, void *out, unsigned cap)
     char buf[41];
     if (out && cap) {
         memset(buf, 0, sizeof buf);
-        int n = snprintf(buf, 0x1d, "%2.2f%c%2.2f%c%u%c%2.2f", (double)t->a, ',', (double)t->b, ',', (unsigned)t->n, ',', (double)t->c);
-        if (n > 0 && (unsigned)n <= cap) { memcpy(out, buf, (size_t)n); return n; }
+        int n = snprintf(buf, 0x1d, "%2.2f%c%2.2f%c%u%c%2.2f", (double)t->a, ',', (double)t->b, ',', (unsigned)t->n,
+                         ',', (double)t->c);
+        if (n > 0 && (unsigned)n <= cap) {
+            memcpy(out, buf, (size_t)n);
+            return n;
+        }
     }
     return -1;
 }
@@ -88,7 +92,10 @@ int RArrowKey(int16_t enabled, char key, void (*move)(void *, int), void *ctx)
     return 1;
 }
 
-static int inRect(const RRect16 *r, const int16_t pt[2]) { return r && RPointInRect16(r, pt); }
+static int inRect(const RRect16 *r, const int16_t pt[2])
+{
+    return r && RPointInRect16(r, pt);
+}
 
 int RHitGroupTest(const RHitGroup *g, const int16_t pt[2])
 {
@@ -96,7 +103,10 @@ int RHitGroupTest(const RHitGroup *g, const int16_t pt[2])
         if (inRect(g->fixed[i], pt)) return 1;
     int hit = 0;
     for (int i = 4; i >= 0; i--)
-        if (inRect(g->slots[i], pt)) { hit = 1; break; }
+        if (inRect(g->slots[i], pt)) {
+            hit = 1;
+            break;
+        }
     if (inRect(g->extra1, pt) || inRect(g->extra2, pt)) return 1;
     return hit;
 }
@@ -112,19 +122,28 @@ int RMsgFlipTool(int16_t *state, int32_t msg)
 
 int RMsgStoreTool(int16_t *state, int32_t msg)
 {
-    if (msg > 0x572 && (msg < 0x575 || (uint32_t)(msg - 0x6a6) < 2)) { *state = (int16_t)msg; return 1; }
+    if (msg > 0x572 && (msg < 0x575 || (uint32_t)(msg - 0x6a6) < 2)) {
+        *state = (int16_t)msg;
+        return 1;
+    }
     return 0;
 }
 
 int RMsgStoreTool2(int16_t *state, int32_t msg)
 {
-    if ((uint32_t)(msg - 0x640) < 2 || msg == 0x573) { *state = (int16_t)msg; return 1; }
+    if ((uint32_t)(msg - 0x640) < 2 || msg == 0x573) {
+        *state = (int16_t)msg;
+        return 1;
+    }
     return 0;
 }
 
 int RMsgFlags(int16_t *tool, int16_t flags[4], int32_t msg)
 {
-    if (msg == 0x587) { flags[0] = flags[0] == 0; return 0; }
+    if (msg == 0x587) {
+        flags[0] = flags[0] == 0;
+        return 0;
+    }
     if (msg < 0x588) {
         if (msg != 0x573) {
             if (msg != 0x574) return 0;
@@ -132,8 +151,17 @@ int RMsgFlags(int16_t *tool, int16_t flags[4], int32_t msg)
         }
         return 1;
     }
-    if (msg == 0x589) { flags[2] = flags[2] == 0; return 0; }
-    if (msg < 0x589) { flags[1] = flags[1] == 0; return 0; }
-    if (msg == 0x5b6) { flags[3] = flags[3] == 0; return 0; }
+    if (msg == 0x589) {
+        flags[2] = flags[2] == 0;
+        return 0;
+    }
+    if (msg < 0x589) {
+        flags[1] = flags[1] == 0;
+        return 0;
+    }
+    if (msg == 0x5b6) {
+        flags[3] = flags[3] == 0;
+        return 0;
+    }
     return 0;
 }

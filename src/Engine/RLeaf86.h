@@ -5,7 +5,8 @@
 #include "RLeaf75.h"
 #include "RLeaf78.h"
 
-/* Eighty-sixth batch: forwarders with a computed argument, virtual-base adjusters and short pack helpers. Callees are RCall8, virtual calls RVcall75 (slot = byte offset). "scratch" is a guest address the decompile used for a local. */
+/* Eighty-sixth batch: forwarders with a computed argument, virtual-base adjusters and short pack helpers. Callees are
+ * RCall8, virtual calls RVcall75 (slot = byte offset). "scratch" is a guest address the decompile used for a local. */
 
 /* FUN_00219eae: base(p); slot 0x24(p); short +0x2a = 0. */
 void RBaseSlot24Clear(const RGuest70 *g, uint32_t p, RCall8 base, RVcall75 vc);
@@ -31,16 +32,21 @@ void RDtorTwoVptrs(const RGuest70 *g, uint32_t p, RCall8 f);
 void RCallIfSet86(const RGuest70 *g, uint32_t p, RCall8 f);
 /* FUN_001afaea: vptr = 0x357e18; a(p); b(p + 0x10, word +0x18); c(). */
 void RDtorMembers(const RGuest70 *g, uint32_t p, RCall8 a, RCall8 b, RCall8 c);
-/* FUN_001c4427 / FUN_001c445d: *scratch (a byte) = 0; f(a, b, c, scratch); the first returns the byte == 0, the second 1. */
+/* FUN_001c4427 / FUN_001c445d: *scratch (a byte) = 0; f(a, b, c, scratch); the first returns the byte == 0, the
+ * second 1. */
 int RCallOutByteIsZero(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, uint32_t scratch, RCall8 f);
 int RCallOutByteIgnored(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, uint32_t scratch, RCall8 f);
-/* FUN_001e504c: when the byte at flag is 0: gestalt(0x7174696d, valaddr), flag = 1; returns the word at valaddr > 0x61fffff. */
+/* FUN_001e504c: when the byte at flag is 0: gestalt(0x7174696d, valaddr), flag = 1; returns the word at valaddr >
+ * 0x61fffff. */
 int RQuickTimeNewEnough(const RGuest70 *g, uint32_t flag, uint32_t valaddr, RCall8 gestalt);
-/* FUN_001f6820: f(vbase); when word +0xc is set: h(word +0xc, obj). FUN_001f77c4: the same in the other order. vbase = obj + the word at (vptr - 0xc). */
+/* FUN_001f6820: f(vbase); when word +0xc is set: h(word +0xc, obj). FUN_001f77c4: the same in the other order. vbase =
+ * obj + the word at (vptr - 0xc). */
 void RVbaseThenOwner(const RGuest70 *g, uint32_t obj, RCall8 f, RCall8 h);
 void ROwnerThenVbase(const RGuest70 *g, uint32_t obj, RCall8 f, RCall8 h);
-/* FUN_001fcee6 (off 0x5c, flag 1) / FUN_001fcf36 (off 0x60, flag 0): init(scratch, word at vbase + off, flag, 1); use(vbase, scratch). */
-void RVbaseInitUse(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t flag, uint32_t scratch, RCall8 init, RCall8 use);
+/* FUN_001fcee6 (off 0x5c, flag 1) / FUN_001fcf36 (off 0x60, flag 0): init(scratch, word at vbase + off, flag, 1);
+ * use(vbase, scratch). */
+void RVbaseInitUse(const RGuest70 *g, uint32_t obj, uint32_t off, uint32_t flag, uint32_t scratch, RCall8 init,
+                   RCall8 use);
 /* FUN_001fde4e: a(obj, 1); b(vbase); slot 0x80(vbase). */
 void RVbaseCloseSeq(const RGuest70 *g, uint32_t obj, RCall8 a, RCall8 b, RVcall75 vc);
 /* FUN_00218ec0: when the short at the global is non-zero: f(). */
@@ -53,7 +59,8 @@ uint32_t RFeedResult(RCall8 f, RCall8 h, uint32_t b);
 void RBaseThenSlot88(uint32_t p, int16_t s, RCall8 base, RVcall75 vc);
 /* FUN_0023cc92: *out = *in * word +0x24; slot 0x10 of the word at +0x58. */
 void RScaleThenSlot10(const RGuest70 *g, uint32_t obj, uint32_t in, uint32_t out, RVcall75 vc);
-/* FUN_0024cdee: u = f(a); packs the shorts (low half: high(u) + low(b), high half: low(u) + high(b)). FUN_0024d20c: low half: low(b) - high(u), high half: high(b) - low(u). */
+/* FUN_0024cdee: u = f(a); packs the shorts (low half: high(u) + low(b), high half: low(u) + high(b)). FUN_0024d20c: low
+ * half: low(b) - high(u), high half: high(b) - low(u). */
 uint32_t RAddPointFrom(uint32_t u, uint32_t b);
 uint32_t RSubPointFrom(uint32_t u, uint32_t b);
 /* FUN_00260ca6: a(obj, b, c * 0x18 + word +0x2c); then tail(). */

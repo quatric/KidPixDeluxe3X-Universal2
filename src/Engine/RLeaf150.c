@@ -1,8 +1,18 @@
 #include "RLeaf150.h"
 
-static float rf(const RGuest70 *g, uint32_t a) { union { uint32_t u; float f; } c; c.u = g->rd32(a); return c.f; }
+static float rf(const RGuest70 *g, uint32_t a)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } c;
+    c.u = g->rd32(a);
+    return c.f;
+}
 
-void RStrokeCurves(const RGuest70 *g, uint32_t p, uint32_t ctx, int16_t dx, int16_t dy, const RCgOps130 *cg, RCurveTo150 curveTo)
+void RStrokeCurves(const RGuest70 *g, uint32_t p, uint32_t ctx, int16_t dx, int16_t dy, const RCgOps130 *cg,
+                   RCurveTo150 curveTo)
 {
     cg->setStroke(ctx, 1.0f, 1.0f);
     cg->setFill(ctx, 1.0f, 1.0f);
@@ -18,7 +28,8 @@ void RStrokeCurves(const RGuest70 *g, uint32_t p, uint32_t ctx, int16_t dx, int1
             uint32_t base = g->rd32(ent);
             if ((uint32_t)(((int32_t)(g->rd32(ent + 4) - base) >> 3) * 0xaaaaaaabu) <= k) break;
             uint32_t nx = base + o + 0x18;
-            curveTo(ctx, rf(g, o + base + 0x10) - fx, fy - rf(g, o + base + 0x14), rf(g, nx + 8) - fx, fy - rf(g, nx + 12), rf(g, nx) - fx, fy - rf(g, nx + 4));
+            curveTo(ctx, rf(g, o + base + 0x10) - fx, fy - rf(g, o + base + 0x14), rf(g, nx + 8) - fx,
+                    fy - rf(g, nx + 12), rf(g, nx) - fx, fy - rf(g, nx + 4));
             k++;
             o += 0x18;
         }

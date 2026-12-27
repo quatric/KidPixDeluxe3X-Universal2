@@ -9,7 +9,8 @@ static void putD(const RGuest70 *g, uint32_t a, double d)
     g->wr32(a + 4, w[1]);
 }
 
-static void build(const RGuest70 *g, uint32_t out, uint32_t in, uint32_t constMat, uint32_t scratch, RCall8 invert, RCall8 mul)
+static void build(const RGuest70 *g, uint32_t out, uint32_t in, uint32_t constMat, uint32_t scratch, RCall8 invert,
+                  RCall8 mul)
 {
     putD(g, scratch + 0x00, (double)(int32_t)g->rd32(in) * 1.52587890625e-05);
     putD(g, scratch + 0x08, (double)(int32_t)g->rd32(in + 8) * 1.52587890625e-05);
@@ -39,12 +40,14 @@ static void build(const RGuest70 *g, uint32_t out, uint32_t in, uint32_t constMa
     g->wr32(out + 0x34, 0);
 }
 
-void RBuildFixedMatrix(const RGuest70 *g, uint32_t out, uint32_t in, uint32_t constMat, uint32_t scratch, RCall8 invert, RCall8 mul)
+void RBuildFixedMatrix(const RGuest70 *g, uint32_t out, uint32_t in, uint32_t constMat, uint32_t scratch, RCall8 invert,
+                       RCall8 mul)
 {
     build(g, out, in, constMat, scratch, invert, mul);
 }
 
-void RBuildScaledMatrix(const RGuest70 *g, uint32_t out, uint32_t in, uint16_t p3, uint16_t p4, uint32_t constMat, uint32_t scratch, RCall8 invert, RCall8 mul)
+void RBuildScaledMatrix(const RGuest70 *g, uint32_t out, uint32_t in, uint16_t p3, uint16_t p4, uint32_t constMat,
+                        uint32_t scratch, RCall8 invert, RCall8 mul)
 {
     putD(g, constMat, 1.0 / (double)p3);
     putD(g, constMat + 0x20, 1.0 / (double)p4);

@@ -21,7 +21,8 @@ void RDequePushBack(const RGuest70 *g, uint32_t p, uint32_t src, RCall8 grow, RC
     g->wr32(p + 0x18, v);
 }
 
-void RCommandDispatch(const RGuest70 *g, uint32_t p, uint32_t ev, uint32_t dat, RCall8 a, RCall8 b, RCall8 c, RCall8 d, RCall8 e)
+void RCommandDispatch(const RGuest70 *g, uint32_t p, uint32_t ev, uint32_t dat, RCall8 a, RCall8 b, RCall8 c, RCall8 d,
+                      RCall8 e)
 {
     uint32_t s = g->rd32(ev + 8);
     if (s == 0x756d7769 || s == 0x756d7772 || s == 0x756d7775 || s == 0x756d7770) {
@@ -37,7 +38,10 @@ void RCommandDispatch(const RGuest70 *g, uint32_t p, uint32_t ev, uint32_t dat, 
     }
 }
 
-static uint32_t swap16(uint16_t u) { return (uint16_t)((u << 8) | (u >> 8)); }
+static uint32_t swap16(uint16_t u)
+{
+    return (uint16_t)((u << 8) | (u >> 8));
+}
 
 void RGlyphBoxes(const RGuest70 *g, uint32_t p, uint32_t gAddr)
 {
@@ -66,12 +70,19 @@ RRange116 REqualRange(const RGuest70 *g, uint32_t first, uint32_t last, uint32_t
     for (;;) {
         int32_t len5 = len;
         uint32_t low = local;
-        if (len5 < 1) { r.lo = low; r.hi = local; return r; }
+        if (len5 < 1) {
+            r.lo = low;
+            r.hi = local;
+            return r;
+        }
         int32_t half = len5 >> 1;
         uint32_t mid = local + (uint32_t)half * 4;
         uint32_t u = g->rd32(g->rd32(mid)), key = g->rd32(g->rd32(keyp));
         if (key <= u) {
-            if (key < u) { len = half; continue; }
+            if (key < u) {
+                len = half;
+                continue;
+            }
             r.lo = lo(local, mid, keyp, 0, 0, 0, 0, 0);
             r.hi = hi(mid + 4, local + (uint32_t)len5 * 4, keyp, 0, 0, 0, 0, 0);
             return r;

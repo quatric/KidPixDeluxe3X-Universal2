@@ -6,9 +6,8 @@ void KPSmearBrushReset(uint8_t *carry, int pen)
     memset(carry, 0xff, (size_t)pen * (size_t)pen * 4);
 }
 
-int KPSmearBrushStep(uint8_t *pixels, int width, int height, size_t rowBytes,
-                     uint8_t *carry, const uint8_t *pad, int padWidth, int padHeight, int pen,
-                     int *left, int *top, int dx, int dy)
+int KPSmearBrushStep(uint8_t *pixels, int width, int height, size_t rowBytes, uint8_t *carry, const uint8_t *pad,
+                     int padWidth, int padHeight, int pen, int *left, int *top, int dx, int dy)
 {
     // pick up: the square, slid inside the picture (left, top, then right, bottom, in the original's order)
     int pl = *left, pt = *top;
@@ -22,7 +21,8 @@ int KPSmearBrushStep(uint8_t *pixels, int width, int height, size_t rowBytes,
         if (pt + y >= height) break;
         int n = pen;
         if (pl + n > width) n = width - pl;
-        memcpy(carry + (size_t)y * (size_t)pen * 4, pixels + (size_t)(pt + y) * rowBytes + (size_t)pl * 4, (size_t)n * 4);
+        memcpy(carry + (size_t)y * (size_t)pen * 4, pixels + (size_t)(pt + y) * rowBytes + (size_t)pl * 4,
+               (size_t)n * 4);
     }
     *left += dx;
     *top += dy;

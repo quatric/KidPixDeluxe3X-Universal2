@@ -1,10 +1,10 @@
 #include "RLeaf101.h"
 
-#define C0(f) (f)(0, 0, 0, 0, 0, 0, 0, 0)
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
-#define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
+#define C0(f)          (f)(0, 0, 0, 0, 0, 0, 0, 0)
+#define C1(f, a)       (f)((a), 0, 0, 0, 0, 0, 0, 0)
+#define C2(f, a, b)    (f)((a), (b), 0, 0, 0, 0, 0, 0)
 #define C3(f, a, b, c) (f)((a), (b), (c), 0, 0, 0, 0, 0)
-#define V0(vc, s, sl) (vc)((s), (sl), 0, 0, 0, 0, 0)
+#define V0(vc, s, sl)  (vc)((s), (sl), 0, 0, 0, 0, 0)
 
 void RInitDerived(const RGuest70 *g, uint32_t p, uint32_t vt, RCall8 base)
 {
@@ -53,7 +53,8 @@ void RInitFloatDefaults(const RGuest70 *g, uint32_t p, uint32_t vt)
 }
 void RInitStringBuf(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t vt, RCall8 f)
 {
-    for (uint32_t o = 0; o <= 0x10; o += 4) g->wr32(p + o, 0);
+    for (uint32_t o = 0; o <= 0x10; o += 4)
+        g->wr32(p + o, 0);
     g->wr32(p + 0x14, vt + 0xc);
     if (b != 0) C2(f, p, b);
 }
@@ -103,7 +104,8 @@ void RInitHeader(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t v)
     g->wr32(p + 8, 0);
     g->wr32(p + 0xc, 0);
     g->wr32(p + 0x10, v);
-    for (uint32_t o = 0x14; o <= 0x24; o += 4) g->wr32(p + o, 0);
+    for (uint32_t o = 0x14; o <= 0x24; o += 4)
+        g->wr32(p + o, 0);
 }
 void RInitWindow(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t vt, RCall8 base)
 {

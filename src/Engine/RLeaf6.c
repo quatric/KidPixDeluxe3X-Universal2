@@ -26,7 +26,10 @@ void RAddKpxSuffix(char *name)
 
 void RSetResetShort(int32_t *slot, int16_t *flag, int32_t v)
 {
-    if (*slot != v) { *slot = v; *flag = 0; }
+    if (*slot != v) {
+        *slot = v;
+        *flag = 0;
+    }
 }
 
 uint32_t RPackHsv(const int16_t hs[2], uint8_t b, uint16_t c)
@@ -43,17 +46,38 @@ void RSharedBufRelease(RSharedBuf *b)
     }
 }
 
-int RSizeForFS(int16_t kind) { return kind != 0x4653 ? 0x14 : 0; }
-int RSizeForFS2(int16_t kind) { return kind != 0x4653 ? 0x2d : 0x14; }
-int RSizeForFV(int16_t kind) { return kind != 0x4656 ? 0x37 : 0x2d; }
-int RSizeForFV2(int16_t kind) { return kind != 0x4656 ? 0x41 : 0x37; }
-int16_t RSizeFor48a8(int16_t kind) { return kind == 0x48a8 ? 0x41 : (kind == 0x48a9 ? 0x57 : 0); }
-int16_t RSizeFor48a8b(int16_t kind) { return kind == 0x48a8 ? 0x57 : (kind == 0x48a9 ? 99 : 0); }
+int RSizeForFS(int16_t kind)
+{
+    return kind != 0x4653 ? 0x14 : 0;
+}
+int RSizeForFS2(int16_t kind)
+{
+    return kind != 0x4653 ? 0x2d : 0x14;
+}
+int RSizeForFV(int16_t kind)
+{
+    return kind != 0x4656 ? 0x37 : 0x2d;
+}
+int RSizeForFV2(int16_t kind)
+{
+    return kind != 0x4656 ? 0x41 : 0x37;
+}
+int16_t RSizeFor48a8(int16_t kind)
+{
+    return kind == 0x48a8 ? 0x41 : (kind == 0x48a9 ? 0x57 : 0);
+}
+int16_t RSizeFor48a8b(int16_t kind)
+{
+    return kind == 0x48a8 ? 0x57 : (kind == 0x48a9 ? 99 : 0);
+}
 
 void RRangeSetHi(RRange *r, uint16_t v)
 {
     r->hi = v;
-    if (v < r->lo) { r->lo = v; r->cur = v; }
+    if (v < r->lo) {
+        r->lo = v;
+        r->cur = v;
+    }
     r->count = (int16_t)((int16_t)r->hi + 1 - (int16_t)r->lo);
 }
 
@@ -66,18 +90,26 @@ void RRangeSetLo(RRange *r, uint16_t v)
 
 void RRectDoubleToShort(const double in[4], int16_t out[4])
 {
-    for (int i = 0; i < 4; i++) out[i] = (int16_t)(int)in[i];
+    for (int i = 0; i < 4; i++)
+        out[i] = (int16_t)(int)in[i];
 }
 
 void RRectSwapXY(const int16_t in[4], int16_t out[4])
 {
     int16_t a = in[0], b = in[1], c = in[2], d = in[3];
-    out[0] = b; out[1] = a; out[2] = d; out[3] = c;
+    out[0] = b;
+    out[1] = a;
+    out[2] = d;
+    out[3] = c;
 }
 
 void RToPolar(int16_t x, int16_t y, int16_t *r, int16_t *theta)
 {
-    if (x == 0 && y == 0) { *r = 0; *theta = 0; return; }
+    if (x == 0 && y == 0) {
+        *r = 0;
+        *theta = 0;
+        return;
+    }
     float fx = (float)x;
     *r = (int16_t)(int)sqrtf(fx * fx + (float)y * (float)y);
     *theta = (int16_t)(int)atan2((double)y, (double)x);
@@ -95,12 +127,16 @@ int RDecayStep(float f, uint16_t unit, int16_t mult)
 void RScaleBE16Pair(float out[4], const uint16_t be[2], float sx, float sy)
 {
     uint16_t a = be[0], b = be[1];
-    out[0] = 0; out[1] = 0;
+    out[0] = 0;
+    out[1] = 0;
     out[2] = (float)(uint16_t)(a << 8 | a >> 8) * sx;
     out[3] = (float)(uint16_t)(b << 8 | b >> 8) * sy;
 }
 
-int RMinus1ToZero(int v) { return v == -1 ? 0 : v; }
+int RMinus1ToZero(int v)
+{
+    return v == -1 ? 0 : v;
+}
 
 char *RToLowerAscii(char *s)
 {
@@ -110,10 +146,21 @@ char *RToLowerAscii(char *s)
     return s;
 }
 
-static void be16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v; }
-static void be32(uint8_t *p, uint32_t v) { p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v; }
+static void be16(uint8_t *p, uint16_t v)
+{
+    p[0] = (uint8_t)(v >> 8);
+    p[1] = (uint8_t)v;
+}
+static void be32(uint8_t *p, uint32_t v)
+{
+    p[0] = (uint8_t)(v >> 24);
+    p[1] = (uint8_t)(v >> 16);
+    p[2] = (uint8_t)(v >> 8);
+    p[3] = (uint8_t)v;
+}
 
-void RBuildImageHeader(uint8_t h[0x18], uint16_t width, uint16_t height, int16_t depth, uint32_t extra, const char *name)
+void RBuildImageHeader(uint8_t h[0x18], uint16_t width, uint16_t height, int16_t depth, uint32_t extra,
+                       const char *name)
 {
     uint16_t bytes = (uint16_t)((depth >> 3) * width);
     uint16_t words = (uint16_t)(((int16_t)bytes >> 2) + ((bytes & 3) != 0));
@@ -143,15 +190,18 @@ int16_t RRangeLookup(const uint16_t starts[0x81], const int16_t values[0x80], ui
         if (++i == 0x80) return 0;
     }
     uint32_t n = 0;
-    while (n != 0x80 && (int16_t)starts[n] != -1) n++;
+    while (n != 0x80 && (int16_t)starts[n] != -1)
+        n++;
     return (int)i <= (int)n - 1 ? values[i] : 0;
 }
 
 int RFlagListAny(int16_t ownerFlag, RFlagNode *head)
 {
     if (ownerFlag) return 1;
-    for (RFlagNode *p = head; p; p = p->prev) if (p->flag) return 1;
-    for (RFlagNode *p = head; p; p = p->next) if (p->flag) return 1;
+    for (RFlagNode *p = head; p; p = p->prev)
+        if (p->flag) return 1;
+    for (RFlagNode *p = head; p; p = p->next)
+        if (p->flag) return 1;
     return 0;
 }
 
@@ -159,8 +209,10 @@ void RFlagListSet(int16_t *ownerFlag, RFlagNode *head, int16_t v, int16_t all)
 {
     *ownerFlag = v;
     if (!all) return;
-    for (RFlagNode *p = head; p; p = p->prev) p->flag = v;
-    for (RFlagNode *p = head; p; p = p->next) p->flag = v;
+    for (RFlagNode *p = head; p; p = p->prev)
+        p->flag = v;
+    for (RFlagNode *p = head; p; p = p->next)
+        p->flag = v;
 }
 
 void RFlagListEach(RFlagNode *head, void (*fn)(void *, int16_t, void *), void *ctx)

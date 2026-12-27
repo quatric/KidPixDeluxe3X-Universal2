@@ -2,15 +2,33 @@
 #include <math.h>
 #include <string.h>
 
-static float rf(const RGuest70 *g, uint32_t a) { uint32_t w = g->rd32(a); float f; memcpy(&f, &w, 4); return f; }
-static void wf(const RGuest70 *g, uint32_t a, float f) { uint32_t w; memcpy(&w, &f, 4); g->wr32(a, w); }
-static uint32_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static float rf(const RGuest70 *g, uint32_t a)
+{
+    uint32_t w = g->rd32(a);
+    float f;
+    memcpy(&f, &w, 4);
+    return f;
+}
+static void wf(const RGuest70 *g, uint32_t a, float f)
+{
+    uint32_t w;
+    memcpy(&w, &f, 4);
+    g->wr32(a, w);
+}
+static uint32_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 void RFindKeyedPair(const RGuest70 *g, uint32_t table, uint32_t key, uint32_t *outKey, uint32_t *outValue)
 {
     for (int i = 0; i < 8; i++) {
         uint32_t rec = g->rd32(table + 4 * i);
-        if (g->rd32(rec) == key) { *outKey = key; *outValue = g->rd32(rec + 4); return; }
+        if (g->rd32(rec) == key) {
+            *outKey = key;
+            *outValue = g->rd32(rec + 4);
+            return;
+        }
     }
     *outKey = 0;
     *outValue = 0;
@@ -19,7 +37,10 @@ void RFindKeyedPair(const RGuest70 *g, uint32_t table, uint32_t key, uint32_t *o
 void RSyncFlagFromFloats(const RGuest70 *g, uint32_t p, uint32_t o, RVcall75 vc)
 {
     float a = rf(g, p + 8), b = rf(g, p + 0x10);
-    if (a != b || isnan(a) || isnan(b)) { g->wr8(p + 0x18, 0); return; }
+    if (a != b || isnan(a) || isnan(b)) {
+        g->wr8(p + 0x18, 0);
+        return;
+    }
     int eq = rf(g, p + 0xc) == rf(g, p + 0x14);
     g->wr8(p + 0x18, (uint8_t)eq);
     if (eq) vc(o, 0xc, g->rd32(p + 4), 0, 0, 0, 0);
@@ -29,7 +50,8 @@ void RStorePointIfChanged(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f)
 {
     uint32_t pair = g->rd32(p + 0xc);
     float y = rf(g, pair + 4), x = rf(g, pair);
-    if (rf(g, q) == x && !isnan(rf(g, q)) && !isnan(x) && y == rf(g, q + 4) && !isnan(y) && !isnan(rf(g, q + 4))) return;
+    if (rf(g, q) == x && !isnan(rf(g, q)) && !isnan(x) && y == rf(g, q + 4) && !isnan(y) && !isnan(rf(g, q + 4)))
+        return;
     f(p, q, 0, 0, 0, 0, 0, 0);
     pair = g->rd32(p + 0xc);
     uint32_t qx = g->rd32(q);
@@ -43,16 +65,19 @@ void RScaleFloatRun(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, int32
     uint32_t i = g->rd32(p + 0xc) * 0xc;
     uint32_t dst = (uint32_t)start * 4 + g->rd32(i + 0xc + b);
     uint32_t src = (uint32_t)start * 4 + g->rd32(i + 0xc + a);
-    for (int32_t k = 0; k < count - start; k++, dst += 4, src += 4) wf(g, dst, rf(g, src) * rf(g, p + 8));
+    for (int32_t k = 0; k < count - start; k++, dst += 4, src += 4)
+        wf(g, dst, rf(g, src) * rf(g, p + 8));
 }
 
-void RScaleFloatPairs(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t count, uint32_t (*f)(uint32_t, uint32_t, uint32_t, uint32_t))
+void RScaleFloatPairs(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b, uint32_t count,
+                      uint32_t (*f)(uint32_t, uint32_t, uint32_t, uint32_t))
 {
     uint32_t u = f(p, a, b, count);
     if (g->rd32(p + 0xc) == 3 || u >= count) return;
     uint32_t i = (u * 2 + g->rd32(p + 0xc)) * 4;
     uint32_t dst = g->rd32(b + 0xc) + i, src = g->rd32(a + 0xc) + i;
-    for (uint32_t k = 0; k < count - u; k++, dst += 8, src += 8) wf(g, dst, rf(g, src) * rf(g, p + 8));
+    for (uint32_t k = 0; k < count - u; k++, dst += 8, src += 8)
+        wf(g, dst, rf(g, src) * rf(g, p + 8));
 }
 
 void RPushSample(const RGuest70 *g, uint32_t p, float t, uint32_t buf, uint32_t arg, RCall8 push)
@@ -134,7 +159,8 @@ uint32_t RGuardedHook0(const RGuest70 *g, uint32_t flagAddr, uint32_t hookAddr, 
     return 0;
 }
 
-void RGuardedHook1(const RGuest70 *g, uint32_t flagAddr, uint32_t hookAddr, uint32_t a, uint32_t p, RCall8 init, RCall8 chk, RCall8 hook)
+void RGuardedHook1(const RGuest70 *g, uint32_t flagAddr, uint32_t hookAddr, uint32_t a, uint32_t p, RCall8 init,
+                   RCall8 chk, RCall8 hook)
 {
     if (rb(g, flagAddr) == 0) {
         g->wr8(flagAddr, 1);

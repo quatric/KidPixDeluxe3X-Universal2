@@ -1,15 +1,32 @@
 #include "RLeaf213.h"
 #include <string.h>
 
-static float F(uint32_t v) { float f; memcpy(&f, &v, 4); return f; }
-static uint32_t B(float f) { uint32_t v; memcpy(&v, &f, 4); return v; }
+static float F(uint32_t v)
+{
+    float f;
+    memcpy(&f, &v, 4);
+    return f;
+}
+static uint32_t B(float f)
+{
+    uint32_t v;
+    memcpy(&v, &f, 4);
+    return v;
+}
 
-void RApplyGains(const RGuest70 *g, uint32_t self, uint32_t bufs, uint32_t count, uint32_t offset, uint32_t useAlt, void (*fail)(int32_t code))
+void RApplyGains(const RGuest70 *g, uint32_t self, uint32_t bufs, uint32_t count, uint32_t offset, uint32_t useAlt,
+                 void (*fail)(int32_t code))
 {
     uint32_t nch = g->rd32(bufs);
-    if (nch == 0) { fail((int32_t)0xffffd58c); return; }
+    if (nch == 0) {
+        fail((int32_t)0xffffd58c);
+        return;
+    }
     int32_t avail = (int32_t)(g->rd32(self + 0x44) - offset);
-    if (avail < 0) { fail(-1); return; }
+    if (avail < 0) {
+        fail(-1);
+        return;
+    }
     uint32_t table = useAlt == 0 ? g->rd32(self + 0x28) : g->rd32(self + 0x34);
     uint32_t pg = table + offset * 4;
     uint32_t n = count <= (uint32_t)avail ? count : (uint32_t)avail;
@@ -27,19 +44,23 @@ void RApplyGains(const RGuest70 *g, uint32_t self, uint32_t bufs, uint32_t count
             uint32_t p = g->rd32(bufs + 4 + k * 12 + 8);
             if (p == 0) continue;
             uint32_t q = pg;
-            for (uint32_t i = 0; i < n; i++, p += 4, q += 4) g->wr32(p, B(F(g->rd32(p)) * F(g->rd32(q))));
+            for (uint32_t i = 0; i < n; i++, p += 4, q += 4)
+                g->wr32(p, B(F(g->rd32(p)) * F(g->rd32(q))));
         }
     }
 }
 
-void RTransformRegion(const RGuest70 *g, uint32_t self, uint32_t h, uint32_t scratchIn, uint32_t scratchOut, RCall8 isRegion, RCall8 master, RCall8 lock, RCall8 size, RCall8 xform, RCall8 unionRect, RCall8 unlock, void (*failBadRegion)(void))
+void RTransformRegion(const RGuest70 *g, uint32_t self, uint32_t h, uint32_t scratchIn, uint32_t scratchOut,
+                      RCall8 isRegion, RCall8 master, RCall8 lock, RCall8 size, RCall8 xform, RCall8 unionRect,
+                      RCall8 unlock, void (*failBadRegion)(void))
 {
     if ((int16_t)isRegion(h, 0, 0, 0, 0, 0, 0, 0) != 0 && h != 0) {
         uint32_t m = master(h, 0, 0, 0, 0, 0, 0, 0);
         if (m != 0 && (int16_t)g->rd16(m + 0xe) != 0) {
             uint32_t base = lock(h, 0, 0, 0, 0, 0, 0, 0);
             for (uint32_t left = size(h, 0, 0, 0, 0, 0, 0, 0); left != 0;) {
-                for (uint32_t i = 0; i < 2; i++) g->wr32(scratchIn + i * 4, g->rd32(base + 0x10 + i * 4));
+                for (uint32_t i = 0; i < 2; i++)
+                    g->wr32(scratchIn + i * 4, g->rd32(base + 0x10 + i * 4));
                 g->wr32(scratchOut, 0);
                 g->wr32(scratchOut + 4, 0);
                 xform(self, scratchIn, scratchOut, 0, 0, 0, 0, 0);

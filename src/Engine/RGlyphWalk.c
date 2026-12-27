@@ -1,7 +1,13 @@
 #include "RGlyphWalk.h"
 
-static unsigned be16(const uint8_t *p) { return (unsigned)(p[0] << 8 | p[1]); }
-static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
+static unsigned be16(const uint8_t *p)
+{
+    return (unsigned)(p[0] << 8 | p[1]);
+}
+static uint32_t be32(const uint8_t *p)
+{
+    return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];
+}
 
 int RGlyphWalk(const RGlyphTable *t, RGlyphCallback cb, void *ctx)
 {
@@ -33,7 +39,10 @@ int RGlyphWalk(const RGlyphTable *t, RGlyphCallback cb, void *ctx)
         for (unsigned j = 0; j != n; j++) {
             const uint8_t *e = extra + 2 + 4 * j;
             unsigned v = be16(e);
-            if (loc == be16(e + 2) && v < t->extraLimit) { extraOff = v + t->addExtra; break; }
+            if (loc == be16(e + 2) && v < t->extraLimit) {
+                extraOff = v + t->addExtra;
+                break;
+            }
         }
         const uint8_t *l = t->locs + loc * 10 - 10;
         uint32_t rec[5];

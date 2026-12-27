@@ -4,9 +4,10 @@
 #define QDTEXT_H
 #include "QDGrafPort.h"
 
-void QDTextFont(const char *postScriptName);   // default "Helvetica"
-void QDTextSize(double points);                // default 12
-void QDTextFace(int face);                     // TextFace: bold 1 and italic 2 change the glyphs (underline 4 is the caller's to draw); default 0
+void QDTextFont(const char *postScriptName); // default "Helvetica"
+void QDTextSize(double points);              // default 12
+void QDTextFace(
+    int face); // TextFace: bold 1 and italic 2 change the glyphs (underline 4 is the caller's to draw); default 0
 int QDTextGetFace(void);
 const char *QDTextGetFont(void);
 double QDTextGetSize(void);

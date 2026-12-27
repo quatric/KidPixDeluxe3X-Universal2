@@ -1,10 +1,21 @@
 #include "RLeaf194.h"
 #include <string.h>
 
-static float bitsf(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-static uint32_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static float bitsf(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+static uint32_t fbits(float f)
+{
+    uint32_t u;
+    memcpy(&u, &f, 4);
+    return u;
+}
 
-void RProgressIndicatorDraw(const RGuest70 *g, uint32_t self, const uint32_t f[4], uint32_t scratch, RMsg113 msg, RCall8 superDraw, RCall8 stret, RCall8 draw)
+void RProgressIndicatorDraw(const RGuest70 *g, uint32_t self, const uint32_t f[4], uint32_t scratch, RMsg113 msg,
+                            RCall8 superDraw, RCall8 stret, RCall8 draw)
 {
     superDraw(self, f[0], f[1], f[2], f[3], 0, 0, 0);
     stret(scratch, self, 0, 0, 0, 0, 0, 0);
@@ -27,7 +38,8 @@ void RProgressIndicatorDraw(const RGuest70 *g, uint32_t self, const uint32_t f[4
     msg(ctx, "restoreGraphicsState", 0, 0);
 }
 
-void RInitTrackRecord(const RGuest70 *g, uint32_t p, uint32_t src, RVcall75 vcall, RCall8 getInfo, RCall8 reset, RDoubleCall111 getA, RDoubleCall111 getB, RCall8 setA, RCall8 setB, RCall8 setup)
+void RInitTrackRecord(const RGuest70 *g, uint32_t p, uint32_t src, RVcall75 vcall, RCall8 getInfo, RCall8 reset,
+                      RDoubleCall111 getA, RDoubleCall111 getB, RCall8 setA, RCall8 setB, RCall8 setup)
 {
     if (src == 0) {
         g->wr32(p + 4, 0x414f424a);
@@ -57,7 +69,8 @@ void RInitTrackRecord(const RGuest70 *g, uint32_t p, uint32_t src, RVcall75 vcal
     g->wr32(p + 8, g->rd32(src + 8));
     g->wr32(p + 0x14, g->rd32(src + 0x14));
     g->wr32(p + 0x18, g->rd32(src + 0x18));
-    for (uint32_t o = 0x20; o <= 0x2a; o += 2) g->wr16(p + o, (int16_t)g->rd16(src + o));
+    for (uint32_t o = 0x20; o <= 0x2a; o += 2)
+        g->wr16(p + o, (int16_t)g->rd16(src + o));
     g->wr32(p + 0x1c, g->rd32(src + 0x1c));
     g->wr16(p + 0x2c, (int16_t)g->rd16(src + 0x2c));
     g->wr32(p + 0x30, g->rd32(src + 0x30));

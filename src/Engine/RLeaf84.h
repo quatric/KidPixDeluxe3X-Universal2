@@ -4,7 +4,8 @@
 #include "RLeaf70.h"
 #include "RLeaf75.h"
 
-/* Eighty-fourth batch: small scalar readers. Guest objects are addresses read through RGuest70; a "global" argument is the guest address the decompiled code's data pointer holds. */
+/* Eighty-fourth batch: small scalar readers. Guest objects are addresses read through RGuest70; a "global" argument is
+ * the guest address the decompiled code's data pointer holds. */
 
 /* FUN_00040a62: returns its second argument. */
 int16_t RSecondShort(uint32_t a, int16_t b);

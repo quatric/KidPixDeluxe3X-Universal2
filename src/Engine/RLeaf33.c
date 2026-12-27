@@ -1,13 +1,34 @@
 #include "RLeaf33.h"
 #include <string.h>
 
-static uint32_t w32(const uint8_t *o, int off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static int16_t g16(const uint8_t *o, int off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void s16(uint8_t *o, int off, int16_t v) { memcpy(o + off, &v, 2); }
-static void s32(uint8_t *o, int off, uint32_t v) { memcpy(o + off, &v, 4); }
-static uint32_t bs32(uint32_t v) { return v >> 24 | (v & 0xff0000) >> 8 | (v & 0xff00) << 8 | v << 24; }
+static uint32_t w32(const uint8_t *o, int off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static int16_t g16(const uint8_t *o, int off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void s16(uint8_t *o, int off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
+static void s32(uint8_t *o, int off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static uint32_t bs32(uint32_t v)
+{
+    return v >> 24 | (v & 0xff0000) >> 8 | (v & 0xff00) << 8 | v << 24;
+}
 
-int RFirstConvertible(void *owner, const uint32_t *items, int count, uint32_t arg, short (*conv)(void *, uint32_t, uint32_t *), uint32_t (*call)(void *, uint32_t, uint32_t, uint32_t))
+int RFirstConvertible(void *owner, const uint32_t *items, int count, uint32_t arg,
+                      short (*conv)(void *, uint32_t, uint32_t *),
+                      uint32_t (*call)(void *, uint32_t, uint32_t, uint32_t))
 {
     for (int i = 0; i != count; i++) {
         uint32_t out = 0;
@@ -16,14 +37,24 @@ int RFirstConvertible(void *owner, const uint32_t *items, int count, uint32_t ar
     return 1;
 }
 
-int RBumpShort(uint8_t *o) { s16(o, 0x2c, (int16_t)(g16(o, 0x2c) + 1)); return 0; }
+int RBumpShort(uint8_t *o)
+{
+    s16(o, 0x2c, (int16_t)(g16(o, 0x2c) + 1));
+    return 0;
+}
 
-void RStoreByteVia(uint8_t *const *slot, uint8_t v) { if (*slot != NULL) **slot = v; }
+void RStoreByteVia(uint8_t *const *slot, uint8_t v)
+{
+    if (*slot != NULL) **slot = v;
+}
 
 void RSetThreeClear(uint8_t *o, uint8_t *block, void (*tail)(void))
 {
     s32(o, 4, 3);
-    if (block != NULL) { s16(block, 0x144, 0); tail(); }
+    if (block != NULL) {
+        s16(block, 0x144, 0);
+        tail();
+    }
 }
 
 void RSwapRefWord(uint8_t *o, uint32_t v, short (*refs)(uint32_t), void (*release)(uint32_t))
@@ -38,8 +69,10 @@ void RSwapRefWord(uint8_t *o, uint32_t v, short (*refs)(uint32_t), void (*releas
 int RStatusMapClear(uint8_t *o, int (*call)(void))
 {
     int r = call();
-    if (r == 0x2968 || r == 0x296c) s32(o, 0x14, 0);
-    else if (r != 0) return r;
+    if (r == 0x2968 || r == 0x296c)
+        s32(o, 0x14, 0);
+    else if (r != 0)
+        return r;
     s16(o, 0x12, 0);
     return 0;
 }
@@ -112,17 +145,24 @@ const uint32_t *RWalkBigEndianPairs(void *owner, const uint32_t *p, void (*fn)(v
     return p;
 }
 
-uint32_t ROrFour(uint32_t (*call)(void)) { return call() | 4; }
+uint32_t ROrFour(uint32_t (*call)(void))
+{
+    return call() | 4;
+}
 
 void RFindThenAct(void *head, int id, int (*idOf)(const void *), void *(*next)(const void *), void (*act)(void))
 {
     void *n = head;
-    while (n != NULL && idOf(n) != id) n = next(n);
+    while (n != NULL && idOf(n) != id)
+        n = next(n);
     if (n != NULL) act();
 }
 
 int REscapeCommand(void *obj, char key, void (*post)(void *, const uint32_t *))
 {
-    if (key == 0x1b) { uint32_t cmd = 0x573; post(obj, &cmd); }
+    if (key == 0x1b) {
+        uint32_t cmd = 0x573;
+        post(obj, &cmd);
+    }
     return 1;
 }

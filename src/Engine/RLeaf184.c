@@ -1,7 +1,8 @@
 #include "RLeaf184.h"
 #include <string.h>
 
-uint32_t RCompositeChunkFor(const RGuest70 *g, uint32_t self, uint32_t identifier, RMsg113 msg, RCallPair151 typeOf, RCall8 chunkOfType)
+uint32_t RCompositeChunkFor(const RGuest70 *g, uint32_t self, uint32_t identifier, RMsg113 msg, RCallPair151 typeOf,
+                            RCall8 chunkOfType)
 {
     uint32_t iv = msg(identifier, "intValue", 0, 0);
     if ((int16_t)iv == 0) return 0;
@@ -20,7 +21,8 @@ uint32_t RCompositeChunkFor(const RGuest70 *g, uint32_t self, uint32_t identifie
     return chunk;
 }
 
-void RSwapWindowState(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 getObj, RCall8 cast, RCall8 getInst, RCall8 lookup, RCall8 enter, RCall8 layout, RCall8 leave, RVcall75 vcall)
+void RSwapWindowState(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 getObj, RCall8 cast, RCall8 getInst,
+                      RCall8 lookup, RCall8 enter, RCall8 layout, RCall8 leave, RVcall75 vcall)
 {
     uint32_t obj = getObj(0, 0, 0, 0, 0, 0, 0, 0);
     uint32_t owner = obj != 0 ? cast(obj, 0, 0, 0, 0, 0, 0, 0) : 0;
@@ -43,7 +45,8 @@ void RSwapWindowState(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 ge
     leave(owner, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void RSetClampedPosition(const RGuest70 *g, uint32_t p, double pos, RVcall75 vcall, RPosTry184 tryPos, RPosSet184 setPos, RCall8 finish)
+void RSetClampedPosition(const RGuest70 *g, uint32_t p, double pos, RVcall75 vcall, RPosTry184 tryPos,
+                         RPosSet184 setPos, RCall8 finish)
 {
     (void)g;
     uint32_t lock = p + 0x16c;
@@ -61,7 +64,8 @@ void RSetClampedPosition(const RGuest70 *g, uint32_t p, double pos, RVcall75 vca
 
 void RFillAudioFormat(const RGuest70 *g, uint32_t header, uint32_t bits, uint32_t out, int16_t flag)
 {
-    for (uint32_t i = 0; i < 40; i += 4) g->wr32(out + i, 0);
+    for (uint32_t i = 0; i < 40; i += 4)
+        g->wr32(out + i, 0);
     uint32_t fmt = g->rd16(header) & 0xffff, ch = g->rd16(header + 2) & 0xffff, rate = g->rd32(header + 4);
     if (fmt == 1) {
         g->wr32(out + 8, 0x6c70636d);

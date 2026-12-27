@@ -1,6 +1,9 @@
 #include "RLeaf186.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 static void create(const RGuest70 *g, uint32_t gDlg, uint32_t which, int releaseFirst, RVcall75 vcall, RCall8 op)
 {
@@ -21,7 +24,8 @@ static int update(const RGuest70 *g, uint32_t dlg, double value, RCall8 op, RFix
     return rb(g, dlg + 0x54) != 0;
 }
 
-int RImportProgressProc(const RGuest70 *g, uint32_t gDlg, int16_t mode, double value, RVcall75 vcall, RCall8 op, RFixed118 fromX)
+int RImportProgressProc(const RGuest70 *g, uint32_t gDlg, int16_t mode, double value, RVcall75 vcall, RCall8 op,
+                        RFixed118 fromX)
 {
     uint32_t dlg = g->rd32(gDlg);
     if (mode == 1) {
@@ -35,7 +39,8 @@ int RImportProgressProc(const RGuest70 *g, uint32_t gDlg, int16_t mode, double v
     return 0;
 }
 
-int RExportProgressProc(const RGuest70 *g, uint32_t gDlg, int32_t flag, int32_t mode, double value, uint32_t out, RVcall75 vcall, RCall8 op, RFixed118 fromX)
+int RExportProgressProc(const RGuest70 *g, uint32_t gDlg, int32_t flag, int32_t mode, double value, uint32_t out,
+                        RVcall75 vcall, RCall8 op, RFixed118 fromX)
 {
     uint32_t dlg = g->rd32(gDlg);
     if (mode == 1) {

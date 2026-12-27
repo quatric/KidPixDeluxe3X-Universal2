@@ -1,6 +1,9 @@
 #include "RLeaf162.h"
 
-static int16_t ld(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
+static int16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
 
 uint64_t RPathBoundsCached(const RGuest70 *g, uint32_t p, RCall8 isEmpty, RPathBounds162 bounds)
 {
@@ -30,7 +33,9 @@ uint64_t RPathBoundsCached(const RGuest70 *g, uint32_t p, RCall8 isEmpty, RPathB
     return (uint64_t)g->rd32(p + 0xc) | ((uint64_t)g->rd32(p + 0x10) << 32);
 }
 
-void RDestroyOwner(const RGuest70 *g, uint32_t p, uint32_t vtbl, uint32_t scratch, RCall8 nameOf, RCall8 conv, RCall8 release, RCall8 drop, RCall8 current, RVcall75 vcall, RCall8 disposeRes, RCall8 freeObj, RCall8 base, RCall8 freeH, RCall8 deleteP)
+void RDestroyOwner(const RGuest70 *g, uint32_t p, uint32_t vtbl, uint32_t scratch, RCall8 nameOf, RCall8 conv,
+                   RCall8 release, RCall8 drop, RCall8 current, RVcall75 vcall, RCall8 disposeRes, RCall8 freeObj,
+                   RCall8 base, RCall8 freeH, RCall8 deleteP)
 {
     g->wr32(p, vtbl);
     if (ld(g, p + 0xc) != 0) {

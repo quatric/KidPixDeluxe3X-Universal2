@@ -1,9 +1,13 @@
 #include "RLeaf196.h"
 #include <string.h>
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
-uint32_t RDispatchEventKind(const RGuest70 *g, uint32_t p, uint32_t ev, uint32_t out, uint32_t gAddr, RVcall75 vcall, RCall8 check, RCall8 cb)
+uint32_t RDispatchEventKind(const RGuest70 *g, uint32_t p, uint32_t ev, uint32_t out, uint32_t gAddr, RVcall75 vcall,
+                            RCall8 check, RCall8 cb)
 {
     if ((int16_t)g->rd16(p + 0x26) != 0) return (uint16_t)vcall(p, 0x28, ev, out, 0, 0, 0);
     switch (g->rd32(ev)) {
@@ -33,8 +37,11 @@ uint32_t RDispatchEventKind(const RGuest70 *g, uint32_t p, uint32_t ev, uint32_t
             if ((int16_t)g->rd16(item + 0x16) != 0) {
                 for (;;) {
                     uint32_t dat = g->rd32(gAddr);
-                    if (dat != 0 && (int16_t)check(dat, (uint32_t)(int32_t)(int16_t)g->rd16(item + 0x14), 0, 0, 0, 0, 0, 0) != 0) return 1;
-                    if ((int16_t)vcall(p, 0x18, (uint32_t)(int32_t)(int16_t)g->rd16(item + 0x14), 0, 0, 0, 0) == 0) return 0;
+                    if (dat != 0 &&
+                        (int16_t)check(dat, (uint32_t)(int32_t)(int16_t)g->rd16(item + 0x14), 0, 0, 0, 0, 0, 0) != 0)
+                        return 1;
+                    if ((int16_t)vcall(p, 0x18, (uint32_t)(int32_t)(int16_t)g->rd16(item + 0x14), 0, 0, 0, 0) == 0)
+                        return 0;
                 }
             }
             break;
@@ -46,7 +53,8 @@ uint32_t RDispatchEventKind(const RGuest70 *g, uint32_t p, uint32_t ev, uint32_t
     return (uint16_t)r;
 }
 
-void RPumpSamples(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t scratch, RCall8 hook, RCall8 write, RCall8 advance)
+void RPumpSamples(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t scratch, RCall8 hook, RCall8 write,
+                  RCall8 advance)
 {
     if (g->rd32(p + 100) == 0 || g->rd32(p + 0x108) == 0 || rb(g, p + 0xd9) == 0) return;
     hook(p + 0xa0, b, 0, 0, 0, 0, 0, 0);

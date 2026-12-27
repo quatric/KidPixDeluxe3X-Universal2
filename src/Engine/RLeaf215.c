@@ -1,11 +1,15 @@
 #include "RLeaf215.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 static void putStr(const RGuest70 *g, uint32_t dst, const uint8_t *s)
 {
     uint32_t i = 0;
-    for (; s[i] != 0; i++) g->wr8(dst + i, s[i]);
+    for (; s[i] != 0; i++)
+        g->wr8(dst + i, s[i]);
     g->wr8(dst + i, 0);
 }
 
@@ -13,14 +17,18 @@ void RSplitBackslashString(const RGuest70 *g, uint32_t pstr, uint32_t out2, uint
 {
     uint8_t A[262] = {0}, B[262] = {0}, C[262] = {0};
     uint32_t len = rb(g, pstr);
-    for (uint32_t i = 0; i < len; i++) A[i] = rb(g, pstr + 1 + i);
+    for (uint32_t i = 0; i < len; i++)
+        A[i] = rb(g, pstr + 1 + i);
     int s1 = 0, s2 = 0;
     uint32_t ib = 0, ic = 0, pos = 0;
     for (uint32_t i = 0; i < len; i++) {
         if (s1) {
-            if (s2) C[ic++] = A[i];
-            else if (A[i] == '\\') s2 = 1;
-            else B[ib++] = A[i];
+            if (s2)
+                C[ic++] = A[i];
+            else if (A[i] == '\\')
+                s2 = 1;
+            else
+                B[ib++] = A[i];
         } else if (A[i] == '\\') {
             pos = i;
             s1 = 1;
@@ -42,7 +50,9 @@ void RSplitBackslashString(const RGuest70 *g, uint32_t pstr, uint32_t out2, uint
     }
 }
 
-void RObjVectorRangeInsert(const RGuest70 *g, uint32_t vec, uint32_t pos, uint32_t first, uint32_t last, RCall8 alloc, RCall8 moveOld, RCall8 copyNew, RCall8 copyBack, RCall8 assign, RCall8 destroy, RCall8 del, RCall8 lengthError)
+void RObjVectorRangeInsert(const RGuest70 *g, uint32_t vec, uint32_t pos, uint32_t first, uint32_t last, RCall8 alloc,
+                           RCall8 moveOld, RCall8 copyNew, RCall8 copyBack, RCall8 assign, RCall8 destroy, RCall8 del,
+                           RCall8 lengthError)
 {
     if (last == first) return;
     uint32_t cnt = (uint32_t)((int32_t)(last - first) >> 2);
@@ -57,7 +67,8 @@ void RObjVectorRangeInsert(const RGuest70 *g, uint32_t vec, uint32_t pos, uint32
         p = copyNew(first, last, p, 0, 0, 0, 0, 0);
         uint32_t ne = moveOld(pos, g->rd32(vec + 4), p, 0, 0, 0, 0, 0);
         uint32_t oe = g->rd32(vec + 4);
-        for (uint32_t e = g->rd32(vec); e != oe; e += 4) destroy(e, 0, 0, 0, 0, 0, 0, 0);
+        for (uint32_t e = g->rd32(vec); e != oe; e += 4)
+            destroy(e, 0, 0, 0, 0, 0, 0, 0);
         if (g->rd32(vec) != 0) del(g->rd32(vec), 0, 0, 0, 0, 0, 0, 0);
         g->wr32(vec, nb);
         g->wr32(vec + 4, ne);

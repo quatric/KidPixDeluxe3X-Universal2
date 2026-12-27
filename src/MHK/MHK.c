@@ -34,8 +34,14 @@ struct MHKArchive {
     uint32_t namesOffset;
 };
 
-static uint16_t be16(const uint8_t *p) { return (uint16_t)(p[0] << 8 | p[1]); }
-static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
+static uint16_t be16(const uint8_t *p)
+{
+    return (uint16_t)(p[0] << 8 | p[1]);
+}
+static uint32_t be32(const uint8_t *p)
+{
+    return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];
+}
 
 static int inRange(const MHKArchive *a, size_t offset, size_t size)
 {
@@ -53,17 +59,14 @@ static int inRange(const MHKArchive *a, size_t offset, size_t size)
 static MHKArchive *MHKArchiveParse(const uint8_t *data, size_t length, int mapped)
 {
     MHKArchive *a = calloc(1, sizeof(*a));
-    if (!a)
-        return NULL;
+    if (!a) return NULL;
     a->data = data;
     a->length = length;
     a->mapped = mapped;
-    if (length < 28 || memcmp(data, "MHWK", 4) || memcmp(data + 8, "RSRC", 4))
-        goto fail;
+    if (length < 28 || memcmp(data, "MHWK", 4) || memcmp(data + 8, "RSRC", 4)) goto fail;
     uint32_t base = be32(data + 20);
     uint32_t fileTable = base + be16(data + 24);
-    if (!inRange(a, base, 4) || !inRange(a, fileTable, 4))
-        goto fail;
+    if (!inRange(a, base, 4) || !inRange(a, fileTable, 4)) goto fail;
     a->namesOffset = be16(data + base);
     a->typeCount = be16(data + base + 2);
     a->fileCount = be32(data + fileTable);
@@ -71,8 +74,7 @@ static MHKArchive *MHKArchiveParse(const uint8_t *data, size_t length, int mappe
         goto fail;
     a->files = calloc(a->fileCount ? a->fileCount : 1, sizeof(MHKFile));
     a->types = calloc(a->typeCount ? a->typeCount : 1, sizeof(MHKType));
-    if (!a->files || !a->types)
-        goto fail;
+    if (!a->files || !a->types) goto fail;
     for (uint32_t i = 0; i < a->fileCount; i++) {
         const uint8_t *e = data + fileTable + 4 + i * 10;
         a->files[i].offset = be32(e);
@@ -84,14 +86,11 @@ static MHKArchive *MHKArchiveParse(const uint8_t *data, size_t length, int mappe
         type->tag = be32(e);
         uint32_t resourceTable = base + be16(e + 4);
         uint32_t nameTable = base + be16(e + 6);
-        if (!inRange(a, resourceTable, 2))
-            goto fail;
+        if (!inRange(a, resourceTable, 2)) goto fail;
         type->count = be16(data + resourceTable);
-        if (!inRange(a, resourceTable + 2, (size_t)type->count * 4))
-            goto fail;
+        if (!inRange(a, resourceTable + 2, (size_t)type->count * 4)) goto fail;
         type->entries = calloc(type->count ? type->count : 1, sizeof(MHKEntry));
-        if (!type->entries)
-            goto fail;
+        if (!type->entries) goto fail;
         for (uint32_t i = 0; i < type->count; i++) {
             const uint8_t *r = data + resourceTable + 2 + i * 4;
             type->entries[i].resourceID = be16(r);
@@ -124,8 +123,7 @@ MHKArchive *MHKArchiveOpenData(const void *data, size_t length)
 MHKArchive *MHKArchiveOpen(const char *path)
 {
     int fd = open(path, O_RDONLY);
-    if (fd < 0)
-        return NULL;
+    if (fd < 0) return NULL;
     struct stat st;
     if (fstat(fd, &st) != 0 || st.st_size <= 0) {
         close(fd);
@@ -133,40 +131,34 @@ MHKArchive *MHKArchiveOpen(const char *path)
     }
     void *map = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
     close(fd);
-    if (map == MAP_FAILED)
-        return NULL;
+    if (map == MAP_FAILED) return NULL;
     MHKArchive *a = MHKArchiveParse(map, (size_t)st.st_size, 1);
-    if (!a)
-        munmap(map, (size_t)st.st_size);
+    if (!a) munmap(map, (size_t)st.st_size);
     return a;
 }
 
 void MHKArchiveClose(MHKArchive *a)
 {
-    if (!a)
-        return;
+    if (!a) return;
     for (uint32_t t = 0; t < a->typeCount && a->types; t++)
         free(a->types[t].entries);
     free(a->types);
     free(a->files);
-    if (a->mapped)
-        munmap((void *)a->data, a->length);
+    if (a->mapped) munmap((void *)a->data, a->length);
     free(a);
 }
 
 static const MHKType *findType(const MHKArchive *a, uint32_t tag)
 {
     for (uint32_t t = 0; t < a->typeCount; t++)
-        if (a->types[t].tag == tag)
-            return &a->types[t];
+        if (a->types[t].tag == tag) return &a->types[t];
     return NULL;
 }
 
 static const MHKEntry *findEntry(const MHKType *type, uint16_t resourceID)
 {
     for (uint32_t i = 0; i < type->count; i++)
-        if (type->entries[i].resourceID == resourceID)
-            return &type->entries[i];
+        if (type->entries[i].resourceID == resourceID) return &type->entries[i];
     return NULL;
 }
 
@@ -189,8 +181,7 @@ uint32_t MHKArchiveResourceCount(const MHKArchive *a, uint32_t type)
 uint32_t MHKArchiveResourceIDs(const MHKArchive *a, uint32_t type, uint16_t *ids, uint32_t capacity)
 {
     const MHKType *t = findType(a, type);
-    if (!t)
-        return 0;
+    if (!t) return 0;
     for (uint32_t i = 0; i < t->count && i < capacity; i++)
         ids[i] = t->entries[i].resourceID;
     return t->count;
@@ -200,13 +191,10 @@ const uint8_t *MHKArchiveResourceData(const MHKArchive *a, uint32_t type, uint16
 {
     const MHKType *t = findType(a, type);
     const MHKEntry *e = t ? findEntry(t, resourceID) : NULL;
-    if (!e || e->fileIndex == 0 || e->fileIndex > a->fileCount)
-        return NULL;
+    if (!e || e->fileIndex == 0 || e->fileIndex > a->fileCount) return NULL;
     const MHKFile *f = &a->files[e->fileIndex - 1];
-    if (!inRange(a, f->offset, f->size))
-        return NULL;
-    if (length)
-        *length = f->size;
+    if (!inRange(a, f->offset, f->size)) return NULL;
+    if (length) *length = f->size;
     return a->data + f->offset;
 }
 
@@ -217,11 +205,9 @@ const char *MHKArchiveResourceName(const MHKArchive *a, uint32_t type, uint16_t 
 {
     const MHKType *t = findType(a, type);
     const MHKEntry *e = t ? findEntry(t, resourceID) : NULL;
-    if (!e || !e->nameIndex)
-        return NULL;
+    if (!e || !e->nameIndex) return NULL;
     size_t offset = be32(a->data + 20) + a->namesOffset + (size_t)(e->nameIndex - 1);
-    if (offset >= a->length)
-        return NULL;
+    if (offset >= a->length) return NULL;
     const uint8_t *s = a->data + offset;
     size_t room = a->length - offset;
     return memchr(s, 0, room) ? (const char *)s : NULL;

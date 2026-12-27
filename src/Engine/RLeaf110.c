@@ -26,7 +26,8 @@ void RDisposeStringTable(const RGuest70 *g, uint32_t gb, RCall8 dispose)
 void RDisposeElements(const RGuest70 *g, uint32_t p, RCall8 dispose, RCall8 tail)
 {
     uint32_t end = g->rd32(p + 4);
-    for (uint32_t e = g->rd32(p); e != end; e += 0x20) dispose(g->rd32(e) - 0xc, 0, 0, 0, 0, 0, 0, 0);
+    for (uint32_t e = g->rd32(p); e != end; e += 0x20)
+        dispose(g->rd32(e) - 0xc, 0, 0, 0, 0, 0, 0, 0);
     tail(p, 0, 0, 0, 0, 0, 0, 0);
 }
 
@@ -72,11 +73,15 @@ int RTreeDistance(uint32_t a, uint32_t b, RCall64_110 range, uint32_t (*next)(ui
     uint64_t r = range(a, b);
     uint32_t first = (uint32_t)r, last = (uint32_t)(r >> 32);
     int n = 0;
-    while (last != first) { first = next(first); n++; }
+    while (last != first) {
+        first = next(first);
+        n++;
+    }
     return n;
 }
 
-int RFindFontNameTerm(const RGuest70 *g, uint32_t a, int32_t cap, uint32_t buf, uint32_t name, uint32_t outp, uint32_t scratch, int (*find)(uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t))
+int RFindFontNameTerm(const RGuest70 *g, uint32_t a, int32_t cap, uint32_t buf, uint32_t name, uint32_t outp,
+                      uint32_t scratch, int (*find)(uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t))
 {
     g->wr32(scratch, 0);
     g->wr32(scratch + 4, 0);
@@ -88,7 +93,8 @@ int RFindFontNameTerm(const RGuest70 *g, uint32_t a, int32_t cap, uint32_t buf, 
     return st;
 }
 
-void RRemoveObserverIfMatch(uint32_t a, uint32_t b, uint32_t key, int (*cmp)(uint32_t key), void (*rem)(uint32_t, uint32_t))
+void RRemoveObserverIfMatch(uint32_t a, uint32_t b, uint32_t key, int (*cmp)(uint32_t key),
+                            void (*rem)(uint32_t, uint32_t))
 {
     if (key == 0 || cmp(key) != 0) return;
     rem(a, b);
@@ -107,7 +113,8 @@ void RFinishRecordIfNeeded(const RGuest70 *g, uint32_t self, uint32_t output, RC
     if (g->rd32(self + 148) == output && (g->rd32(self + 184) & 4) == 0) finish(self, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void RSetPlayerDelegate(const RGuest70 *g, uint32_t self, uint32_t d, uint32_t delegateOff, RCall8 alloc, RCall8 ctor, uint32_t (*target)(uint32_t player))
+void RSetPlayerDelegate(const RGuest70 *g, uint32_t self, uint32_t d, uint32_t delegateOff, RCall8 alloc, RCall8 ctor,
+                        uint32_t (*target)(uint32_t player))
 {
     g->wr32(self + delegateOff, d);
     if (g->rd32(self + 8) != 0) return;

@@ -1,6 +1,7 @@
 #include "RLeaf208.h"
 
-uint32_t RRemoveEntryByKey(const RGuest70 *g, uint32_t self, uint32_t key, RCall8 recOf, RCall8 match, RCall8 del, RCall8 eraseEntry, RCall8 invalidate, RVcall75 vc)
+uint32_t RRemoveEntryByKey(const RGuest70 *g, uint32_t self, uint32_t key, RCall8 recOf, RCall8 match, RCall8 del,
+                           RCall8 eraseEntry, RCall8 invalidate, RVcall75 vc)
 {
     uint32_t vec = g->rd32(self + 0x248);
     uint32_t n = (uint32_t)((int32_t)(g->rd32(self + 0x24c) - vec) >> 2);

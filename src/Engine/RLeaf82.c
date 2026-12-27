@@ -1,7 +1,10 @@
 #include "RLeaf82.h"
 
-static uint8_t rd8(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3) * 8)); }
-#define C1(f, a) (f)((a), 0, 0, 0, 0, 0, 0, 0)
+static uint8_t rd8(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3) * 8));
+}
+#define C1(f, a)    (f)((a), 0, 0, 0, 0, 0, 0, 0)
 #define C2(f, a, b) (f)((a), (b), 0, 0, 0, 0, 0, 0)
 
 void RDtorArrayMember(const RGuest70 *g, uint32_t obj, RCall8 arrdel, RCall8 sub, RCall8 base, RCall8 del)

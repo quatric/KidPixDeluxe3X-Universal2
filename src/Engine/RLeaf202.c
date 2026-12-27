@@ -1,6 +1,7 @@
 #include "RLeaf202.h"
 
-void RPathAnimEndElement(uint32_t self, uint32_t element, uint32_t sTop, uint32_t sA, uint32_t sB, uint32_t sC, RMsg113 msg, void (*call)(uint32_t slot, uint32_t self, uint32_t arg))
+void RPathAnimEndElement(uint32_t self, uint32_t element, uint32_t sTop, uint32_t sA, uint32_t sB, uint32_t sC,
+                         RMsg113 msg, void (*call)(uint32_t slot, uint32_t self, uint32_t arg))
 {
     uint32_t top = msg(self, "topElementName", 0, 0);
     uint32_t slot;
@@ -16,15 +17,21 @@ void RPathAnimEndElement(uint32_t self, uint32_t element, uint32_t sTop, uint32_
         call(slot, self, 0);
         return;
     }
-    if ((uint8_t)msg(element, "isEqualToString:", sA, 0) != 0) slot = 0x14;
-    else if ((uint8_t)msg(element, "isEqualToString:", sB, 0) != 0) slot = 0x15;
-    else return;
+    if ((uint8_t)msg(element, "isEqualToString:", sA, 0) != 0)
+        slot = 0x14;
+    else if ((uint8_t)msg(element, "isEqualToString:", sB, 0) != 0)
+        slot = 0x15;
+    else
+        return;
     uint32_t cur = msg(self, "currentStringValue", 0, 0);
     uint32_t b = msg(cur, "boolValue", 0, 0);
     call(slot, self, b);
 }
 
-void RDrawStrokePolyline(const RGuest70 *g, uint32_t self, uint32_t ctx, uint32_t flagOff, uint32_t cntOff, uint32_t rectOff, uint32_t (*getPt)(uint32_t base, int32_t idx), void (*moveTo)(uint32_t ctx, float x, float y), void (*lineTo)(uint32_t ctx, float x, float y), void (*fix)(void))
+void RDrawStrokePolyline(const RGuest70 *g, uint32_t self, uint32_t ctx, uint32_t flagOff, uint32_t cntOff,
+                         uint32_t rectOff, uint32_t (*getPt)(uint32_t base, int32_t idx),
+                         void (*moveTo)(uint32_t ctx, float x, float y), void (*lineTo)(uint32_t ctx, float x, float y),
+                         void (*fix)(void))
 {
     int16_t ox = (int16_t)g->rd32(self + 0x6c);
     int16_t oy = (int16_t)(g->rd32(self + 0x70) >> 16);

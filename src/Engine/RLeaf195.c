@@ -1,9 +1,22 @@
 #include "RLeaf195.h"
 #include <string.h>
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static float bitsf(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-static uint32_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static float bitsf(uint32_t u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+static uint32_t fbits(float f)
+{
+    uint32_t u;
+    memcpy(&u, &f, 4);
+    return u;
+}
 
 uint32_t RPutBits(const RGuest70 *g, uint32_t w, uint32_t nbits, uint32_t value, uint32_t scratch, RVcall75 vcall)
 {
@@ -66,21 +79,25 @@ void RScaleChannelBuffers(const RGuest70 *g, uint32_t p, uint32_t a, uint32_t b,
             uint32_t f = data + off;
             uint32_t end = data + (size >> 2) * 4 + off;
             while (f != end) {
-                for (uint32_t k = 0; k < 4; k++) g->wr32(f + k * stride * 4, fbits(bitsf(g->rd32(f + k * stride * 4)) * scale));
+                for (uint32_t k = 0; k < 4; k++)
+                    g->wr32(f + k * stride * 4, fbits(bitsf(g->rd32(f + k * stride * 4)) * scale));
                 f += stride * 16;
             }
         }
     }
 }
 
-void RPrintGradient(const RGuest70 *g, uint32_t p, uint32_t out, const char *text, RPuts178 puts, RPutNum178 putNum, RCall8 color, RCall8 endl)
+void RPrintGradient(const RGuest70 *g, uint32_t p, uint32_t out, const char *text, RPuts178 puts, RPutNum178 putNum,
+                    RCall8 color, RCall8 endl)
 {
     const char *t = text ? text : "";
     puts(out, t);
     uint8_t type = rb(g, p);
     const char *name = 0;
-    if (type == 0x12) name = "radial gradient";
-    else if (type == 0x10) name = "linear gradient";
+    if (type == 0x12)
+        name = "radial gradient";
+    else if (type == 0x10)
+        name = "linear gradient";
     if (name) {
         puts(out, "{");
         puts(out, name);
@@ -110,7 +127,8 @@ void RPrintGradient(const RGuest70 *g, uint32_t p, uint32_t out, const char *tex
     if (text != 0) endl(out, 0, 0, 0, 0, 0, 0, 0);
 }
 
-uint32_t RDecodeIndexedBitmap(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t scratch, RCall8 base, RCall8 mallocF, RCall8 uncompress, RCall8 freeF)
+uint32_t RDecodeIndexedBitmap(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t scratch, RCall8 base,
+                              RCall8 mallocF, RCall8 uncompress, RCall8 freeF)
 {
     uint32_t r = base(p1, p2, p3, 0, 0, 0, 0, 0);
     if (r != 0) return r;

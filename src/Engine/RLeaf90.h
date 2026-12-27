@@ -5,7 +5,9 @@
 #include "RLeaf75.h"
 #include "RLeaf78.h"
 
-/* Ninetieth batch: guarded slot calls, list walkers, lazy initialisers and setters of the window, dialog and audio classes. Callees are RCall8, virtual calls RVcall75 (slot = byte offset, the object is the self argument). Globals are guest addresses; vbase = obj + the word at (vptr - 0xc). */
+/* Ninetieth batch: guarded slot calls, list walkers, lazy initialisers and setters of the window, dialog and audio
+ * classes. Callees are RCall8, virtual calls RVcall75 (slot = byte offset, the object is the self argument). Globals
+ * are guest addresses; vbase = obj + the word at (vptr - 0xc). */
 
 /* FUN_0017487a: s == 0x17: back(color1); s == 0x1e: fore(color2); returns 0. */
 uint32_t RSetColourForCommand(int16_t s, uint32_t color1, uint32_t color2, RCall8 back, RCall8 fore);
@@ -17,9 +19,11 @@ void RChainWithZero(uint32_t p, RCall8 f, RCall8 h, RCall8 k, RCall8 m);
 void RInitWithAppWord(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t global, RCall8 get);
 /* FUN_001b64ea: i = word +0x18; when it equals word +0x1c: i = word (word +0x24 - 4) + 0x200; returns i - 0x10. */
 uint32_t RDequeBack(const RGuest70 *g, uint32_t p);
-/* FUN_001ba85e (slot 0x10), FUN_001ba888 (slot 8): when the short at p is set and the globals g0 and g4 differ: slot of the object at word (word g4 - 4). */
+/* FUN_001ba85e (slot 0x10), FUN_001ba888 (slot 8): when the short at p is set and the globals g0 and g4 differ: slot of
+ * the object at word (word g4 - 4). */
 void RSlotOfTopWhenEnabled(const RGuest70 *g, uint32_t p, uint32_t g0, uint32_t g4, uint32_t slot, RVcall75 vc);
-/* FUN_001d4493 (callback +0x38), FUN_001d61db (+0x40): when set: cb(word +cb+4, word +cb-8, word +cb-4); then free(q). */
+/* FUN_001d4493 (callback +0x38), FUN_001d61db (+0x40): when set: cb(word +cb+4, word +cb-8, word +cb-4); then free(q).
+ */
 void RRunAndFreeRecord(const RGuest70 *g, uint32_t q, uint32_t cbOff, RCall8 cb, RCall8 release);
 /* FUN_001effb4: q = f(a, b, c); slot 0x18(q). */
 void RSlot18OfResult(uint32_t a, uint32_t b, uint32_t c, RCall8 f, RVcall75 vc);
@@ -63,33 +67,46 @@ uint32_t RLazyHandle(const RGuest70 *g, uint32_t p, RVcall75 vc);
 void RUnmapOrReport(uint32_t a, uint32_t b, RCall8 f, RCall8 h, RCall8 k);
 /* FUN_0026b112: when byte +0x118: clear it, f(p); when word +0x110: cb(2, 0, 0x3ff00000, word +0x114). */
 void RFinishWithCallback90(const RGuest70 *g, uint32_t p, RCall8 f, RCall8 cb);
-/* FUN_0026e82c: i = word q; word p = i; word p + (word i - 0xc) = word q + 0x20; word +0x108 = word q + 0x24; f(p, q + 4). */
+/* FUN_0026e82c: i = word q; word p = i; word p + (word i - 0xc) = word q + 0x20; word +0x108 = word q + 0x24; f(p, q +
+ * 4). */
 void RCopyVbaseCtor2(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 f);
-/* FUN_0000a120: when the word at g1 is 0: gestalt(0x73797331, g1), gestalt(0x73797332, g2), gestalt(0x73797333, g3); copies the three words to p; returns p. */
+/* FUN_0000a120: when the word at g1 is 0: gestalt(0x73797331, g1), gestalt(0x73797332, g2), gestalt(0x73797333, g3);
+ * copies the three words to p; returns p. */
 uint32_t RSystemVersionWords(const RGuest70 *g, uint32_t p, uint32_t g1, uint32_t g2, uint32_t g3, RCall8 gestalt);
 /* FUN_0000da85: when the word at global is 0: i = f(global); when i == 0 and the word is set: reg(cb); returns 0. */
 uint32_t RLazyRegisterExit(const RGuest70 *g, uint32_t global, uint32_t cb, RCall8 f, RCall8 reg);
-/* FUN_00024802: w = word +0x10; when set: show(w); update(w, 0); when word +0x4c: f(p, it); begin(w); returns short +0x38. */
+/* FUN_00024802: w = word +0x10; when set: show(w); update(w, 0); when word +0x4c: f(p, it); begin(w); returns short
+ * +0x38. */
 int RShowModal(const RGuest70 *g, uint32_t p, RCall8 show, RCall8 update, RCall8 f, RCall8 begin);
 /* FUN_00028aee: when s is -2: q = word +0xcc; slot 0x114(q); slot 0xa4(q); short q + 0x6f0 = 0. */
 void RResetOnMinusTwo(const RGuest70 *g, uint32_t p, int16_t s, RVcall75 vc);
-/* FUN_0002be70: s = slot 0xa4(p, x, y, z); f(p, e); short +0x68 = (word +0x230 - word +0x22c) >> 2; slot 0x6c(p, 7); slot 0x7c(p, short +0x6e); slot 0x30(p + 0x48, 0x24); returns s. */
-int RSetupListThenSlots(const RGuest70 *g, uint32_t p, int16_t x, int16_t y, int16_t z, uint32_t e, RCall8 f, RVcall75 vc);
-/* FUN_0002dcce: unless s1 or s2 is -1: when 0 <= s2 <= count: f(p, s1, s2, 1); slot 0xb8(p); h(). count = (word +0x24c - word +0x248) >> 2. */
+/* FUN_0002be70: s = slot 0xa4(p, x, y, z); f(p, e); short +0x68 = (word +0x230 - word +0x22c) >> 2; slot 0x6c(p, 7);
+ * slot 0x7c(p, short +0x6e); slot 0x30(p + 0x48, 0x24); returns s. */
+int RSetupListThenSlots(const RGuest70 *g, uint32_t p, int16_t x, int16_t y, int16_t z, uint32_t e, RCall8 f,
+                        RVcall75 vc);
+/* FUN_0002dcce: unless s1 or s2 is -1: when 0 <= s2 <= count: f(p, s1, s2, 1); slot 0xb8(p); h(). count = (word +0x24c
+ * - word +0x248) >> 2. */
 void RInsertWhenValid(const RGuest70 *g, uint32_t p, int16_t s1, int16_t s2, RCall8 f, RVcall75 vc, RCall8 h);
-/* FUN_0002e300: word +0xa18 = b; short +0xa1c = d; f1(s, p + 0x56c); i = f2(p, 0x47b6, (short)word +0xa1c); word +0x9f8 = i; slot 0x48(p, 0xa8, 0xa8, i, 1); returns 0. */
-uint32_t RSetupDialogItem(const RGuest70 *g, uint32_t p, uint32_t b, int16_t s, int16_t d, RCall8 f1, RCall8 f2, RVcall75 vc);
-/* FUN_00030a26 (list +0x260, init a), FUN_00030b70 (list +0x254, init a2): a(list); f(list, q); when word +0xb50: h(word +0xb50, 0, 0, 0); slot 0x6c(p). */
-void RRefillThenNotify(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t listOff, RCall8 a, RCall8 f, RCall8 h, RVcall75 vc);
+/* FUN_0002e300: word +0xa18 = b; short +0xa1c = d; f1(s, p + 0x56c); i = f2(p, 0x47b6, (short)word +0xa1c); word +0x9f8
+ * = i; slot 0x48(p, 0xa8, 0xa8, i, 1); returns 0. */
+uint32_t RSetupDialogItem(const RGuest70 *g, uint32_t p, uint32_t b, int16_t s, int16_t d, RCall8 f1, RCall8 f2,
+                          RVcall75 vc);
+/* FUN_00030a26 (list +0x260, init a), FUN_00030b70 (list +0x254, init a2): a(list); f(list, q); when word +0xb50:
+ * h(word +0xb50, 0, 0, 0); slot 0x6c(p). */
+void RRefillThenNotify(const RGuest70 *g, uint32_t p, uint32_t q, uint32_t listOff, RCall8 a, RCall8 f, RCall8 h,
+                       RVcall75 vc);
 /* FUN_00030e86: short +0xb96 = 1; a(p + 0x248); f(p + 0x248, q); short +0x68 = count; slot 0x78(p); slot 0x6c(p). */
 void RRefillPlain(const RGuest70 *g, uint32_t p, uint32_t q, RCall8 a, RCall8 f, RVcall75 vc);
 /* FUN_000623ee: short +0x92 = s; when s and the short +0x90 are set: slot 0xb4(p, 1, 2); slot 0xd0(p). */
 void RSetThenBothSlots(const RGuest70 *g, uint32_t p, int16_t s, RVcall75 vc);
-/* FUN_000703da: 0 unless short +0x72 is set and s equals the short at the global; else slot 0x38(p, that, c, d) as a short. */
-int16_t RForwardIfCurrent(const RGuest70 *g, uint32_t p, int16_t s, uint32_t c, uint16_t d, uint32_t global, RVcall75 vc);
+/* FUN_000703da: 0 unless short +0x72 is set and s equals the short at the global; else slot 0x38(p, that, c, d) as a
+ * short. */
+int16_t RForwardIfCurrent(const RGuest70 *g, uint32_t p, int16_t s, uint32_t c, uint16_t d, uint32_t global,
+                          RVcall75 vc);
 /* FUN_000765d8: when word +0x20: a(p + 0x20), clear it; when word +0x1c: b(word (word +8) + 0x68, it), clear it. */
 void RReleaseTwoMembers(const RGuest70 *g, uint32_t p, RCall8 a, RCall8 b);
-/* FUN_000784de: when s is -2 and q = word +200 is set: v = short slot 0x14(q, 0x138d); f(v * 0xb8 + word q + 0x5c, 2); h(p, 1, 0). */
+/* FUN_000784de: when s is -2 and q = word +200 is set: v = short slot 0x14(q, 0x138d); f(v * 0xb8 + word q + 0x5c, 2);
+ * h(p, 1, 0). */
 void RMarkItemOnMinusTwo(const RGuest70 *g, uint32_t p, int16_t s, RVcall75 vc, RCall8 f, RCall8 h);
 /* FUN_00082288: f(word +100, 1, 0); when word +0x70: f(it, 1, 0); short +0x214 = short +0x212; slot 0x20(p). */
 void RRestoreSelection(const RGuest70 *g, uint32_t p, RCall8 f, RVcall75 vc);
@@ -101,7 +118,8 @@ void RSlot28ThenForward(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, R
 void RReleaseUnlessSentinel(const RGuest70 *g, uint32_t p, RVcall75 vc, RCall8 f);
 /* FUN_000c0aa8: when b is set slot 0x18(p); else word +0x2c = c and word +0x28 = 0. */
 void RSlot18OrReset(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, RVcall75 vc);
-/* FUN_000ed9fe: base(p, b); vptrs 0x34c7c8 (+0), 0x34c864 (+0x34), 0x34c87c (+0x48), 0x34c8bc (+0x50); short +0xb4 = s; short at g1 = -1; short at g2 = 0x88. */
+/* FUN_000ed9fe: base(p, b); vptrs 0x34c7c8 (+0), 0x34c864 (+0x34), 0x34c87c (+0x48), 0x34c8bc (+0x50); short +0xb4 = s;
+ * short at g1 = -1; short at g2 = 0x88. */
 void RCtorToolbarPalette(const RGuest70 *g, uint32_t p, uint32_t b, int16_t s, uint32_t g1, uint32_t g2, RCall8 base);
 /* FUN_00101286: when the short at q is 1: short p3 + 0x10 = 1; slot 0x3c(p3). */
 void RSlot3cOnOne(const RGuest70 *g, uint32_t q, uint32_t p3, RVcall75 vc);
@@ -112,7 +130,10 @@ uint32_t RSlot0IfActive(const RGuest70 *g, uint32_t p, int16_t s, RVcall75 vc);
 /* FUN_0014ce62: v = f(n); word +4 = v; vptr = 0x355aa8; when v is set: v[0..n) = 0. */
 void RCtorZeroedBuffer(const RGuest70 *g, uint32_t p, uint32_t n, RCall8 f);
 /* FUN_00139c66: u = f(p, b, c, d); w = h(argaddr); k(p + 0xf8, w, d); returns u. */
-uint32_t RForwardAndRegister(uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t argaddr, RCall8 f, RCall8 h, RCall8 k);
-/* FUN_001f5742: f(p, b, c, d); h(p + 0x180, e); vptrs 0x359c9c (+8), 0x359ba8 (+0), 0x359cb0 (+0x180); k(p, 0, 0, 0, word at the global, 0). */
-void RCtorTripleBase(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t global, RCall8 f, RCall8 h, RCall8 k);
+uint32_t RForwardAndRegister(uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t argaddr, RCall8 f, RCall8 h,
+                             RCall8 k);
+/* FUN_001f5742: f(p, b, c, d); h(p + 0x180, e); vptrs 0x359c9c (+8), 0x359ba8 (+0), 0x359cb0 (+0x180); k(p, 0, 0, 0,
+ * word at the global, 0). */
+void RCtorTripleBase(const RGuest70 *g, uint32_t p, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t global,
+                     RCall8 f, RCall8 h, RCall8 k);
 #endif

@@ -1,15 +1,30 @@
 #include "RLeaf49.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *o, size_t off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static void wr32(uint8_t *o, size_t off, uint32_t v) { memcpy(o + off, &v, 4); }
-static int16_t rd16(const uint8_t *o, size_t off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void wr16(uint8_t *o, size_t off, int16_t v) { memcpy(o + off, &v, 2); }
+static uint32_t rd32(const uint8_t *o, size_t off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static void wr32(uint8_t *o, size_t off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
+static int16_t rd16(const uint8_t *o, size_t off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void wr16(uint8_t *o, size_t off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
 
 int REscapeKeyPost(uint32_t key, void (*post)(uint32_t msg))
 {
-    if (key == 0x1b)
-        post(0x573);
+    if (key == 0x1b) post(0x573);
     return 1;
 }
 
@@ -24,23 +39,19 @@ int RAskKeysThenFixed(const uint32_t *b, const uint32_t *e, int (*ask)(uint32_t 
 {
     for (; b != e; b++) {
         int r = ask(*b);
-        if (r != 0)
-            return r;
+        if (r != 0) return r;
     }
     int r = ask(0x7454484d);
-    if (r != 0)
-        return r;
+    if (r != 0) return r;
     r = ask(0x74415458);
-    if (r != 0)
-        return r;
+    if (r != 0) return r;
     finish();
     return 0;
 }
 
 void RInsertionSortWords(uint32_t *b, uint32_t *e, char (*less)(uint32_t a, uint32_t b))
 {
-    if (e == b)
-        return;
+    if (e == b) return;
     for (uint32_t *cur = b + 1; cur != e; cur++) {
         uint32_t v = *cur;
         if (less(v, *b) != 0) {
@@ -60,8 +71,7 @@ void RInsertionSortWords(uint32_t *b, uint32_t *e, char (*less)(uint32_t a, uint
 uint32_t RCountPlusU16(const uint8_t *b, const uint8_t *e, uint16_t extra)
 {
     uint32_t n = 0;
-    if (e != b)
-        n = (uint32_t)(e - b) >> 2;
+    if (e != b) n = (uint32_t)(e - b) >> 2;
     return (n + extra) & 0xffff;
 }
 
@@ -69,8 +79,7 @@ uint32_t RStride24ShortAt(const uint8_t *b, const uint8_t *e, uint32_t idx, void
 {
     sync();
     uint32_t n = (uint32_t)((e - b) / 0x18);
-    if (idx < n)
-        return (uint16_t)rd16(b + (size_t)idx * 0x18, 0xc);
+    if (idx < n) return (uint16_t)rd16(b + (size_t)idx * 0x18, 0xc);
     return 0;
 }
 
@@ -95,8 +104,7 @@ void RReleaseUnlessUsed(uint8_t *obj, int16_t (*used)(uint32_t h), void (*drop)(
 {
     uint32_t h = rd32(obj, 0x54);
     if (h != 0) {
-        if (used(h) == 0)
-            drop(h);
+        if (used(h) == 0) drop(h);
         wr32(obj, 0x54, 0);
     }
 }

@@ -1,8 +1,17 @@
 #include "RLeaf218.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static uint16_t u16(const RGuest70 *g, uint32_t a) { return (uint16_t)(rb(g, a) | (rb(g, a + 1) << 8)); }
-static uint32_t u32(const RGuest70 *g, uint32_t a) { return (uint32_t)u16(g, a) | ((uint32_t)u16(g, a + 2) << 16); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static uint16_t u16(const RGuest70 *g, uint32_t a)
+{
+    return (uint16_t)(rb(g, a) | (rb(g, a + 1) << 8));
+}
+static uint32_t u32(const RGuest70 *g, uint32_t a)
+{
+    return (uint32_t)u16(g, a) | ((uint32_t)u16(g, a + 2) << 16);
+}
 
 static void notify(const RGuest70 *g, uint32_t obj, uint32_t evt, const RMovieControllerOps *ops)
 {
@@ -10,7 +19,8 @@ static void notify(const RGuest70 *g, uint32_t obj, uint32_t evt, const RMovieCo
     if (cb != 0) ops->notify(obj, evt, g->rd32(obj + 0x58), 0, 0, 0, 0, 0);
 }
 
-uint32_t RMovieControllerAction(const RGuest70 *g, uint32_t mc, int16_t action, uint32_t param3, uint32_t obj, uint32_t evtScratch, uint32_t outScratch, const RMovieControllerOps *ops)
+uint32_t RMovieControllerAction(const RGuest70 *g, uint32_t mc, int16_t action, uint32_t param3, uint32_t obj,
+                                uint32_t evtScratch, uint32_t outScratch, const RMovieControllerOps *ops)
 {
     int16_t nest = (int16_t)g->rd16(obj + 0x60);
     g->wr16(obj + 0x60, (int16_t)(nest + 1));
@@ -80,7 +90,8 @@ uint32_t RMovieControllerAction(const RGuest70 *g, uint32_t mc, int16_t action, 
     return result;
 }
 
-uint64_t RTwoLevelLookup(const RGuest70 *g, uint32_t key, uint16_t sub, uint32_t start, uint32_t firstMap, uint32_t defaultAddr, RCall8 deref, RCall8 found, void (*setErr)(uint32_t code))
+uint64_t RTwoLevelLookup(const RGuest70 *g, uint32_t key, uint16_t sub, uint32_t start, uint32_t firstMap,
+                         uint32_t defaultAddr, RCall8 deref, RCall8 found, void (*setErr)(uint32_t code))
 {
     uint64_t result = (uint64_t)g->rd32(defaultAddr) | ((uint64_t)g->rd32(defaultAddr + 4) << 32);
     uint32_t map = start != 0 ? start : firstMap;
@@ -95,8 +106,14 @@ uint64_t RTwoLevelLookup(const RGuest70 *g, uint32_t key, uint16_t sub, uint32_t
             uint32_t mid = (uint32_t)((int32_t)(hi + (uint32_t)(int32_t)lo) >> 1);
             if ((int16_t)mid == lo) break;
             uint32_t k = u32(g, idx + 4 + (mid - 1) * 8);
-            if (k < key) { lo = (int16_t)mid; continue; }
-            if (key < k) { hi = mid; continue; }
+            if (k < key) {
+                lo = (int16_t)mid;
+                continue;
+            }
+            if (key < k) {
+                hi = mid;
+                continue;
+            }
             row = idx + u16(g, idx + 8 + (mid - 1) * 8);
             gotRow = 1;
             break;
@@ -108,8 +125,14 @@ uint64_t RTwoLevelLookup(const RGuest70 *g, uint32_t key, uint16_t sub, uint32_t
                 uint32_t mid = (uint32_t)((int32_t)(hi2 + (uint32_t)(int32_t)lo2) >> 1);
                 if ((int16_t)mid == lo2) break;
                 uint16_t sid = u16(g, row + ((mid - 1) * 2 + 1) * 2);
-                if (sub > sid) { lo2 = (int16_t)mid; continue; }
-                if (sub < sid) { hi2 = mid; continue; }
+                if (sub > sid) {
+                    lo2 = (int16_t)mid;
+                    continue;
+                }
+                if (sub < sid) {
+                    hi2 = mid;
+                    continue;
+                }
                 result = found(map, u16(g, row + ((mid - 1) * 2 + 2) * 2), 0, 0, 0, 0, 0, 0);
                 setErr(0);
                 return result;

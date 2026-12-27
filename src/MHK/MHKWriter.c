@@ -15,12 +15,16 @@ struct MHKWriter {
     size_t count, capacity;
 };
 
-MHKWriter *MHKWriterNew(void) { return calloc(1, sizeof(MHKWriter)); }
+MHKWriter *MHKWriterNew(void)
+{
+    return calloc(1, sizeof(MHKWriter));
+}
 
 void MHKWriterFree(MHKWriter *w)
 {
     if (!w) return;
-    for (size_t i = 0; i < w->count; i++) free(w->items[i].data);
+    for (size_t i = 0; i < w->count; i++)
+        free(w->items[i].data);
     free(w->items);
     free(w);
 }
@@ -41,7 +45,10 @@ int MHKWriterAdd(MHKWriter *w, uint32_t type, uint16_t id, const void *data, siz
     if (w->count == w->capacity) {
         size_t cap = w->capacity ? w->capacity * 2 : 16;
         Res *grown = realloc(w->items, cap * sizeof(Res));
-        if (!grown) { free(copy); return -1; }
+        if (!grown) {
+            free(copy);
+            return -1;
+        }
         w->items = grown;
         w->capacity = cap;
     }
@@ -49,12 +56,20 @@ int MHKWriterAdd(MHKWriter *w, uint32_t type, uint16_t id, const void *data, siz
     return 0;
 }
 
-static void put16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v; }
-static void put32(uint8_t *p, uint32_t v) { put16(p, v >> 16); put16(p + 2, v & 0xffff); }
+static void put16(uint8_t *p, uint32_t v)
+{
+    p[0] = (uint8_t)(v >> 8);
+    p[1] = (uint8_t)v;
+}
+static void put32(uint8_t *p, uint32_t v)
+{
+    put16(p, v >> 16);
+    put16(p + 2, v & 0xffff);
+}
 
-// Layout (the reader's): 28 byte header, the resources' data, then the directory: u16 name list offset, u16 type count, 8 byte type
-// entries, a resource table per type (u16 count, then u16 id and u16 file index from 1), the empty name list (u16 0), the file table
-// (u32 count, 10 byte entries). Offsets in the directory are relative to its start.
+// Layout (the reader's): 28 byte header, the resources' data, then the directory: u16 name list offset, u16 type count,
+// 8 byte type entries, a resource table per type (u16 count, then u16 id and u16 file index from 1), the empty name
+// list (u16 0), the file table (u32 count, 10 byte entries). Offsets in the directory are relative to its start.
 uint8_t *MHKWriterBuild(const MHKWriter *w, size_t *length)
 {
     if (!w || !w->count) return NULL;
@@ -62,11 +77,16 @@ uint8_t *MHKWriterBuild(const MHKWriter *w, size_t *length)
     size_t typeCount = 0;
     for (size_t i = 0; i < w->count; i++) {
         size_t t = 0;
-        while (t < typeCount && types[t] != w->items[i].type) t++;
-        if (t == typeCount) { if (typeCount == 256) return NULL; types[typeCount++] = w->items[i].type; }
+        while (t < typeCount && types[t] != w->items[i].type)
+            t++;
+        if (t == typeCount) {
+            if (typeCount == 256) return NULL;
+            types[typeCount++] = w->items[i].type;
+        }
     }
     size_t dataSize = 0;
-    for (size_t i = 0; i < w->count; i++) dataSize += w->items[i].length;
+    for (size_t i = 0; i < w->count; i++)
+        dataSize += w->items[i].length;
     size_t dirSize = 4 + typeCount * 8 + w->count * 4 + typeCount * 2 + 2 + 4 + w->count * 10;
     if (dirSize > 0xffff || 28 + dataSize + dirSize > 0x7fffffff) return NULL;
     size_t total = 28 + dataSize + dirSize;
@@ -152,7 +172,8 @@ uint8_t *MHKSoundEncode(const int16_t *samples, size_t count, unsigned rate, siz
     header[6] = 16;
     header[7] = 1;
     put16(header + 8, 0);
-    for (size_t i = 0; i < count; i++) put16(header + 28 + i * 2, (uint16_t)samples[i]);
+    for (size_t i = 0; i < count; i++)
+        put16(header + 28 + i * 2, (uint16_t)samples[i]);
     if (length) *length = total;
     return out;
 }

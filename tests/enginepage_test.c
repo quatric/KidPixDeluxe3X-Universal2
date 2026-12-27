@@ -1,13 +1,26 @@
-// The engine page: host mouse events in, a stroke in the picture out, including the pad that wears down and is restored per stroke.
+// The engine page: host mouse events in, a stroke in the picture out, including the pad that wears down and is restored
+// per stroke.
 #include <stdio.h>
 #include <string.h>
 #include "../src/Engine/KPEnginePage.h"
 static int fails;
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            fails++;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 enum { W = 100, H = 50, RB = W * 4 };
 static uint8_t img[H * RB];
-static uint8_t *px(int x, int y) { return img + y * RB + x * 4; }
-static double zero(void) { return 0; }
+static uint8_t *px(int x, int y)
+{
+    return img + y * RB + x * 4;
+}
+static double zero(void)
+{
+    return 0;
+}
 
 int main(void)
 {
@@ -31,17 +44,21 @@ int main(void)
     CHECK(px(80, 5)[0] == 0 && px(79, 20)[0] == 255);
     // a press outside the picture does not paint
     unsigned before = 0, after = 0;
-    for (size_t i = 0; i < sizeof img; i++) before += img[i];
+    for (size_t i = 0; i < sizeof img; i++)
+        before += img[i];
     KPEnginePageMouseDown(&page, 150, 5);
     KPEnginePageMouseUp(&page, 150, 5);
-    for (size_t i = 0; i < sizeof img; i++) after += img[i];
+    for (size_t i = 0; i < sizeof img; i++)
+        after += img[i];
     CHECK(before == after);
     // dry-out wears the pad within a stroke and a new press restores it
     memset(img, 255, sizeof img);
-    s.dryOutRate = 1; s.dryOutThreshold = 0;
+    s.dryOutRate = 1;
+    s.dryOutThreshold = 0;
     KPEnginePageSetRealBrush(&page, pad, 5, 5, &s, blue, zero);
     KPEnginePageMouseDown(&page, 10, 10);
-    for (int i = 0; i < 30; i++) KPEnginePageMouseDragged(&page, 10 + i, 10);
+    for (int i = 0; i < 30; i++)
+        KPEnginePageMouseDragged(&page, 10 + i, 10);
     KPEnginePageMouseUp(&page, 40, 10);
     int worn = page.pad[12] < 254;
     CHECK(worn);

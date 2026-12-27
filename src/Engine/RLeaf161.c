@@ -16,7 +16,8 @@ static void wd(const RGuest70 *g, uint32_t a, double d)
     g->wr32(a + 4, (uint32_t)(u >> 32));
 }
 
-int32_t RAudioChunkStep(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 open, RCall8 ready, RCall8 read, RCall8 check)
+int32_t RAudioChunkStep(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCall8 open, RCall8 ready,
+                        RCall8 read, RCall8 check)
 {
     g->wr32(scratch, 0);
     uint32_t owner = g->rd32(p1 + 4);
@@ -48,11 +49,13 @@ int32_t RAudioChunkStep(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t sc
             }
         }
     }
-    for (uint32_t i = 0; i < 14; i++) g->wr32(p2 + 4 * i, 0);
+    for (uint32_t i = 0; i < 14; i++)
+        g->wr32(p2 + 4 * i, 0);
     return st;
 }
 
-int32_t RTrackAdvance(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCallD161 setPos, RCall8 reset, RCall8 seek, RCall8 load, RCall8 apply, RCallD161 update)
+int32_t RTrackAdvance(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t scratch, RCallD161 setPos, RCall8 reset,
+                      RCall8 seek, RCall8 load, RCall8 apply, RCallD161 update)
 {
     uint32_t s = g->rd32(p1 + 4);
     uint32_t player = g->rd32(g->rd32(s) + 0x24);

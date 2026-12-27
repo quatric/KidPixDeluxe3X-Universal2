@@ -7,14 +7,17 @@ bool QDNewPixMap(QDPixMap *pm, const QDRect *bounds)
     size_t w = (size_t)(bounds->right - bounds->left), h = (size_t)(bounds->bottom - bounds->top);
     pm->pixels = calloc(w * h, sizeof(uint32_t));
     if (!pm->pixels) return false;
-    pm->rowWords = w; pm->bounds = *bounds; pm->owned = true;
+    pm->rowWords = w;
+    pm->bounds = *bounds;
+    pm->owned = true;
     return true;
 }
 
 void QDDisposePixMap(QDPixMap *pm)
 {
     if (pm->owned) free(pm->pixels);
-    pm->pixels = NULL; pm->owned = false;
+    pm->pixels = NULL;
+    pm->owned = false;
 }
 
 uint32_t *QDPixelAddr(const QDPixMap *pm, int16_t h, int16_t v)
@@ -45,14 +48,19 @@ static uint32_t transfer(uint32_t s, uint32_t d, int mode)
     mode &= 7;
     if (mode >= QDNotSrcCopy) s = ~s;
     switch (mode & 3) {
-        case 0: return s;
-        case 1: return s | d;
-        case 2: return s ^ d;
-        default: return d & ~s;
+    case 0:
+        return s;
+    case 1:
+        return s | d;
+    case 2:
+        return s ^ d;
+    default:
+        return d & ~s;
     }
 }
 
-void QDCopyBits(const QDPixMap *src, QDPixMap *dst, const QDRect *srcRect, const QDRect *dstRect, int mode, const QDRegion *mask)
+void QDCopyBits(const QDPixMap *src, QDPixMap *dst, const QDRect *srcRect, const QDRect *dstRect, int mode,
+                const QDRegion *mask)
 {
     if (QDEmptyRect(srcRect) || QDEmptyRect(dstRect)) return;
     int sw = srcRect->right - srcRect->left, sh = srcRect->bottom - srcRect->top;

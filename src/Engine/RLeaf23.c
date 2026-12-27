@@ -2,9 +2,22 @@
 #include <string.h>
 #include <strings.h>
 
-static uint32_t w32(const uint8_t *o, int off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static int16_t g16(const uint8_t *o, int off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void s16(uint8_t *o, int off, int16_t v) { memcpy(o + off, &v, 2); }
+static uint32_t w32(const uint8_t *o, int off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static int16_t g16(const uint8_t *o, int off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void s16(uint8_t *o, int off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
 
 void RMakeHeapWords(uint32_t *first, uint32_t *last, void *cmp, void (*sift)(uint32_t *, int, int, uint32_t, void *))
 {
@@ -19,11 +32,13 @@ void RMakeHeapWords(uint32_t *first, uint32_t *last, void *cmp, void (*sift)(uin
 
 void RIntroLoopWords(uint32_t *first, uint32_t *last, int depth, void *cmp,
                      uint32_t *(*median3)(uint32_t *, uint32_t *, uint32_t *, void *),
-                     uint32_t *(*partition)(uint32_t *, uint32_t *, uint32_t, void *),
-                     void (*heapSort)(void))
+                     uint32_t *(*partition)(uint32_t *, uint32_t *, uint32_t, void *), void (*heapSort)(void))
 {
     while (last - first > 16) {
-        if (depth == 0) { heapSort(); return; }
+        if (depth == 0) {
+            heapSort();
+            return;
+        }
         depth--;
         uint32_t *p = median3(first, first + (last - first) / 2, last - 1, cmp);
         uint32_t *cut = partition(first, last, *p, cmp);
@@ -32,7 +47,8 @@ void RIntroLoopWords(uint32_t *first, uint32_t *last, int depth, void *cmp,
     }
 }
 
-uint32_t RItemFieldAt(uint8_t *const *begin, uint8_t *const *end, int idx, uint8_t **cache, const uint8_t *(*resolve)(const uint8_t *))
+uint32_t RItemFieldAt(uint8_t *const *begin, uint8_t *const *end, int idx, uint8_t **cache,
+                      const uint8_t *(*resolve)(const uint8_t *))
 {
     if (idx >= 0 && (size_t)idx < (size_t)(end - begin)) {
         uint8_t *item = begin[idx];
@@ -42,7 +58,8 @@ uint32_t RItemFieldAt(uint8_t *const *begin, uint8_t *const *end, int idx, uint8
     return 0;
 }
 
-int RFindItemIndex(uint8_t *const *begin, uint8_t *const *end, uint32_t key, uint8_t **cache, const uint8_t *(*resolve)(const uint8_t *), char (*match)(uint32_t, uint32_t))
+int RFindItemIndex(uint8_t *const *begin, uint8_t *const *end, uint32_t key, uint8_t **cache,
+                   const uint8_t *(*resolve)(const uint8_t *), char (*match)(uint32_t, uint32_t))
 {
     if (key != 0) {
         for (size_t i = 0; i < (size_t)(end - begin); i++) {
@@ -63,7 +80,8 @@ void RSelectItem(uint8_t *owner, uint8_t *const *begin, uint8_t *const *end, int
     }
 }
 
-void RForEachNameMatch(uint8_t *const **begin, uint8_t *const **end, const char *name, const char *(*resolve)(const uint8_t *), void (*act)(unsigned))
+void RForEachNameMatch(uint8_t *const **begin, uint8_t *const **end, const char *name,
+                       const char *(*resolve)(const uint8_t *), void (*act)(unsigned))
 {
     for (unsigned i = 0; i < (unsigned)(*end - *begin); i++) {
         uint8_t *item = (*begin)[i];
@@ -76,7 +94,10 @@ int RStoreTableWord(uint32_t **table, int idx, uint32_t v, void (*grow)(uint32_t
     if (v != 0) {
         grow(table, idx);
         uint32_t *slot = *table + idx;
-        if (*slot != v) { *slot = v; return 1; }
+        if (*slot != v) {
+            *slot = v;
+            return 1;
+        }
     }
     return 0;
 }
@@ -102,7 +123,10 @@ void RSetPaneIds(uint8_t *o, void (*base)(void), int16_t (*lookup)(uint32_t, int
     if (s != 0) s16(o, 0x228, lookup(0x808031, (int16_t)(s + 2), 0));
 }
 
-int RPositiveShort(short (*call)(void)) { return 0 < call(); }
+int RPositiveShort(short (*call)(void))
+{
+    return 0 < call();
+}
 
 void RCallWithCopy(const uint32_t *src, void (*call)(uint32_t *))
 {
@@ -116,11 +140,14 @@ void RSetDataThenDraw(const uint8_t *o, uint32_t v, short (*set)(uint32_t, uint3
     if (h != 0 && v != 0 && set(h, v) == 0) draw(h);
 }
 
-int RKeyDispatch(const uint8_t *o, uint16_t key, void (*post)(uint32_t, int, const uint32_t *), void (*forward)(uint32_t, uint16_t))
+int RKeyDispatch(const uint8_t *o, uint16_t key, void (*post)(uint32_t, int, const uint32_t *),
+                 void (*forward)(uint32_t, uint16_t))
 {
     uint32_t cmd;
-    if ((char)key == '\r') cmd = 0x574;
-    else if ((char)key == 0x1b) cmd = 0x573;
+    if ((char)key == '\r')
+        cmd = 0x574;
+    else if ((char)key == 0x1b)
+        cmd = 0x573;
     else {
         if (w32(o, 0xa4) != 0) forward(w32(o, 0xa4), key);
         return 1;

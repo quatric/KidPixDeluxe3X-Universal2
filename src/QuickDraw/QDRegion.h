@@ -20,7 +20,7 @@ void QDXorRgn(const QDRegion *a, const QDRegion *b, QDRegion *out);
 bool QDEmptyRgn(const QDRegion *r);
 bool QDEqualRgn(const QDRegion *a, const QDRegion *b);
 bool QDPtInRgn(QDPoint p, const QDRegion *r);
-bool QDRectInRgn(const QDRect *rect, const QDRegion *r);   // true when the rect shares a pixel with the region
+bool QDRectInRgn(const QDRect *rect, const QDRegion *r); // true when the rect shares a pixel with the region
 void QDGetRgnBounds(const QDRegion *r, QDRect *bounds);
 size_t QDRgnRectCount(const QDRegion *r);
 long QDRgnArea(const QDRegion *r);

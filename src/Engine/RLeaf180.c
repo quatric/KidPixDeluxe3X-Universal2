@@ -1,6 +1,7 @@
 #include "RLeaf180.h"
 
-int RXmlWriteString(const RGuest70 *g, uint32_t self, uint32_t str, RMsg113 msg, RCall8 strndupF, RCall8 write, RCall8 freeF, RCall8 throwErr)
+int RXmlWriteString(const RGuest70 *g, uint32_t self, uint32_t str, RMsg113 msg, RCall8 strndupF, RCall8 write,
+                    RCall8 freeF, RCall8 throwErr)
 {
     uint32_t len = msg(str, "length", 0, 0);
     uint32_t cur = msg(str, "UTF8String", 0, 0);
@@ -39,7 +40,8 @@ int32_t RWalkChunkTable(const RGuest70 *g, uint32_t p1, uint32_t chunk, uint32_t
     return 0;
 }
 
-void RPrintBackgroundColor(uint32_t p1, uint32_t out, const char *text, const uint32_t ch[4], RPuts178 puts, RPutNum178 putNum, RCall8 dump, RCall8 endl)
+void RPrintBackgroundColor(uint32_t p1, uint32_t out, const char *text, const uint32_t ch[4], RPuts178 puts,
+                           RPutNum178 putNum, RCall8 dump, RCall8 endl)
 {
     if (text != 0) puts(out, text);
     puts(out, "Set Background Color Action: ");
@@ -59,5 +61,6 @@ void RApplyThreeSlots(const RGuest70 *g, uint32_t p, uint32_t scratch, RCall8 lo
     uint32_t r = lookup(g->rd32(p + 0xfc), 0, 0, 0, 0, 0, 0, 0);
     g->wr32(scratch, r);
     if (r == 0) return;
-    for (uint32_t i = 0; i < 3; i++) apply(0, g->rd32(p + 0x130 + i * 4), scratch, 0, 0, 0, 0, 0);
+    for (uint32_t i = 0; i < 3; i++)
+        apply(0, g->rd32(p + 0x130 + i * 4), scratch, 0, 0, 0, 0, 0);
 }

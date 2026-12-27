@@ -16,7 +16,8 @@ uint32_t REndConstruction(const RGuest70 *g, uint32_t self, RCall8 end, RMsg113 
     return result;
 }
 
-uint32_t RInitChunksGroup(const RGuest70 *g, uint32_t self, uint32_t identifier, uint32_t category, uint16_t start, RCall8 superInit, RCall8 create, RCall8 release)
+uint32_t RInitChunksGroup(const RGuest70 *g, uint32_t self, uint32_t identifier, uint32_t category, uint16_t start,
+                          RCall8 superInit, RCall8 create, RCall8 release)
 {
     uint32_t obj = superInit(self, 0, 0, 0, 0, 0, 0, 0);
     if (obj != 0) {
@@ -33,7 +34,8 @@ uint32_t RInitChunksGroup(const RGuest70 *g, uint32_t self, uint32_t identifier,
     return 0;
 }
 
-uint32_t REndXmlDocument(const RGuest70 *g, uint32_t self, uint32_t dataClass, uint32_t writerClass, RCall8 endDoc, RCall8 flush, RCall8 thrower, RMsg113 msg)
+uint32_t REndXmlDocument(const RGuest70 *g, uint32_t self, uint32_t dataClass, uint32_t writerClass, RCall8 endDoc,
+                         RCall8 flush, RCall8 thrower, RMsg113 msg)
 {
     if (g->rd32(self + 8) == 0) return 0;
     int32_t n = (int32_t)endDoc(g->rd32(self + 8), 0, 0, 0, 0, 0, 0, 0);

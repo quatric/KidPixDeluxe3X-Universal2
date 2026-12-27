@@ -2,7 +2,10 @@
 #include <math.h>
 #include <string.h>
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 static double rd(const RGuest70 *g, uint32_t a)
 {
     uint64_t u = (uint64_t)g->rd32(a) | ((uint64_t)g->rd32(a + 4) << 32);
@@ -11,7 +14,8 @@ static double rd(const RGuest70 *g, uint32_t a)
     return d;
 }
 
-static void build(const RGuest70 *g, uint32_t p, uint32_t base, double d1, double d2, void (*init)(uint32_t base), RDoubleCall111 lo, RDoubleCall111 hi, RSegment156 segment)
+static void build(const RGuest70 *g, uint32_t p, uint32_t base, double d1, double d2, void (*init)(uint32_t base),
+                  RDoubleCall111 lo, RDoubleCall111 hi, RSegment156 segment)
 {
     init(base);
     double a = lo(p), b = hi(p);
@@ -26,7 +30,8 @@ static void build(const RGuest70 *g, uint32_t p, uint32_t base, double d1, doubl
     (void)g;
 }
 
-void RBuildEnvelopeOnce(const RGuest70 *g, uint32_t p, void (*init)(uint32_t base), RDoubleCall111 lo, RDoubleCall111 hi, RSegment156 segment)
+void RBuildEnvelopeOnce(const RGuest70 *g, uint32_t p, void (*init)(uint32_t base), RDoubleCall111 lo,
+                        RDoubleCall111 hi, RSegment156 segment)
 {
     if (rb(g, p + 0x13c) != 0) return;
     g->wr8(p + 0x13c, 1);
@@ -36,7 +41,8 @@ void RBuildEnvelopeOnce(const RGuest70 *g, uint32_t p, void (*init)(uint32_t bas
     if (flag) build(g, p, p + 0x11c, d1, d2, init, lo, hi, segment);
 }
 
-void RBuildEnvelopeGuarded(const RGuest70 *g, uint32_t p, void (*init)(uint32_t base), RDoubleCall111 lo, RDoubleCall111 hi, RSegment156 segment)
+void RBuildEnvelopeGuarded(const RGuest70 *g, uint32_t p, void (*init)(uint32_t base), RDoubleCall111 lo,
+                           RDoubleCall111 hi, RSegment156 segment)
 {
     if (rb(g, p + 0x14c) != 0) return;
     g->wr8(p + 0x14c, 1);

@@ -8,12 +8,14 @@ int main(int argc, char **argv)
     MHKArchive *a = MHKArchiveOpen(argv[1]);
     if (!a) return 1;
     uint16_t ids[4096];
-    uint32_t n = MHKArchiveResourceIDs(a, MHK_TYPE('M','B','T','N'), ids, 4096);
+    uint32_t n = MHKArchiveResourceIDs(a, MHK_TYPE('M', 'B', 'T', 'N'), ids, 4096);
     printf("%u MBTN\n", n);
     for (uint32_t i = 0; i < n; i++) {
-        size_t len; const uint8_t *d = MHKArchiveResourceData(a, MHK_TYPE('M','B','T','N'), ids[i], &len);
+        size_t len;
+        const uint8_t *d = MHKArchiveResourceData(a, MHK_TYPE('M', 'B', 'T', 'N'), ids[i], &len);
         printf("id %u len %zu:", ids[i], len);
-        for (size_t k = 0; k < len && k < 96; k++) printf("%s%02x", k % 32 == 0 ? "\n  " : " ", d[k]);
+        for (size_t k = 0; k < len && k < 96; k++)
+            printf("%s%02x", k % 32 == 0 ? "\n  " : " ", d[k]);
         printf("\n");
     }
     return 0;

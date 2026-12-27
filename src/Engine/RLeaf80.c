@@ -1,10 +1,15 @@
 #include "RLeaf80.h"
 
-static uint8_t rd8(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3) * 8)); }
-
-void RVptrsDtor(const RGuest70 *g, uint32_t obj, const uint32_t *offs, const uint32_t *vals, int n, RCall8 base, RCall8 post, RCall8 del)
+static uint8_t rd8(const RGuest70 *g, uint32_t a)
 {
-    for (int i = 0; i < n; i++) g->wr32(obj + offs[i], vals[i]);
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3) * 8));
+}
+
+void RVptrsDtor(const RGuest70 *g, uint32_t obj, const uint32_t *offs, const uint32_t *vals, int n, RCall8 base,
+                RCall8 post, RCall8 del)
+{
+    for (int i = 0; i < n; i++)
+        g->wr32(obj + offs[i], vals[i]);
     base(obj, 0, 0, 0, 0, 0, 0, 0);
     if (post) post(0, 0, 0, 0, 0, 0, 0, 0);
     if (del) del(obj, 0, 0, 0, 0, 0, 0, 0);
@@ -43,7 +48,8 @@ uint32_t RSingletonNotify(RCall8 getsingleton, RVcall75 vc)
     return 0;
 }
 
-uint32_t RWindowRegion(const RGuest70 *g, uint32_t obj, uint16_t part, uint32_t rgn, RCall8 copy, RCall8 empty, RCall8 fallback)
+uint32_t RWindowRegion(const RGuest70 *g, uint32_t obj, uint16_t part, uint32_t rgn, RCall8 copy, RCall8 empty,
+                       RCall8 fallback)
 {
     if (part < 0x22) {
         if (part > 0x1f || part == 5) {
@@ -61,9 +67,12 @@ uint32_t RWindowRegion(const RGuest70 *g, uint32_t obj, uint16_t part, uint32_t 
 uint32_t RDialogResult(const RGuest70 *g, uint32_t obj, uint32_t code, RCall8 quit)
 {
     int16_t r;
-    if (code == 0x6e6f7421) r = 2;
-    else if (code == 0x6f6b2020) r = 1;
-    else return 0xffffd96e;
+    if (code == 0x6e6f7421)
+        r = 2;
+    else if (code == 0x6f6b2020)
+        r = 1;
+    else
+        return 0xffffd96e;
     g->wr16(obj + 0x38, r);
     quit(g->rd32(obj + 0x10), 0, 0, 0, 0, 0, 0, 0);
     return 0;
@@ -113,7 +122,8 @@ uint32_t RNewThenSlot68(uint32_t a, uint32_t b, uint32_t c, uint32_t d, RCall8 a
     return p;
 }
 
-uint32_t RNewDialog(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, int16_t d, RCall8 alloc, RCall8 ctor, RCall8 post)
+uint32_t RNewDialog(const RGuest70 *g, uint32_t a, uint32_t b, uint32_t c, int16_t d, RCall8 alloc, RCall8 ctor,
+                    RCall8 post)
 {
     uint32_t p = alloc(0x88, 0, 0, 0, 0, 0, 0, 0);
     ctor(p, a, b, c, (uint32_t)(int32_t)d, 0, 0, 0);

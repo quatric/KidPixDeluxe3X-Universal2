@@ -1,7 +1,13 @@
 #include <stdio.h>
 #include "../src/QuickDraw/QDPixMap.h"
 static int fails;
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c);                                                                \
+            fails++;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 int main(void)
 {
     QDRect b = {0, 0, 8, 8}, r;
@@ -11,7 +17,8 @@ int main(void)
     QDFillPixRect(&a, &r, 0xff112233);
     CHECK(*QDPixelAddr(&a, 3, 3) == 0xff112233 && *QDPixelAddr(&a, 4, 4) == 0 && QDPixelAddr(&a, 9, 9) == NULL);
     // srcCopy, 1:1
-    QDRect dr; QDSetRect(&dr, 4, 4, 8, 8);
+    QDRect dr;
+    QDSetRect(&dr, 4, 4, 8, 8);
     QDCopyBits(&a, &d, &r, &dr, QDSrcCopy, NULL);
     CHECK(*QDPixelAddr(&d, 4, 4) == 0xff112233 && *QDPixelAddr(&d, 7, 7) == 0xff112233 && *QDPixelAddr(&d, 3, 3) == 0);
     // stretch 4x4 -> 8x8
@@ -30,7 +37,8 @@ int main(void)
     QDCopyBits(&a, &d, &r, &r, QDNotSrcCopy, NULL);
     CHECK(*QDPixelAddr(&d, 0, 0) == ~0xff112233u);
     // the engine's mode 8 is QuickDraw's transparent: source pixels equal to white are left alone
-    CHECK(QDEngineTransferMode(8) == QDTransparent && QDEngineTransferMode(0) == QDSrcCopy && QDEngineTransferMode(2) == QDSrcOr);
+    CHECK(QDEngineTransferMode(8) == QDTransparent && QDEngineTransferMode(0) == QDSrcCopy &&
+          QDEngineTransferMode(2) == QDSrcOr);
     QDFillPixRect(&d, &all, 0x00ff00ff);
     QDCopyBits(&a, &d, &r, &r, QDEngineTransferMode(8), NULL);
     CHECK(*QDPixelAddr(&d, 0, 0) == 0xff112233u);
@@ -40,7 +48,9 @@ int main(void)
     CHECK(*QDPixelAddr(&d, 0, 0) == 0x00ff00ffu);
     QDFillPixRect(&a, &r, 0xff112233);
     // mask region: only one column is written
-    QDRegion *m = QDNewRgn(); QDRect col = {0, 1, 4, 2}; QDRectRgn(m, &col);
+    QDRegion *m = QDNewRgn();
+    QDRect col = {0, 1, 4, 2};
+    QDRectRgn(m, &col);
     QDFillPixRect(&d, &all, 0);
     QDCopyBits(&a, &d, &r, &r, QDSrcCopy, m);
     CHECK(*QDPixelAddr(&d, 1, 2) == 0xff112233 && *QDPixelAddr(&d, 0, 2) == 0 && *QDPixelAddr(&d, 2, 2) == 0);
@@ -52,7 +62,9 @@ int main(void)
     QDRect off = {6, 6, 10, 10};
     QDCopyBits(&a, &d, &r, &off, QDSrcCopy, NULL);
     CHECK(*QDPixelAddr(&d, 7, 7) == 0xff112233);
-    QDDisposeRgn(m); QDDisposePixMap(&a); QDDisposePixMap(&d);
+    QDDisposeRgn(m);
+    QDDisposePixMap(&a);
+    QDDisposePixMap(&d);
     printf(fails ? "%d failures\n" : "all passed\n", fails);
     return fails != 0;
 }

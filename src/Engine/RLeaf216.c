@@ -1,10 +1,20 @@
 #include "RLeaf216.h"
 
-static int16_t lo(uint32_t v) { return (int16_t)v; }
-static int16_t hi(uint32_t v) { return (int16_t)(v >> 16); }
-static uint32_t pk(int16_t l, int16_t h) { return (uint32_t)(uint16_t)l | ((uint32_t)(uint16_t)h << 16); }
+static int16_t lo(uint32_t v)
+{
+    return (int16_t)v;
+}
+static int16_t hi(uint32_t v)
+{
+    return (int16_t)(v >> 16);
+}
+static uint32_t pk(int16_t l, int16_t h)
+{
+    return (uint32_t)(uint16_t)l | ((uint32_t)(uint16_t)h << 16);
+}
 
-void RLayoutSlotItems(const RGuest70 *g, uint32_t self, uint32_t slots, int16_t count, int16_t first, uint32_t pointScratch, uint32_t rectScratch, RCall8 recOf, RCall8 move, RCall8 setBounds)
+void RLayoutSlotItems(const RGuest70 *g, uint32_t self, uint32_t slots, int16_t count, int16_t first,
+                      uint32_t pointScratch, uint32_t rectScratch, RCall8 recOf, RCall8 move, RCall8 setBounds)
 {
     uint32_t p = slots - (uint32_t)((int32_t)first * 8);
     uint32_t n = (uint32_t)((int32_t)(g->rd32(self + 0x24c) - g->rd32(self + 0x248)) >> 2);
@@ -54,7 +64,8 @@ static void putPair(const RGuest70 *g, uint32_t at, uint64_t v)
     g->wr32(at + 4, (uint32_t)(v >> 32));
 }
 
-uint32_t RClassifyMediaObject(const RGuest70 *g, uint32_t owner, uint32_t obj, uint32_t outPair, RVcall75 vc, uint64_t (*durationOf)(uint32_t handle), uint64_t (*movieSize)(uint32_t handle))
+uint32_t RClassifyMediaObject(const RGuest70 *g, uint32_t owner, uint32_t obj, uint32_t outPair, RVcall75 vc,
+                              uint64_t (*durationOf)(uint32_t handle), uint64_t (*movieSize)(uint32_t handle))
 {
     if (obj == 0) return 0;
     uint32_t type = g->rd32(obj + 8);

@@ -20,7 +20,10 @@ void RCallIfBackLink(const RGuest70 *g, uint32_t obj, void (*call)(void))
 
 void RCallPairIfWord(const RGuest70 *g, uint32_t obj, void (*call1)(uint32_t), void (*call2)(void))
 {
-    if (g->rd32(obj + 200) != 0) { call1(obj); call2(); }
+    if (g->rd32(obj + 200) != 0) {
+        call1(obj);
+        call2();
+    }
 }
 
 void RCallIfInnerShort(const RGuest70 *g, uint32_t obj, void (*call)(void))
@@ -76,7 +79,8 @@ void RSwapIfSet(const RGuest70 *g, uint32_t pv, uint32_t pw, void (*call)(uint32
     }
 }
 
-void RCallIfFresh(const RGuest70 *g, uint32_t item, uint32_t a, uint32_t b, uint32_t c, void (*call)(uint32_t, uint32_t, uint32_t, uint32_t))
+void RCallIfFresh(const RGuest70 *g, uint32_t item, uint32_t a, uint32_t b, uint32_t c,
+                  void (*call)(uint32_t, uint32_t, uint32_t, uint32_t))
 {
     if (item != 0 && g->rd16(item + 0x3c) == 0) {
         call(item, a, b, c);
@@ -129,7 +133,8 @@ void RStoreInner4(const RGuest70 *g, uint32_t obj, int16_t v)
     if (a != 0) g->wr16(a + 4, v);
 }
 
-void RProbeThenCall(const RGuest70 *g, uint32_t obj, uint32_t item, int (*probe)(uint32_t, uint32_t), void (*call2)(uint32_t, int, int, int, int, int))
+void RProbeThenCall(const RGuest70 *g, uint32_t obj, uint32_t item, int (*probe)(uint32_t, uint32_t),
+                    void (*call2)(uint32_t, int, int, int, int, int))
 {
     if (probe(g->rd32(obj + 0xffa0), item) == 0) call2(obj, 0, 0, 0, 0, 1);
 }

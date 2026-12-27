@@ -1,7 +1,13 @@
 #include "RLeaf138.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
-static int16_t ld(const RGuest70 *g, uint32_t a) { return (int16_t)g->rd16(a); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
+static int16_t ld(const RGuest70 *g, uint32_t a)
+{
+    return (int16_t)g->rd16(a);
+}
 
 uint32_t RFirstNonzeroResolve(const RGuest70 *g, uint32_t p1, uint32_t p2, RCall8 cb, RCall8 use)
 {
@@ -15,7 +21,10 @@ uint32_t RFirstNonzeroResolve(const RGuest70 *g, uint32_t p1, uint32_t p2, RCall
                 uint32_t h = cb(0, n, 0, 0, 0, 0, 0, 0);
                 if (h == 0) return 2;
                 uint32_t r = use(p1, h, n, 0, 0, 0, 0, 0);
-                if (r == 0) { g->wr32(p2, h); return 0; }
+                if (r == 0) {
+                    g->wr32(p2, h);
+                    return 0;
+                }
                 return r;
             }
         }
@@ -63,8 +72,10 @@ uint32_t RTreeFindOrInsert(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t
         }
     }
     int add;
-    if (p1 + 4 == hint || key < g->rd32(hint + 0x10)) add = 1;
-    else add = !(key != g->rd32(hint + 0x10) || ld(g, hint + 0x14) <= key2);
+    if (p1 + 4 == hint || key < g->rd32(hint + 0x10))
+        add = 1;
+    else
+        add = !(key != g->rd32(hint + 0x10) || ld(g, hint + 0x14) <= key2);
     if (add) {
         g->wr32(scratch, key);
         g->wr16(scratch + 4, key2);
@@ -74,16 +85,20 @@ uint32_t RTreeFindOrInsert(const RGuest70 *g, uint32_t p1, uint32_t p2, uint32_t
     return hint + 0x18;
 }
 
-int32_t RAddIdRecord(const RGuest70 *g, uint32_t p1, int16_t id, int16_t value, uint32_t kind, uint32_t scratch, RCall8 alloc, RCall8 push)
+int32_t RAddIdRecord(const RGuest70 *g, uint32_t p1, int16_t id, int16_t value, uint32_t kind, uint32_t scratch,
+                     RCall8 alloc, RCall8 push)
 {
     uint32_t count = g->rd32(p1 + 8);
     for (uint32_t i = 0; i < count; i++)
         if (id == ld(g, g->rd32(g->rd32(p1 + 0x24) + i * 4))) return -1;
     uint32_t r = alloc(10, 0, 0, 0, 0, 0, 0, 0);
-    for (uint32_t o = 0; o < 10; o += 2) g->wr16(r + o, 0);
+    for (uint32_t o = 0; o < 10; o += 2)
+        g->wr16(r + o, 0);
     g->wr16(r, id);
-    if (kind == 0x74415458) g->wr16(r + 4, value);
-    else if (kind == 0x7454484d) g->wr16(r + 2, value);
+    if (kind == 0x74415458)
+        g->wr16(r + 4, value);
+    else if (kind == 0x7454484d)
+        g->wr16(r + 2, value);
     g->wr32(scratch, r);
     push(p1 + 0x24, scratch, 0, 0, 0, 0, 0, 0);
     g->wr32(p1 + 8, count + 1);

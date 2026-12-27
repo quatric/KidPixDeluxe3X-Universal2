@@ -1,6 +1,7 @@
 #include "RLeaf199.h"
 
-void RFrameCollectionRelayout(const RGuest70 *g, uint32_t self, uint32_t frameRect, uint32_t wh, RMsg113 msg, void (*superSetFrame)(uint32_t self, uint32_t x, uint32_t y, uint32_t w, uint32_t h))
+void RFrameCollectionRelayout(const RGuest70 *g, uint32_t self, uint32_t frameRect, uint32_t wh, RMsg113 msg,
+                              void (*superSetFrame)(uint32_t self, uint32_t x, uint32_t y, uint32_t w, uint32_t h))
 {
     msg(self, "layout", 0, 0);
     uint32_t sup = msg(self, "superview", 0, 0);
@@ -13,7 +14,8 @@ void RFrameCollectionRelayout(const RGuest70 *g, uint32_t self, uint32_t frameRe
     msg(self, "setNeedsDisplay:", 1, 0);
 }
 
-uint64_t RClippedBounds(const RGuest70 *g, uint32_t self, uint32_t gAddr, uint32_t scratchA, uint32_t scratchB, RCall8 clip)
+uint64_t RClippedBounds(const RGuest70 *g, uint32_t self, uint32_t gAddr, uint32_t scratchA, uint32_t scratchB,
+                        RCall8 clip)
 {
     uint32_t w0 = g->rd32(gAddr), w1 = g->rd32(gAddr + 4);
     g->wr32(scratchA, w0);

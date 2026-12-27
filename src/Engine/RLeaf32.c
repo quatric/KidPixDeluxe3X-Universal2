@@ -1,12 +1,31 @@
 #include "RLeaf32.h"
 #include <string.h>
 
-static uint32_t w32(const uint8_t *o, int off) { uint32_t v; memcpy(&v, o + off, 4); return v; }
-static int16_t g16(const uint8_t *o, int off) { int16_t v; memcpy(&v, o + off, 2); return v; }
-static void s16(uint8_t *o, int off, int16_t v) { memcpy(o + off, &v, 2); }
-static void s32(uint8_t *o, int off, uint32_t v) { memcpy(o + off, &v, 4); }
+static uint32_t w32(const uint8_t *o, int off)
+{
+    uint32_t v;
+    memcpy(&v, o + off, 4);
+    return v;
+}
+static int16_t g16(const uint8_t *o, int off)
+{
+    int16_t v;
+    memcpy(&v, o + off, 2);
+    return v;
+}
+static void s16(uint8_t *o, int off, int16_t v)
+{
+    memcpy(o + off, &v, 2);
+}
+static void s32(uint8_t *o, int off, uint32_t v)
+{
+    memcpy(o + off, &v, 4);
+}
 
-void RStoreLowShort(uint8_t *o, const uint32_t *p) { s16(o, 0x7a, (int16_t)*p); }
+void RStoreLowShort(uint8_t *o, const uint32_t *p)
+{
+    s16(o, 0x7a, (int16_t)*p);
+}
 
 void RStoreWordAndMirror(uint8_t *o, uint32_t v, uint8_t *(*get)(int))
 {
@@ -74,7 +93,8 @@ int RRenumberRange(void *owner, int lo, int hi, int delta, void *(*get)(void *, 
 uint32_t ROrOverList(RListNode *s, int (*isZero)(uint32_t), uint32_t (*visit)(uint32_t))
 {
     uint32_t r = 0;
-    for (RListNode *n = s->next; n != s; n = n->next) if (isZero(n->value)) r |= visit(n->value);
+    for (RListNode *n = s->next; n != s; n = n->next)
+        if (isZero(n->value)) r |= visit(n->value);
     return r;
 }
 
@@ -97,7 +117,8 @@ void RTwoWordCalls(const uint8_t *o, void (*first)(uint32_t, uint32_t), void (*s
     second(w32(o, 0x64), 0, 0, 0);
 }
 
-int RKindDispatch(uint8_t *o, uint32_t a, int16_t kind, uint32_t flags, uint32_t b, void (*cb1)(uint8_t *, uint32_t, uint32_t, uint32_t), void (*cb2)(uint8_t *))
+int RKindDispatch(uint8_t *o, uint32_t a, int16_t kind, uint32_t flags, uint32_t b,
+                  void (*cb1)(uint8_t *, uint32_t, uint32_t, uint32_t), void (*cb2)(uint8_t *))
 {
     o[0x71] = 0;
     if (kind == 2) {
@@ -105,7 +126,10 @@ int RKindDispatch(uint8_t *o, uint32_t a, int16_t kind, uint32_t flags, uint32_t
     } else {
         s16(o, 0x6e, 0);
         s16(o, 0x6c, 0);
-        if ((o[0x8a] & 0x80) == 0) { cb1(o, a, flags, b); return 1; }
+        if ((o[0x8a] & 0x80) == 0) {
+            cb1(o, a, flags, b);
+            return 1;
+        }
     }
     cb2(o);
     return 1;
@@ -118,10 +142,12 @@ void RCallTailSet(uint8_t *o, void (*call)(uint8_t *), void (*tail)(void))
     s16(o, 0x9a, 1);
 }
 
-RListNode *RFindListNode(RListNode *first, RListNode *last, const uint32_t key[2], char (*match)(uint32_t, const uint32_t[2]))
+RListNode *RFindListNode(RListNode *first, RListNode *last, const uint32_t key[2],
+                         char (*match)(uint32_t, const uint32_t[2]))
 {
     uint32_t k[2] = {key[0], key[1]};
-    for (RListNode *n = first; n != last; n = n->next) if (match(n->value, k) != 0) return n;
+    for (RListNode *n = first; n != last; n = n->next)
+        if (match(n->value, k) != 0) return n;
     return last;
 }
 

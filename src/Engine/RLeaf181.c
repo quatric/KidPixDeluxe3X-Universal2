@@ -1,6 +1,9 @@
 #include "RLeaf181.h"
 
-static uint8_t rb(const RGuest70 *g, uint32_t a) { return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8)); }
+static uint8_t rb(const RGuest70 *g, uint32_t a)
+{
+    return (uint8_t)(g->rd32(a & ~3u) >> ((a & 3u) * 8));
+}
 
 void RDispatchChunkKind(const RGuest70 *g, uint32_t p1, uint32_t p2, RVcall75 vcall, RCall8 fallback)
 {
@@ -15,7 +18,8 @@ void RDispatchChunkKind(const RGuest70 *g, uint32_t p1, uint32_t p2, RVcall75 vc
     }
 }
 
-uint32_t RRefreshCachedString(const RGuest70 *g, uint32_t p1, uint32_t stream, uint32_t cache, uint32_t buf, uint32_t scratch, RCall8 cast, RCall8 read, RVcall75 vcall)
+uint32_t RRefreshCachedString(const RGuest70 *g, uint32_t p1, uint32_t stream, uint32_t cache, uint32_t buf,
+                              uint32_t scratch, RCall8 cast, RCall8 read, RVcall75 vcall)
 {
     uint32_t o = cast(stream, 0, 0, 0, 0, 0, 0, 0);
     int fetch = o != 0 && g->rd32(o + 8) >= 4 && g->rd32(o + 8) < 0x15;
@@ -28,7 +32,8 @@ uint32_t RRefreshCachedString(const RGuest70 *g, uint32_t p1, uint32_t stream, u
     g->wr32(o + 4, refs);
     if (refs == 0) vcall(o, 4, 0, 0, 0, 0, 0);
     uint32_t i = 0;
-    while (rb(g, cache + i) == rb(g, buf + i) && rb(g, buf + i) != 0) i++;
+    while (rb(g, cache + i) == rb(g, buf + i) && rb(g, buf + i) != 0)
+        i++;
     if (rb(g, cache + i) == rb(g, buf + i)) return 0;
     for (i = 0;; i++) {
         g->wr8(cache + i, rb(g, buf + i));
@@ -37,7 +42,8 @@ uint32_t RRefreshCachedString(const RGuest70 *g, uint32_t p1, uint32_t stream, u
     return 1;
 }
 
-void RDrawFrameItem(const RGuest70 *g, uint32_t self, uint32_t scratch, uint32_t zeroRect, RMsg113 msg, RCall8 drawImage, RCall8 inset, RCall8 drawIn)
+void RDrawFrameItem(const RGuest70 *g, uint32_t self, uint32_t scratch, uint32_t zeroRect, RMsg113 msg,
+                    RCall8 drawImage, RCall8 inset, RCall8 drawIn)
 {
     if (g->rd32(self + 44) == 0) return;
     msg(self, "createCachedPreviewImageIfNeeded", 0, 0);
